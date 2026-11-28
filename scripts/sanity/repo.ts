@@ -16,7 +16,7 @@ export function runRepoChecks(check: Check) {
   check('Repo: no removed package is still listed', stale.length === 0, stale.join(', ') || 'ok');
 
   const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
-  const required = ['typecheck', 'sanity', 'adversarial', 'build', 'check:bundle'];
+  const required = ['typecheck', 'sanity', 'adversarial', 'benchmark', 'build', 'check:bundle'];
   const absent = required.filter((s) => !ci.includes(`npm run ${s}`));
   check('Repo: pull requests run every gate, including the phone size budget', absent.length === 0, absent.join(', ') || required.join(', '));
 }

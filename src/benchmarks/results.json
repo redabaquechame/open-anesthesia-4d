@@ -1,0 +1,553 @@
+[
+  {
+    "module": "M3",
+    "kind": "humain",
+    "tolerance": "moyenne ± 2 écarts-types publiés",
+    "assumptions": [
+      "concentration inspirée constante sans réinhalation, reproduite par un débit de gaz frais très élevé (200 L/min)",
+      "N₂O 65 % maintenu pendant l’élimination",
+      "ventilation et débit cardiaque par défaut du simulateur (les valeurs individuelles ne figurent pas au résumé)"
+    ],
+    "id": "m3-yasuda-sevo",
+    "title": "Montée et élimination alvéolaires, sévoflurane et isoflurane (7 volontaires)",
+    "source": {
+      "label": "Yasuda et al., Anesth Analg 1991;72:316-24 (résumé)",
+      "url": "https://doi.org/10.1213/00000539-199103000-00007"
+    },
+    "settings": "FI 1,0 % sévoflurane et 0,6 % isoflurane pendant 30 min, puis arrêt",
+    "points": [
+      {
+        "label": "FA/FI sévoflurane à 30 min",
+        "expected": 0.85,
+        "got": 0.868,
+        "unit": "",
+        "low": 0.814,
+        "high": 0.886,
+        "pass": true
+      },
+      {
+        "label": "FA/FI isoflurane à 30 min",
+        "expected": 0.733,
+        "got": 0.741,
+        "unit": "",
+        "low": 0.679,
+        "high": 0.787,
+        "pass": true
+      },
+      {
+        "label": "FA/FA0 sévoflurane, 5 min après l’arrêt",
+        "expected": 0.157,
+        "got": 0.123,
+        "unit": "",
+        "low": 0.117,
+        "high": 0.197,
+        "pass": true
+      },
+      {
+        "label": "FA/FA0 isoflurane, 5 min après l’arrêt",
+        "expected": 0.223,
+        "got": 0.196,
+        "unit": "",
+        "low": 0.175,
+        "high": 0.271,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "module": "M3",
+    "kind": "humain",
+    "tolerance": "moyenne ± 2 écarts-types publiés",
+    "assumptions": [
+      "concentration inspirée constante sans réinhalation, reproduite par un débit de gaz frais très élevé (200 L/min)",
+      "N₂O 65 % maintenu pendant l’élimination",
+      "ventilation et débit cardiaque par défaut du simulateur (les valeurs individuelles ne figurent pas au résumé)",
+      "le métabolisme hépatique de l’halothane n’est pas modélisé"
+    ],
+    "id": "m3-yasuda-des",
+    "title": "Montée et élimination alvéolaires, desflurane, isoflurane et halothane (8 volontaires)",
+    "source": {
+      "label": "Yasuda et al., Anesthesiology 1991;74:489-98 (résumé)",
+      "url": "https://doi.org/10.1097/00000542-199103000-00017"
+    },
+    "settings": "FI 2,0 % desflurane, 0,4 % isoflurane, 0,2 % halothane pendant 30 min, puis arrêt",
+    "points": [
+      {
+        "label": "FA/FI desflurane à 30 min",
+        "expected": 0.9,
+        "got": 0.916,
+        "unit": "",
+        "low": 0.88,
+        "high": 0.92,
+        "pass": true
+      },
+      {
+        "label": "FA/FI isoflurane à 30 min",
+        "expected": 0.73,
+        "got": 0.741,
+        "unit": "",
+        "low": 0.67,
+        "high": 0.79,
+        "pass": true
+      },
+      {
+        "label": "FA/FI halothane à 30 min",
+        "expected": 0.58,
+        "got": 0.617,
+        "unit": "",
+        "low": 0.5,
+        "high": 0.66,
+        "pass": true
+      },
+      {
+        "label": "FA/FA0 desflurane à 5 min",
+        "expected": 0.14,
+        "got": 0.0809,
+        "unit": "",
+        "low": 0.1,
+        "high": 0.18,
+        "pass": false
+      },
+      {
+        "label": "FA/FA0 isoflurane à 5 min",
+        "expected": 0.22,
+        "got": 0.196,
+        "unit": "",
+        "low": 0.18,
+        "high": 0.26,
+        "pass": true
+      },
+      {
+        "label": "FA/FA0 halothane à 5 min",
+        "expected": 0.25,
+        "got": 0.287,
+        "unit": "",
+        "low": 0.21,
+        "high": 0.29,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "m3-gasman-engine",
+    "module": "M3",
+    "title": "Sévoflurane comparé au moteur Gas Man (circuit semi-fermé)",
+    "kind": "autre modèle",
+    "source": {
+      "label": "stanpumpR, inst/validation (licence MIT), commit 59d5b45 — sorties du moteur Gas Man",
+      "url": "https://github.com/StevenLShafer/stanpumpR/tree/59d5b45ea7037723e6e46fbc2de10f182ddddac0/inst/validation"
+    },
+    "settings": "70 kg, VA 4 L/min, DC 5 L/min. Scénario 1 : 2 %, 8 L/min. Scénario 3 : 2 % puis 3 %, 1,5 % à 2 L/min, arrêt à 150 min à 10 L/min",
+    "tolerance": "± 10 % de la valeur de référence",
+    "assumptions": [
+      "le circuit du simulateur fait 1,5 L et celui de Gas Man 8 L : des écarts précoces sont attendus",
+      "volumes et répartition des débits du simulateur, différents de Gas Man"
+    ],
+    "points": [
+      {
+        "label": "S1, 5 min, alvéolaire",
+        "expected": 1.17907,
+        "got": 1.25,
+        "unit": "%",
+        "low": 1.06,
+        "high": 1.3,
+        "pass": true
+      },
+      {
+        "label": "S1, 5 min, organes très perfusés",
+        "expected": 0.782796,
+        "got": 0.896,
+        "unit": "%",
+        "low": 0.705,
+        "high": 0.861,
+        "pass": false
+      },
+      {
+        "label": "S1, 10 min, alvéolaire",
+        "expected": 1.41759,
+        "got": 1.4,
+        "unit": "%",
+        "low": 1.28,
+        "high": 1.56,
+        "pass": true
+      },
+      {
+        "label": "S1, 10 min, organes très perfusés",
+        "expected": 1.26181,
+        "got": 1.27,
+        "unit": "%",
+        "low": 1.14,
+        "high": 1.39,
+        "pass": true
+      },
+      {
+        "label": "S1, 30 min, alvéolaire",
+        "expected": 1.58868,
+        "got": 1.54,
+        "unit": "%",
+        "low": 1.43,
+        "high": 1.75,
+        "pass": true
+      },
+      {
+        "label": "S1, 30 min, organes très perfusés",
+        "expected": 1.58071,
+        "got": 1.53,
+        "unit": "%",
+        "low": 1.42,
+        "high": 1.74,
+        "pass": true
+      },
+      {
+        "label": "S3, 60 min, alvéolaire",
+        "expected": 2.38612,
+        "got": 2.35,
+        "unit": "%",
+        "low": 2.15,
+        "high": 2.62,
+        "pass": true
+      },
+      {
+        "label": "S3, 60 min, organes très perfusés",
+        "expected": 2.37724,
+        "got": 2.34,
+        "unit": "%",
+        "low": 2.14,
+        "high": 2.61,
+        "pass": true
+      },
+      {
+        "label": "S3, 150 min, alvéolaire",
+        "expected": 1.21556,
+        "got": 1.27,
+        "unit": "%",
+        "low": 1.09,
+        "high": 1.34,
+        "pass": true
+      },
+      {
+        "label": "S3, 150 min, organes très perfusés",
+        "expected": 1.21392,
+        "got": 1.27,
+        "unit": "%",
+        "low": 1.09,
+        "high": 1.34,
+        "pass": true
+      },
+      {
+        "label": "S3, 155 min, alvéolaire",
+        "expected": 0.384931,
+        "got": 0.385,
+        "unit": "%",
+        "low": 0.346,
+        "high": 0.423,
+        "pass": true
+      },
+      {
+        "label": "S3, 155 min, organes très perfusés",
+        "expected": 0.651393,
+        "got": 0.629,
+        "unit": "%",
+        "low": 0.586,
+        "high": 0.717,
+        "pass": true
+      },
+      {
+        "label": "S3, 160 min, alvéolaire",
+        "expected": 0.237224,
+        "got": 0.286,
+        "unit": "%",
+        "low": 0.214,
+        "high": 0.261,
+        "pass": false
+      },
+      {
+        "label": "S3, 160 min, organes très perfusés",
+        "expected": 0.336739,
+        "got": 0.37,
+        "unit": "%",
+        "low": 0.303,
+        "high": 0.37,
+        "pass": true
+      },
+      {
+        "label": "S3, 180 min, alvéolaire",
+        "expected": 0.139597,
+        "got": 0.195,
+        "unit": "%",
+        "low": 0.126,
+        "high": 0.154,
+        "pass": false
+      },
+      {
+        "label": "S3, 180 min, organes très perfusés",
+        "expected": 0.143587,
+        "got": 0.202,
+        "unit": "%",
+        "low": 0.129,
+        "high": 0.158,
+        "pass": false
+      }
+    ]
+  },
+  {
+    "id": "m3-weber-decrement",
+    "module": "M3",
+    "title": "Temps de décroissance après 1 h à 1 CAM (Gas Man 4.2)",
+    "kind": "autre modèle",
+    "source": {
+      "label": "Weber et al., J Clin Monit Comput 2021;35:343-54, tableaux 3 et 4 (texte intégral, CC BY 4.0)",
+      "url": "https://doi.org/10.1007/s10877-020-00477-z"
+    },
+    "settings": "70 kg, VA 4 L/min, DC 5 L/min ; 1 CAM alvéolaire pendant 1 h puis circuit ouvert (sans réinhalation), évaporateur fermé",
+    "tolerance": "± 10 % de la valeur de référence",
+    "assumptions": [
+      "gaz frais 8 L/min pendant l’entretien (non précisé dans l’article)",
+      "durée de 1 h comptée à partir de l’ouverture de l’évaporateur",
+      "le maintien à 1 CAM est assuré par un réglage proportionnel de l’évaporateur",
+      "circuit ouvert reproduit par un débit de gaz frais de 200 L/min"
+    ],
+    "points": [
+      {
+        "label": "Sevoflurane : baisse de 67 %",
+        "expected": 5.7,
+        "got": 5.83,
+        "unit": "min",
+        "low": 5.13,
+        "high": 6.27,
+        "pass": true
+      },
+      {
+        "label": "Sevoflurane : baisse de 90 %",
+        "expected": 12.7,
+        "got": 17.5,
+        "unit": "min",
+        "low": 11.4,
+        "high": 14,
+        "pass": false
+      },
+      {
+        "label": "Desflurane : baisse de 67 %",
+        "expected": 4.2,
+        "got": 4.27,
+        "unit": "min",
+        "low": 3.78,
+        "high": 4.62,
+        "pass": true
+      },
+      {
+        "label": "Desflurane : baisse de 90 %",
+        "expected": 8.8,
+        "got": 11.1,
+        "unit": "min",
+        "low": 7.92,
+        "high": 9.68,
+        "pass": false
+      },
+      {
+        "label": "Isoflurane : baisse de 67 %",
+        "expected": 7,
+        "got": 7.23,
+        "unit": "min",
+        "low": 6.3,
+        "high": 7.7,
+        "pass": true
+      },
+      {
+        "label": "Isoflurane : baisse de 90 %",
+        "expected": 19.3,
+        "got": 47.6,
+        "unit": "min",
+        "low": 17.4,
+        "high": 21.2,
+        "pass": false
+      }
+    ]
+  },
+  {
+    "id": "m4-schnider-peak",
+    "module": "M4",
+    "title": "Propofol : délai du pic au site d’effet (Schnider) et paramètres d’Eleveld",
+    "kind": "humain",
+    "source": {
+      "label": "Schnider et al., Anesthesiology 1999;90:1502-16 (résumé) ; Eleveld et al., Br J Anaesth 2018;120:942-59",
+      "url": "https://doi.org/10.1097/00000542-199906000-00003"
+    },
+    "settings": "Bolus de 2 mg/kg, homme de 35 ans, 70 kg, 170 cm",
+    "tolerance": "pic : 1,7 ± 0,1 min (prédiction publiée) ; Eleveld : ± 1 %",
+    "assumptions": [
+      "bolus instantané dans le compartiment central"
+    ],
+    "points": [
+      {
+        "label": "Schnider : délai du pic après bolus",
+        "expected": 1.7,
+        "got": 1.5,
+        "unit": "min",
+        "low": 1.6,
+        "high": 1.8,
+        "pass": false
+      },
+      {
+        "label": "Eleveld, individu de référence : V1",
+        "expected": 6.28,
+        "got": 6.28,
+        "unit": "L",
+        "low": 6.22,
+        "high": 6.34,
+        "pass": true
+      },
+      {
+        "label": "Eleveld, individu de référence : ke0",
+        "expected": 0.146,
+        "got": 0.146,
+        "unit": "/min",
+        "low": 0.145,
+        "high": 0.147,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "id": "m5-rocuronium",
+    "module": "M5",
+    "title": "Rocuronium 0,6 mg/kg : durée, récupération et sugammadex 2 mg/kg",
+    "kind": "humain",
+    "source": {
+      "label": "Ishigaki et al., Anesth Analg 2016;122:706-11 ; Blobner et al., Eur J Anaesthesiol 2010;27:874-81 (résumés)",
+      "url": "https://doi.org/10.1213/ANE.0000000000001094"
+    },
+    "settings": "Adulte, monitorage à l’adducteur du pouce ; sugammadex à la réapparition de T2",
+    "tolerance": "entre les 5ᵉ et 95ᵉ percentiles publiés ; sugammadex : 1,5 ± 0,5 min",
+    "assumptions": [
+      "durées comptées à partir de l’injection ; récupération mesurée sur la première réponse du TOF"
+    ],
+    "points": [
+      {
+        "label": "Durée clinique (retour de T1 à 25 %)",
+        "expected": 31,
+        "got": null,
+        "unit": "min",
+        "low": 19,
+        "high": 48,
+        "pass": false
+      },
+      {
+        "label": "Indice de récupération (T1 25 → 75 %)",
+        "expected": 10,
+        "got": null,
+        "unit": "min",
+        "low": 7,
+        "high": 19,
+        "pass": false
+      },
+      {
+        "label": "Récupération totale (TOF 0,9)",
+        "expected": 50,
+        "got": null,
+        "unit": "min",
+        "low": 35,
+        "high": 93,
+        "pass": false
+      },
+      {
+        "label": "Sugammadex 2 mg/kg à T2 → TOF 0,9",
+        "expected": 1.5,
+        "got": null,
+        "unit": "min",
+        "low": 1,
+        "high": 2,
+        "pass": false
+      }
+    ]
+  },
+  {
+    "id": "m1-mechanics",
+    "module": "M1",
+    "title": "Retrouver la résistance et la compliance à partir des courbes affichées",
+    "kind": "analytique",
+    "source": {
+      "label": "Équation du mouvement ; tolérances annoncées par le poumon d’essai ASL 5000",
+      "url": "https://www.ingmarmed.com/product/asl-5000-breathing-simulator/"
+    },
+    "settings": "Volume contrôlé 500 mL, 12/min, PEP 5, ventilateur à piston, après 90 s",
+    "tolerance": "compliance ± 5 %, résistance ± 10 %",
+    "assumptions": [
+      "ajustement par moindres carrés sur l’inspiration à débit constant"
+    ],
+    "points": [
+      {
+        "label": "Compliance retrouvée (R 5, C 60)",
+        "expected": 60,
+        "got": 60,
+        "unit": "mL/cmH₂O",
+        "low": 57,
+        "high": 63,
+        "pass": true
+      },
+      {
+        "label": "Résistance retrouvée (R 5, C 60)",
+        "expected": 5,
+        "got": 4.98,
+        "unit": "cmH₂O/L/s",
+        "low": 4.5,
+        "high": 5.5,
+        "pass": true
+      },
+      {
+        "label": "Compliance retrouvée (R 10, C 40)",
+        "expected": 40,
+        "got": 40,
+        "unit": "mL/cmH₂O",
+        "low": 38,
+        "high": 42,
+        "pass": true
+      },
+      {
+        "label": "Résistance retrouvée (R 10, C 40)",
+        "expected": 10,
+        "got": 9.97,
+        "unit": "cmH₂O/L/s",
+        "low": 9,
+        "high": 11,
+        "pass": true
+      },
+      {
+        "label": "Compliance retrouvée (R 20, C 30)",
+        "expected": 30,
+        "got": 30,
+        "unit": "mL/cmH₂O",
+        "low": 28.5,
+        "high": 31.5,
+        "pass": true
+      },
+      {
+        "label": "Résistance retrouvée (R 20, C 30)",
+        "expected": 20,
+        "got": 20,
+        "unit": "cmH₂O/L/s",
+        "low": 18,
+        "high": 22,
+        "pass": true
+      },
+      {
+        "label": "Compliance retrouvée (R 30, C 80)",
+        "expected": 80,
+        "got": 80,
+        "unit": "mL/cmH₂O",
+        "low": 76,
+        "high": 84,
+        "pass": true
+      },
+      {
+        "label": "Résistance retrouvée (R 30, C 80)",
+        "expected": 30,
+        "got": 30,
+        "unit": "cmH₂O/L/s",
+        "low": 27,
+        "high": 33,
+        "pass": true
+      }
+    ]
+  }
+]

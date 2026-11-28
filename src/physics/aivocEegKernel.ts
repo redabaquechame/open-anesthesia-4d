@@ -200,6 +200,30 @@ export class ThreeCompartmentEngine {
     this.ce = 0;
   }
 
+  /** Instant intravenous bolus into the central compartment (mg). */
+  public bolus(mg: number): void {
+    this.a1 += Math.max(0, mg);
+  }
+
+  /** Advance with a fixed infusion rate (mg/min), without the target controller. */
+  public stepRate(pk: PkParams, rateMgMin: number, dtMin: number): { cp: number; ce: number } {
+    const sub = 6;
+    const h = dtMin / sub;
+    for (let i = 0; i < sub; i++) this.integrate(pk, rateMgMin, h);
+    return { cp: this.a1 / pk.v1, ce: this.ce };
+  }
+
+  private integrate(pk: PkParams, rateMgMin: number, h: number): void {
+    const da1 = rateMgMin - (pk.k10 + pk.k12 + pk.k13) * this.a1 + pk.k21 * this.a2 + pk.k31 * this.a3;
+    const da2 = pk.k12 * this.a1 - pk.k21 * this.a2;
+    const da3 = pk.k13 * this.a1 - pk.k31 * this.a3;
+    this.a1 = Math.max(0, this.a1 + da1 * h);
+    this.a2 = Math.max(0, this.a2 + da2 * h);
+    this.a3 = Math.max(0, this.a3 + da3 * h);
+    const currCp = this.a1 / pk.v1;
+    this.ce = Math.max(0, this.ce + pk.ke0 * (currCp - this.ce) * h);
+  }
+
   public stepTci(pk: PkParams, targetCe: number, dtMin: number): CompartmentState {
     // Proportional-feedforward effect-site TCI controller (capped at 1200 mL/h of 10 mg/mL = 200 mg/min)
     const cp = this.a1 / pk.v1;
@@ -217,16 +241,7 @@ export class ThreeCompartmentEngine {
 
     const sub = 6;
     const h = dtMin / sub;
-    for (let i = 0; i < sub; i++) {
-      const da1 = rateMgMin - (pk.k10 + pk.k12 + pk.k13) * this.a1 + pk.k21 * this.a2 + pk.k31 * this.a3;
-      const da2 = pk.k12 * this.a1 - pk.k21 * this.a2;
-      const da3 = pk.k13 * this.a1 - pk.k31 * this.a3;
-      this.a1 = Math.max(0, this.a1 + da1 * h);
-      this.a2 = Math.max(0, this.a2 + da2 * h);
-      this.a3 = Math.max(0, this.a3 + da3 * h);
-      const currCp = this.a1 / pk.v1;
-      this.ce = Math.max(0, this.ce + pk.ke0 * (currCp - this.ce) * h);
-    }
+    for (let i = 0; i < sub; i++) this.integrate(pk, rateMgMin, h);
 
     const gamma = this.ce <= pk.ce50 ? pk.gammaLow : pk.gammaHigh;
     const bis = 93 * (1 - Math.pow(this.ce, gamma) / (Math.pow(this.ce, gamma) + Math.pow(pk.ce50, gamma)));
