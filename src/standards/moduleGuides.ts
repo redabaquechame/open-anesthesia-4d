@@ -73,6 +73,30 @@ export const GROUPS: { id: RoomId; title: Txt; tagline: Txt }[] = [
 
 export const MODULE_GUIDES: ModuleGuide[] = [
   {
+    id: 'M13',
+    group: 'or',
+    title: { fr: 'Chambre des erreurs : vérifier la machine', en: 'Room of errors: machine checkout' },
+    purpose: {
+      fr: 'S’entraîner à trouver, avant l’induction, les anomalies qui peuvent tuer : réserve d’O2, aspiration, évacuation des gaz, déconnexion.',
+      en: 'Practise finding, before induction, the faults that can kill: O2 reserve, suction, scavenging, disconnection.',
+    },
+    learn: [
+      { fr: 'L’ordre d’une vérification complète en six postes', en: 'The order of a full checkout in six stations' },
+      { fr: 'Les critères chiffrés (réserve, bypass, fuite, analyseur)', en: 'The numeric criteria (reserve, flush, leak, analyser)' },
+      { fr: 'Les anomalies vitales qui interdisent d’induire', en: 'The vital faults that forbid induction' },
+    ],
+    steps: [
+      { fr: 'Choisissez le mode : guidé, autonome ou examen.', en: 'Choose the mode: guided, solo or exam.' },
+      { fr: 'Parcourez les six postes et décidez pour chaque contrôle : conforme ou non conforme.', en: 'Walk the six stations and decide for each check: pass or fail.' },
+      { fr: 'Terminez et lisez le débriefing : anomalies trouvées, manquées et fausses alertes.', en: 'Finish and read the debrief: faults found, missed and false alarms.' },
+    ],
+    watch: [
+      { fr: 'Une seule anomalie vitale manquée suffit à échouer.', en: 'One missed vital fault is enough to fail.' },
+      { fr: 'Calculez la réserve d’O2 : capacité gravée × pression.', en: 'Calculate the O2 reserve: engraved capacity × pressure.' },
+    ],
+    teach: { fr: 'Partagez le numéro de salle : tout le groupe vérifie la même machine, puis débriefez ensemble.', en: 'Share the room number: the whole group checks the same machine, then debrief together.' },
+  },
+  {
     id: 'M12',
     group: 'learn',
     title: { fr: 'Centre de révision et concours blanc', en: 'Revision centre and mock exam' },

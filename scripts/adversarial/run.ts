@@ -11,6 +11,7 @@
  *
  * These tests prove the absence of specific known defects. They are not clinical validation.
  */
+import { MODULE_GUIDES } from '../../src/standards/moduleGuides';
 import { readFileSync } from 'node:fs';
 import { CircuitLungKernel, type MachineAndPatientParams } from '../../src/physics/circuitLungKernel';
 import { CLAIMS } from '../../src/standards/claimRegistry';
@@ -79,12 +80,12 @@ const CASES_LIST: Case[] = [
   {
     id: 'every-module-scoped', finding: 'F05/F40', status: 'fixed',
     run: () => {
-      const ids = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11'];
+      const ids = MODULE_GUIDES.map((g) => g.id);
       const miss = ids.filter((m) => !MODULE_SCOPE[m]?.notModelled.fr || !MODULE_SCOPE[m]?.notModelled.en);
       // A module may only drop the Prototype badge once named reviewers are recorded for it.
       const falselyReviewed = ids.filter((m) => MODULE_SCOPE[m]?.status === 'reviewed' && !CLAIMS.some((c) => c.module === (m === 'M1_M2' ? 'M1' : m) && c.reviewedBy));
       const ok = miss.length === 0 && falselyReviewed.length === 0;
-      return { ok, detail: ok ? 'all 10 modules carry a scope line; none marked reviewed without a named reviewer' : `missing ${miss.join(',')} / reviewed without reviewer ${falselyReviewed.join(',')}` };
+      return { ok, detail: ok ? `all ${ids.length} modules carry a scope line; none marked reviewed without a named reviewer` : `missing ${miss.join(',')} / reviewed without reviewer ${falselyReviewed.join(',')}` };
     },
   },
   {
