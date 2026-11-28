@@ -169,3 +169,21 @@ input[type="range"]:disabled {
   background: linear-gradient(to bottom, #000 0 50%, var(--oa-drug-colour, #6b7785) 50% 100%);
   box-shadow: inset -1px 0 0 #ffffff33;
 }
+
+/* Touch screens and narrow phones: every control is at least 32 px tall (WCAG 2.5.8 asks for 24). */
+@media (pointer: coarse), (max-width: 640px) {
+  button:not(.oa-compact),
+  select {
+    min-height: 32px;
+    min-width: 32px;
+  }
+  input[type="range"] {
+    min-height: 28px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+}

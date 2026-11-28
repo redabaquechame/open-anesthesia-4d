@@ -5,10 +5,13 @@
  */
 import { CLAIMS } from '../../src/standards/claimRegistry';
 import { QUESTIONS, TOPIC_LABEL } from '../../src/revision/questionBank';
+import { questionFingerprint, reviewState, REVIEWS } from '../../src/revision/reviews';
+import { MA_SMAAR } from '../../src/standards/programmes/ma';
 import {
   buildQueue,
   emptyDeck,
   gradeAnswer,
+  introducedToday,
   loadDeck,
   nextConcoursItem,
   saveDeck,
@@ -53,11 +56,45 @@ export function runRevisionChecks(check: Check) {
   ).map((q) => q.id);
   check('M12: options 3–5 and distinct, answer in range, stem and explanation present', malformed.length === 0, malformed.join(', ') || 'ok');
 
-  const reviewed = QUESTIONS.filter((q) => q.reviewedBy.length > 0).map((q) => q.id);
-  check('M12: no question claims a reviewer yet (badge « Non relue »)', reviewed.length === 0, reviewed.join(', ') || 'ok');
+  // Review records: each one names an existing question, a person, a role and a real date.
+  const badReviews = Object.entries(REVIEWS).flatMap(([id, list]) =>
+    !ids.has(id)
+      ? [`${id}: unknown question`]
+      : list.filter((r) => !r.name.trim() || !r.role.trim() || !/^d{4}-d{2}-d{2}$/.test(r.date) || !/^[0-9a-f]{8}$/.test(r.fingerprint)).map(() => `${id}: incomplete record`),
+  );
+  const states = QUESTIONS.map((q) => reviewState(q));
+  const staleCount = states.reduce((a, st) => a + st.stale, 0);
+  check('M12: review records are complete and point at real questions', badReviews.length === 0, badReviews.join('; ') || `${states.filter((st) => st.status === 'reviewed').length} reviewed, ${staleCount} stale record(s)`);
+
+  // The review rule itself, on made-up records.
+  const q0 = QUESTIONS[0];
+  const fp = questionFingerprint(q0);
+  const rec = (name: string, fingerprint = fp) => ({ name, role: 'test', date: '2026-01-01', fingerprint });
+  const st1 = reviewState(q0, { [q0.id]: [rec('A')] }).status;
+  const st1b = reviewState(q0, { [q0.id]: [rec('A'), rec(' a ')] }).status;
+  const st2 = reviewState(q0, { [q0.id]: [rec('A'), rec('B')] }).status;
+  const edited = reviewState({ ...q0, why: q0.why + ' ' }, { [q0.id]: [rec('A'), rec('B')] });
+  check('M12: one reviewer (even twice) is partial, two different ones make it reviewed', st1 === 'partial' && st1b === 'partial' && st2 === 'reviewed', `${st1} / ${st1b} / ${st2}`);
+  check('M12: editing a question cancels its reviews', edited.status === 'unreviewed' && edited.stale === 2, `${edited.status}, ${edited.stale} stale`);
+
+  const badJalons = QUESTIONS.filter((q) => q.jalons.length === 0 || q.jalons.some((n) => !MA_SMAAR.stages.some((st) => st.id === `ma-j${n}`))).map((q) => q.id);
+  check('M12: every question points at existing SMAAR milestones', badJalons.length === 0, badJalons.join(', ') || 'ok');
 
   const vital = QUESTIONS.filter((q) => q.vital).length;
   check('M12: bank size and vital items', QUESTIONS.length >= 100 && vital >= 30, `${QUESTIONS.length} questions, ${vital} vital`);
+
+  // Answer cues: guessing from option length alone must not beat chance by much (it scored 51 % before).
+  const strat = { longest: 0, shortest: 0, notLongest: 0, notShortest: 0 };
+  for (const q of QUESTIONS) {
+    const n = q.options.map((o) => o.length), c = n[q.answer];
+    for (const [key, edge, avoid] of [['longest', Math.max(...n), false], ['shortest', Math.min(...n), false], ['notLongest', Math.max(...n), true], ['notShortest', Math.min(...n), true]] as const) {
+      const picks = n.map((_, i) => i).filter((i) => (n[i] === edge) !== avoid);
+      const pool = picks.length ? picks : n.map((_, i) => i);
+      if (pool.includes(q.answer) && (picks.length === 0 || (c === edge) !== avoid)) strat[key] += 1 / pool.length;
+    }
+  }
+  const cue = Object.entries(strat).map(([k, v]) => [k, v / QUESTIONS.length] as const);
+  check('M12: no length-based guessing strategy scores above 35 % (chance 25 %)', cue.every(([, v]) => v <= 0.35), cue.map(([k, v]) => `${k} ${(v * 100).toFixed(0)} %`).join(', '));
 
   // ── Scheduler ────────────────────────────────────────────────────────────
   const t0 = new Date('2026-11-28T08:00:00Z');
@@ -103,7 +140,30 @@ export function runRevisionChecks(check: Check) {
   check('M12: a new learner gets 10 new questions, vital first', q.length === 10 && q.every((x) => x.vital), `${q.length} items, ${q.filter((x) => x.vital).length} vital`);
   const after = gradeAnswer(emptyDeck(), QUESTIONS[5], false, t0, 'review');
   const q2 = buildQueue(after, QUESTIONS, new Date(t0.getTime() + 11 * 60000), 10);
-  check('M12: a due card comes before new ones', q2[0]?.id === QUESTIONS[5].id && q2.length === 11, q2[0]?.id ?? 'none');
+  check('M12: a due card comes before new ones, which use only what is left of today’s allowance', q2[0]?.id === QUESTIONS[5].id && q2.length === 10, `${q2.length} items, first ${q2[0]?.id}`);
+
+  // Daily limit: finishing a queue and asking again the same day introduces nothing new.
+  let dd = emptyDeck();
+  const day1 = new Date(2026, 10, 28, 9, 0);
+  const introduced: number[] = [];
+  for (let round = 0; round < 3; round++) {
+    const now = new Date(day1.getTime() + round * 3600e3);
+    const queue = buildQueue(dd, QUESTIONS, now, 10);
+    introduced.push(queue.filter((x) => !dd.cards[x.id]).length);
+    for (const x of queue) dd = gradeAnswer(dd, x, true, now, 'review', 'good');
+  }
+  check('M12: at most 10 new questions a day, however often the review is opened', introduced.join(',') === '10,0,0', introduced.join(', '));
+  const next = buildQueue(dd, QUESTIONS, new Date(2026, 10, 29, 9, 0), 10).filter((x) => !dd.cards[x.id]).length;
+  check('M12: the allowance returns the next day', next === 10, `${next} new`);
+  let dt = emptyDeck();
+  for (const x of QUESTIONS.slice(0, 15)) dt = gradeAnswer(dt, x, true, day1, 'theme', 'good');
+  check('M12: topic and mock-exam answers do not use the daily allowance', introducedToday(dt, day1) === 0, `${introducedToday(dt, day1)}`);
+
+  // Regrading the same answer from the deck as it was before must not count it twice.
+  const before = emptyDeck();
+  const first = gradeAnswer(before, plain, true, t0, 'review', 'good');
+  const regraded = gradeAnswer(before, plain, true, t0, 'review', 'easy');
+  check('M12: regrading an answer does not count it twice', regraded.log.length === 1 && regraded.cards[plain.id].reps === 1 && dueMs(regraded, plain.id) > dueMs(first, plain.id) && before.log.length === 0, `log ${regraded.log.length}, reps ${regraded.cards[plain.id].reps}`);
 
   // Concours blanc: staircase stays in 1..3, never repeats, and shuffling keeps one right answer.
   let st = { asked: [] as string[], correct: 0, level: 2 as 1 | 2 | 3 };

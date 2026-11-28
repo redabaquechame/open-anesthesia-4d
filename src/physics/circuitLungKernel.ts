@@ -35,7 +35,8 @@
  * pressure cmH2O, compliance mL/cmH2O, resistance cmH2O/(L/s), CO2 mmHg.
  */
 
-export const PHYSICS_DT = 0.02; // 50 Hz
+/** Integration step, s of simulated time. The screen receives a snapshot at most every 20 ms of real time. */
+export const PHYSICS_DT = 0.005; // 200 Hz
 
 export type VentilatorDriveType =
   | 'ascending_bellows'

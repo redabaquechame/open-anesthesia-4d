@@ -1,12 +1,8 @@
-import {
-  CircuitLungKernel,
-  PHYSICS_DT,
-  type MachineAndPatientParams,
-  type SimulationSnapshot,
-} from './circuitLungKernel';
+import { CircuitLoop } from '../sim/circuitLoop';
+import type { MachineAndPatientParams, SimulationSnapshot } from './circuitLungKernel';
 
 /**
- * Dedicated 50 Hz physics Web Worker.
+ * Dedicated physics Web Worker: fixed-step integration (CircuitLoop), snapshots posted at up to 50 Hz.
  * Runs off the main thread so 3D orbiting on mid-range phones never stalls the physics clock,
  * and needs no SharedArrayBuffer (works inside Moodle / LMS iframes).
  */
@@ -29,19 +25,21 @@ const ctx = self as unknown as {
   onmessage: ((event: MessageEvent<WorkerInMessage>) => void) | null;
 };
 
-const kernel = new CircuitLungKernel();
+const loop = new CircuitLoop();
 let currentParams: MachineAndPatientParams | null = null;
-let paused = false;
-let simSpeed = 1.0; // 1.0x real-time or 0.25x teaching slow-motion
 let timerId: ReturnType<typeof setInterval> | null = null;
 
 function startLoop(): void {
   if (timerId !== null) clearInterval(timerId);
-  // Tick at 50 Hz (every 20 ms) advancing physics by PHYSICS_DT * simSpeed
+  let last = performance.now();
+  // Look at the clock about every 20 ms; the step size never changes (see CircuitLoop).
   timerId = setInterval(() => {
-    if (paused || !currentParams) return;
-    const snapshot = kernel.step(currentParams, PHYSICS_DT * simSpeed);
-    ctx.postMessage({ type: 'SNAPSHOT', snapshot });
+    const now = performance.now();
+    const wallSec = (now - last) / 1000;
+    last = now;
+    if (!currentParams) return;
+    const snapshot = loop.advance(wallSec, currentParams);
+    if (snapshot) ctx.postMessage({ type: 'SNAPSHOT', snapshot });
   }, 20);
 }
 
@@ -50,20 +48,20 @@ ctx.onmessage = (event) => {
   switch (msg.type) {
     case 'INIT':
       currentParams = msg.params;
-      kernel.reset();
+      loop.reset();
       startLoop();
       break;
     case 'UPDATE_PARAMS':
       currentParams = msg.params;
       break;
     case 'SET_SPEED':
-      simSpeed = Math.max(0.1, Math.min(2.0, msg.speed));
+      loop.clock.speed = Math.max(0.1, Math.min(2.0, msg.speed));
       break;
     case 'SET_PAUSED':
-      paused = msg.paused;
+      loop.clock.paused = msg.paused;
       break;
     case 'RESET':
-      kernel.reset();
+      loop.reset();
       break;
   }
 };

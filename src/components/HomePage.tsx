@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo } from 'react';
 import { ArrowRight, BookOpen, GraduationCap, Presentation, Stethoscope, Syringe, Trophy } from 'lucide-react';
 import type { LocaleCode } from '../standards/clinicalStandards';
 import type { AppModuleId } from '../standards/programmeTypes';
+import { BUILD_ID } from '../config';
 import { CLAIMS, statusCounts } from '../standards/claimRegistry';
 import { PROGRAMMES } from '../standards/programmes';
 import { GROUPS, MODULE_GUIDES, type RoomId } from '../standards/moduleGuides';
@@ -321,6 +322,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
               '3D anatomy: BodyParts3D (DBCLS, CC BY-SA 2.1 JP / CC BY 4.0). Code: Apache-2.0. Official texts remain their authors’ property: they are summarised and linked, never reproduced.',
             )}
           </p>
+          <p className="font-mono">{L('Version', 'Version')} {BUILD_ID}</p>
         </footer>
       </div>
     </main>

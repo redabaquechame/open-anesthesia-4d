@@ -20,6 +20,7 @@ import { runCircuitV2Checks } from './circuitV2';
 import { runParcoursChecks } from './parcours';
 import { runMonitorChecks } from './monitor';
 import { runRevisionChecks } from './revision';
+import { runRepoChecks } from './repo';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail: string) {
@@ -125,6 +126,7 @@ runCircuitV2Checks(check);
 runParcoursChecks(check);
 runMonitorChecks(check);
 runRevisionChecks(check);
+runRepoChecks(check);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll sanity checks passed');
 process.exit(failures ? 1 : 0);

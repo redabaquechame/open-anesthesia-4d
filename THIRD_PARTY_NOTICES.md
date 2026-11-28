@@ -20,7 +20,8 @@ That licence covers only code written for this project. The items below keep the
 | lucide-react | ISC |
 | qrcode | MIT |
 | workbox-window | MIT |
-| @fontsource/ibm-plex-sans, ibm-plex-mono, ibm-plex-sans-arabic (IBM Plex fonts) | SIL Open Font License 1.1 |
+| @fontsource/ibm-plex-sans, @fontsource/ibm-plex-mono (IBM Plex fonts) | SIL Open Font License 1.1 |
+| ts-fsrs (spaced-repetition scheduler) | MIT |
 
 Build tools (Vite, TypeScript, Tailwind, vite-plugin-pwa, glTF Transform, meshoptimizer, esbuild) are not
 shipped as source; their licences are in `node_modules/*/LICENSE*`.

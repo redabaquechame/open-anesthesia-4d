@@ -547,7 +547,7 @@ export default function App() {
           <section id="m1-view" className="lg:col-span-8 flex flex-col gap-3 lg:min-h-0 scroll-mt-2">
             <div className="relative bg-oa-canvas border border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
               <div className="px-3 py-2 bg-oa-surface2/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
                   <Layers className="w-4 h-4 text-cyan-400" />
                   <span className="font-semibold text-slate-100">{t('xraySlider')}</span>
                   <input

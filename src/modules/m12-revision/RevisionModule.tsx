@@ -4,10 +4,13 @@ import type { LocaleCode } from '../../standards/clinicalStandards';
 import { CLAIMS } from '../../standards/claimRegistry';
 import { EVIDENCE_REGISTRY } from '../../evidence/evidenceRegistry';
 import { AUDIENCE_LABEL, QUESTIONS, TOPIC_LABEL, type Audience, type Question, type Topic } from '../../revision/questionBank';
+import { reviewState } from '../../revision/reviews';
+import { MA_SMAAR } from '../../standards/programmes/ma';
 import {
   buildQueue,
   deckStats,
   gradeAnswer,
+  introducedToday,
   loadDeck,
   nextConcoursItem,
   nextDueLabel,
@@ -31,7 +34,7 @@ const NEW_PER_DAY = 10;
 type AudienceFilter = Audience | 'all';
 type Screen =
   | { kind: 'home' }
-  | { kind: 'session'; mode: LogEntry['mode']; queue: Question[]; index: number; results: boolean[] }
+  | { kind: 'session'; mode: LogEntry['mode']; title: string; queue: Question[]; index: number; results: boolean[] }
   | { kind: 'concours'; st: ConcoursState; current: Question | null; answers: { q: Question; ok: boolean; picked: string | null }[] }
   | { kind: 'done'; mode: LogEntry['mode']; results: boolean[]; review?: { q: Question; ok: boolean; picked: string | null }[]; level?: number };
 
@@ -55,7 +58,12 @@ function sourcesOf(q: Question): string[] {
   return [...out];
 }
 
+/** Milestone titles by number, for the picker and the badge. */
+const JALON_TITLE = new Map(MA_SMAAR.stages.map((s) => [Number(s.id.replace('ma-j', '')), s.title]));
+
 function Badges({ q }: { q: Question }) {
+  const review = reviewState(q);
+  const names = [...new Set(review.current.map((r) => r.name))];
   return (
     <div className="flex flex-wrap gap-1.5 text-[11px]">
       <span className="px-1.5 py-0.5 rounded bg-oa-raised text-slate-300">{TOPIC_LABEL[q.topic]}</span>
@@ -66,10 +74,16 @@ function Badges({ q }: { q: Question }) {
         </span>
       )}
       <span
-        className="px-1.5 py-0.5 rounded bg-amber-950/40 text-amber-300"
-        title="Fondée sur une source ouverte et citée, mais pas encore relue par deux anesthésistes nommés."
+        className="px-1.5 py-0.5 rounded bg-oa-raised text-slate-400"
+        title={`Rattachement aux jalons SMAAR / MBACC 2023 proposé par l’application, non officiel : ${q.jalons.map((n) => JALON_TITLE.get(n)).join(' ; ')}`}
       >
-        {q.reviewedBy.length >= 2 ? `Relue par ${q.reviewedBy.join(', ')}` : 'Non relue'}
+        {q.jalons.length > 1 ? 'Jalons' : 'Jalon'} {q.jalons.join(', ')}
+      </span>
+      <span
+        className="px-1.5 py-0.5 rounded bg-amber-950/40 text-amber-300"
+        title="Fondée sur une source ouverte et citée. La mention « Relue » demande deux relecteurs nommés sur le texte actuel."
+      >
+        {review.status === 'reviewed' ? `Relue par ${names.join(', ')}` : review.status === 'partial' ? `1 relecture sur 2 (${names[0]})` : 'Non relue'}
       </span>
     </div>
   );
@@ -79,12 +93,16 @@ function Badges({ q }: { q: Question }) {
 function QuestionCard({
   q,
   showFeedback,
-  onAnswered,
+  onAnswer,
+  onNext,
   deadline,
 }: {
   q: Question;
   showFeedback: boolean;
-  onAnswered: (ok: boolean, picked: string | null, grading?: Grading) => void;
+  /** Called the moment an answer is given, and again if the learner then grades it hard or easy. */
+  onAnswer: (ok: boolean, picked: string | null, grading: Grading) => void;
+  /** Move to the next question (feedback screens only). */
+  onNext?: (ok: boolean) => void;
   deadline?: number;
 }) {
   const options = useMemo(() => shuffledOptions(q, Math.random), [q]);
@@ -97,10 +115,15 @@ function QuestionCard({
     (i: number) => {
       if (picked !== null) return;
       setPicked(i);
-      if (!showFeedback) onAnswered(i >= 0 && options[i].correct, i >= 0 ? options[i].text : null);
+      onAnswer(i >= 0 && options[i].correct, i >= 0 ? options[i].text : null, 'good');
     },
-    [picked, showFeedback, onAnswered, options],
+    [picked, onAnswer, options],
   );
+  const rate = (grading: Grading) => {
+    if (picked === null || picked < 0) return;
+    onAnswer(true, options[picked].text, grading);
+    onNext?.(true);
+  };
 
   useEffect(() => {
     if (!deadline) return;
@@ -120,11 +143,12 @@ function QuestionCard({
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const n = Number(e.key);
       if (!answered && n >= 1 && n <= options.length) pick(n - 1);
-      else if (answered && showFeedback && !ok && e.key === 'Enter') onAnswered(false, picked >= 0 ? options[picked].text : null);
+      // On a focused button, Enter already clicks it: handling it here too would skip a question.
+      else if (answered && showFeedback && e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) onNext?.(ok);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [answered, ok, options, pick, picked, showFeedback, onAnswered]);
+  }, [answered, ok, options, pick, showFeedback, onNext]);
 
   return (
     <div className={`${PANE} p-4 space-y-3`}>
@@ -179,13 +203,13 @@ function QuestionCard({
             <div className="space-y-1.5">
               <p className="text-xs text-slate-400">Comment était-ce ?</p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={`${BTN} ${BTN_OFF}`} onClick={() => onAnswered(true, options[picked].text, 'hard')}>Difficile</button>
-                <button type="button" className={`${BTN} ${BTN_ON}`} onClick={() => onAnswered(true, options[picked].text, 'good')}>Bien</button>
-                <button type="button" className={`${BTN} ${BTN_OFF}`} onClick={() => onAnswered(true, options[picked].text, 'easy')}>Facile</button>
+                <button type="button" className={`${BTN} ${BTN_OFF}`} onClick={() => rate('hard')}>Difficile</button>
+                <button type="button" className={`${BTN} ${BTN_ON}`} onClick={() => rate('good')}>Bien</button>
+                <button type="button" className={`${BTN} ${BTN_OFF}`} onClick={() => rate('easy')}>Facile</button>
               </div>
             </div>
           ) : (
-            <button type="button" className={`${BTN} ${BTN_ON}`} onClick={() => onAnswered(false, picked >= 0 ? options[picked].text : null)}>
+            <button type="button" className={`${BTN} ${BTN_ON}`} onClick={() => onNext?.(false)}>
               Suivant (Entrée)
             </button>
           )}
@@ -198,10 +222,11 @@ function QuestionCard({
 export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
   const [deck, setDeck] = useState<Deck>(() => loadDeck(storage()));
   const [audience, setAudience] = useState<AudienceFilter>('all');
-  const [topic, setTopic] = useState<Topic | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [lastDue, setLastDue] = useState<string>('');
   const deadlineRef = useRef<number | undefined>(undefined);
+  /** The deck as it was before the current answer, so a later « Difficile / Facile » regrades it once. */
+  const baseRef = useRef<{ key: string; deck: Deck } | null>(null);
 
   useEffect(() => saveDeck(storage(), deck), [deck]);
 
@@ -214,29 +239,35 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
   const todayQueue = buildQueue(deck, pool, now, NEW_PER_DAY);
   const topics = (Object.keys(TOPIC_LABEL) as Topic[]).filter((t) => pool.some((q) => q.topic === t));
 
-  const startReview = () => {
+  const startSession = (mode: LogEntry['mode'], title: string, queue: Question[]) => {
+    baseRef.current = null;
     setLastDue('');
-    setScreen({ kind: 'session', mode: 'review', queue: todayQueue, index: 0, results: [] });
+    setScreen({ kind: 'session', mode, title, queue, index: 0, results: [] });
   };
-  const startTopic = (t: Topic) => {
-    setTopic(t);
-    setLastDue('');
-    const items = pool.filter((q) => q.topic === t).sort((a, b) => a.level - b.level);
-    setScreen({ kind: 'session', mode: 'theme', queue: items, index: 0, results: [] });
-  };
+  const startReview = () => startSession('review', '', todayQueue);
+  const byLevel = (items: Question[]) => [...items].sort((a, b) => a.level - b.level);
+  const startTopic = (t: Topic) => startSession('theme', TOPIC_LABEL[t], byLevel(pool.filter((q) => q.topic === t)));
+  const startJalon = (n: number) => startSession('theme', JALON_TITLE.get(n) ?? `Jalon ${n}`, byLevel(pool.filter((q) => q.jalons.includes(n))));
   const startConcours = () => {
     const st: ConcoursState = { asked: [], correct: 0, level: 2 };
     deadlineRef.current = Date.now() + CONCOURS_SECONDS * 1000;
     setScreen({ kind: 'concours', st, current: nextConcoursItem(pool, st, Math.random), answers: [] });
   };
 
-  const onSessionAnswer = (ok: boolean, _picked: string | null, grading: Grading = 'good') => {
+  const onSessionAnswer = (ok: boolean, _picked: string | null, grading: Grading) => {
     if (screen.kind !== 'session') return;
     const q = screen.queue[screen.index];
+    const key = `${screen.index}-${q.id}`;
+    if (baseRef.current?.key !== key) baseRef.current = { key, deck };
     const t = new Date();
-    const nd = gradeAnswer(deck, q, ok, t, screen.mode, grading);
+    const nd = gradeAnswer(baseRef.current.deck, q, ok, t, screen.mode, grading);
     setDeck(nd);
-    setLastDue(`question précédente à revoir dans ${nextDueLabel(nd, q.id, t)}`);
+    setLastDue(`dernière réponse à revoir dans ${nextDueLabel(nd, q.id, t)}`);
+  };
+
+  const onSessionNext = (ok: boolean) => {
+    if (screen.kind !== 'session') return;
+    baseRef.current = null;
     const results = [...screen.results, ok];
     if (screen.index + 1 >= screen.queue.length) setScreen({ kind: 'done', mode: screen.mode, results });
     else setScreen({ ...screen, index: screen.index + 1, results });
@@ -315,7 +346,8 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
               <div className={`${PANE} p-4 space-y-2`}>
                 <h3 className="text-sm font-semibold text-white inline-flex items-center gap-1.5"><Clock className="w-4 h-4" /> Révision du jour</h3>
                 <p className="text-xs text-slate-400">
-                  {stats.due} à revoir + {Math.max(0, todayQueue.length - stats.due)} nouvelles (au plus {NEW_PER_DAY} par jour).
+                  {stats.due} à revoir + {Math.max(0, todayQueue.length - stats.due)} nouvelles (au plus {NEW_PER_DAY} par jour
+                  {introducedToday(deck, now) > 0 ? ` ; ${introducedToday(deck, now)} déjà commencées aujourd’hui` : ''}).
                 </p>
                 <button type="button" disabled={todayQueue.length === 0} onClick={startReview} className={`${BTN} ${BTN_ON} w-full disabled:opacity-40`}>
                   {todayQueue.length === 0 ? 'Rien à revoir aujourd’hui' : `Commencer (${todayQueue.length})`}
@@ -327,7 +359,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
                 <select
                   aria-label="Choisir un thème"
                   className="w-full bg-oa-raised border border-oa-hairline rounded px-2 py-2 text-sm text-slate-200"
-                  value={topic ?? ''}
+                  value=""
                   onChange={(e) => e.target.value && startTopic(e.target.value as Topic)}
                 >
                   <option value="">Choisir un thème…</option>
@@ -337,6 +369,22 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
                     </option>
                   ))}
                 </select>
+                <select
+                  aria-label="Choisir un jalon SMAAR"
+                  className="w-full bg-oa-raised border border-oa-hairline rounded px-2 py-2 text-sm text-slate-200"
+                  value=""
+                  onChange={(e) => e.target.value && startJalon(Number(e.target.value))}
+                >
+                  <option value="">Ou un jalon SMAAR (résidanat)…</option>
+                  {[...JALON_TITLE.keys()]
+                    .filter((n) => pool.some((q) => q.jalons.includes(n)))
+                    .map((n) => (
+                      <option key={n} value={n}>
+                        {JALON_TITLE.get(n)} ({pool.filter((q) => q.jalons.includes(n)).length})
+                      </option>
+                    ))}
+                </select>
+                <p className="text-[10px] text-slate-500">Rattachement aux jalons proposé par l’application, non officiel.</p>
               </div>
               <div className={`${PANE} p-4 space-y-2`}>
                 <h3 className="text-sm font-semibold text-white inline-flex items-center gap-1.5"><Timer className="w-4 h-4" /> Concours blanc</h3>
@@ -366,10 +414,16 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
           <>
             <p className="text-xs text-slate-400 font-mono">
               Question {screen.index + 1}/{screen.queue.length}
-              {screen.mode === 'theme' && topic ? ` · ${TOPIC_LABEL[topic]}` : ''}
+              {screen.title ? ` · ${screen.title}` : ''}
               {lastDue ? ` · ${lastDue}` : ''}
             </p>
-            <QuestionCard key={`${screen.mode}-${screen.index}-${screen.queue[screen.index].id}`} q={screen.queue[screen.index]} showFeedback onAnswered={onSessionAnswer} />
+            <QuestionCard
+              key={`${screen.mode}-${screen.index}-${screen.queue[screen.index].id}`}
+              q={screen.queue[screen.index]}
+              showFeedback
+              onAnswer={onSessionAnswer}
+              onNext={onSessionNext}
+            />
           </>
         )}
 
@@ -378,7 +432,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
             <p className="text-xs text-slate-400 font-mono">
               Question {screen.st.asked.length + 1}/{CONCOURS_LENGTH} · niveau {screen.st.level}
             </p>
-            <QuestionCard key={screen.current.id} q={screen.current} showFeedback={false} onAnswered={onConcoursAnswer} deadline={deadlineRef.current} />
+            <QuestionCard key={screen.current.id} q={screen.current} showFeedback={false} onAnswer={onConcoursAnswer} deadline={deadlineRef.current} />
           </>
         )}
 
