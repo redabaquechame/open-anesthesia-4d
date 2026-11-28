@@ -417,46 +417,92 @@
       "label": "Ishigaki et al., Anesth Analg 2016;122:706-11 ; Blobner et al., Eur J Anaesthesiol 2010;27:874-81 (résumés)",
       "url": "https://doi.org/10.1213/ANE.0000000000001094"
     },
-    "settings": "Adulte, monitorage à l’adducteur du pouce ; sugammadex à la réapparition de T2",
+    "settings": "Adulte de 75 kg, monitorage à l’adducteur du pouce ; sugammadex à la réapparition de la 2ᵉ réponse",
     "tolerance": "entre les 5ᵉ et 95ᵉ percentiles publiés ; sugammadex : 1,5 ± 0,5 min",
     "assumptions": [
-      "durées comptées à partir de l’injection ; récupération mesurée sur la première réponse du TOF"
+      "durées comptées à partir de l’injection ; récupération mesurée sur la première réponse du TOF",
+      "la réapparition de la 2ᵉ réponse suit une règle illustrative (T1 à 10 %)"
     ],
     "points": [
       {
         "label": "Durée clinique (retour de T1 à 25 %)",
         "expected": 31,
-        "got": null,
+        "got": 27,
         "unit": "min",
         "low": 19,
         "high": 48,
-        "pass": false
+        "pass": true
       },
       {
         "label": "Indice de récupération (T1 25 → 75 %)",
         "expected": 10,
-        "got": null,
+        "got": 18.1,
         "unit": "min",
         "low": 7,
         "high": 19,
-        "pass": false
+        "pass": true
       },
       {
         "label": "Récupération totale (TOF 0,9)",
         "expected": 50,
-        "got": null,
+        "got": 59,
         "unit": "min",
         "low": 35,
         "high": 93,
-        "pass": false
+        "pass": true
       },
       {
-        "label": "Sugammadex 2 mg/kg à T2 → TOF 0,9",
+        "label": "Sugammadex 2 mg/kg à la 2ᵉ réponse → TOF 0,9",
         "expected": 1.5,
-        "got": null,
+        "got": 2.23,
         "unit": "min",
         "low": 1,
         "high": 2,
+        "pass": false
+      }
+    ]
+  },
+  {
+    "id": "m5-kleijn-reversal",
+    "module": "M5",
+    "title": "Sugammadex : temps jusqu’au TOF 0,9 simulés par l’article source",
+    "kind": "autre modèle",
+    "source": {
+      "label": "Kleijn et al., Br J Clin Pharmacol 2011;72:415-33, tableau 6 (texte intégral, PMC3175511)",
+      "url": "https://doi.org/10.1111/j.1365-2125.2011.04000.x"
+    },
+    "settings": "Adulte de 40 ans, 75 kg, clairance 100 mL/min, sans sévoflurane",
+    "tolerance": "± 30 % de la médiane publiée",
+    "assumptions": [
+      "équations reconstituées à partir de la structure décrite (elles figurent en images dans l’article)",
+      "dose de rocuronium du scénario modéré non précisée : 0,6 mg/kg"
+    ],
+    "points": [
+      {
+        "label": "16 mg/kg, 3 min après rocuronium 1,2 mg/kg",
+        "expected": 0.8,
+        "got": 0.537,
+        "unit": "min",
+        "low": 0.56,
+        "high": 1.04,
+        "pass": false
+      },
+      {
+        "label": "4 mg/kg, 15 min après rocuronium 0,6 mg/kg",
+        "expected": 1.5,
+        "got": 1.44,
+        "unit": "min",
+        "low": 1.05,
+        "high": 1.95,
+        "pass": true
+      },
+      {
+        "label": "2 mg/kg à la réapparition de la 2ᵉ réponse",
+        "expected": 1.4,
+        "got": 2.23,
+        "unit": "min",
+        "low": 0.98,
+        "high": 1.82,
         "pass": false
       }
     ]

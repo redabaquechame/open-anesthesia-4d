@@ -16,7 +16,7 @@ import { VOLATILE_AGENTS, type VolatileAgentId } from '../standards/clinicalStan
 import { evaluateDlt, type DltInputs } from '../modules/m8-bronchoscopy-dlt/dltModel';
 import type { AirwayMap, Lobe } from '../modules/m8-bronchoscopy-dlt/airwayGeometry';
 import airwayMap from '../../public/models/anatomy/airway-map.json';
-import { freshNmj, giveRocuroniumDose, giveSugammadexDose, occupancyToTwitches, stepNmj, NMJ_STEP_SEC, type NmjSim } from '../modules/m5-nmj-tof/nmjDynamics';
+import { freshNmj, giveRocuroniumDose, giveSugammadexDose, readNmj, stepNmj, NMJ_STEP_SEC, type NmjSim } from '../modules/m5-nmj-tof/nmjDynamics';
 
 export type ReferenceKind = 'humain' | 'autre modèle' | 'analytique';
 
@@ -247,30 +247,30 @@ function schnider(): Benchmark {
 }
 
 // ── M5 neuromuscular ───────────────────────────────────────────────────────
+function untilNmj(s: NmjSim, cond: (s: NmjSim) => boolean, maxSec = 6 * 3600): number | null {
+  while (s.tSec < maxSec) {
+    stepNmj(s, NMJ_STEP_SEC);
+    if (cond(s)) return s.tSec;
+  }
+  return null;
+}
+
+/** Independent of the model's sources: clinical timings measured in other studies. */
 function nmj(): Benchmark {
-  const until = (s: NmjSim, cond: (s: NmjSim) => boolean, maxSec: number) => {
-    while (s.tSec < maxSec) {
-      stepNmj(s, NMJ_STEP_SEC);
-      if (cond(s)) return s.tSec;
-    }
-    return null;
-  };
-  const t1 = (s: NmjSim) => occupancyToTwitches(s.thumbOcc).twitches[0];
+  const t1 = (s: NmjSim) => readNmj(s).thumb.t1;
   const spont = freshNmj('');
   giveRocuroniumDose(spont, 0.6);
-  const blocked = until(spont, (s) => t1(s) <= 0.05, 3600);
-  const d25 = blocked === null ? null : until(spont, (s) => t1(s) >= 0.25, 4 * 3600);
-  const d75 = d25 === null ? null : until(spont, (s) => t1(s) >= 0.75, 4 * 3600);
-  const d90 = d75 === null ? null : until(spont, (s) => occupancyToTwitches(s.thumbOcc).ratio >= 0.9, 6 * 3600);
-
+  const blocked = untilNmj(spont, (s) => t1(s) <= 0.05, 600);
+  const d25 = blocked === null ? null : untilNmj(spont, (s) => t1(s) >= 0.25);
+  const d75 = d25 === null ? null : untilNmj(spont, (s) => t1(s) >= 0.75);
+  const d90 = d75 === null ? null : untilNmj(spont, (s) => readNmj(s).thumb.ratio >= 0.9);
   const rev = freshNmj('');
   giveRocuroniumDose(rev, 0.6);
-  const b = until(rev, (s) => occupancyToTwitches(s.thumbOcc).count === 0, 3600);
-  const t2 = b === null ? null : until(rev, (s) => occupancyToTwitches(s.thumbOcc).count >= 2, 4 * 3600);
+  const t2 = untilNmj(rev, (s) => s.tSec > 300 && readNmj(s).thumb.count >= 2);
   let reversal: number | null = null;
   if (t2 !== null) {
     giveSugammadexDose(rev, 2);
-    const done = until(rev, (s) => occupancyToTwitches(s.thumbOcc).ratio >= 0.9, 6 * 3600);
+    const done = untilNmj(rev, (s) => readNmj(s).thumb.ratio >= 0.9);
     reversal = done === null ? null : (done - t2) / 60;
   }
   const min = (v: number | null) => (v === null ? null : v / 60);
@@ -280,14 +280,43 @@ function nmj(): Benchmark {
     title: 'Rocuronium 0,6 mg/kg : durée, récupération et sugammadex 2 mg/kg',
     kind: 'humain',
     source: { label: 'Ishigaki et al., Anesth Analg 2016;122:706-11 ; Blobner et al., Eur J Anaesthesiol 2010;27:874-81 (résumés)', url: 'https://doi.org/10.1213/ANE.0000000000001094' },
-    settings: 'Adulte, monitorage à l’adducteur du pouce ; sugammadex à la réapparition de T2',
+    settings: 'Adulte de 75 kg, monitorage à l’adducteur du pouce ; sugammadex à la réapparition de la 2ᵉ réponse',
     tolerance: 'entre les 5ᵉ et 95ᵉ percentiles publiés ; sugammadex : 1,5 ± 0,5 min',
-    assumptions: ['durées comptées à partir de l’injection ; récupération mesurée sur la première réponse du TOF'],
+    assumptions: ['durées comptées à partir de l’injection ; récupération mesurée sur la première réponse du TOF', 'la réapparition de la 2ᵉ réponse suit une règle illustrative (T1 à 10 %)'],
     points: [
       point('Durée clinique (retour de T1 à 25 %)', 31, min(d25), 'min', 19, 48),
       point('Indice de récupération (T1 25 → 75 %)', 10, d25 !== null && d75 !== null ? (d75 - d25) / 60 : null, 'min', 7, 19),
       point('Récupération totale (TOF 0,9)', 50, min(d90), 'min', 35, 93),
-      point('Sugammadex 2 mg/kg à T2 → TOF 0,9', 1.5, reversal, 'min', 1.0, 2.0),
+      point('Sugammadex 2 mg/kg à la 2ᵉ réponse → TOF 0,9', 1.5, reversal, 'min', 1.0, 2.0),
+    ],
+  };
+}
+
+/** The same paper that gives the pharmacokinetics: checks that our equations reproduce its simulations. */
+function kleijnReversal(): Benchmark {
+  const scenario = (roc: number, sug: number, when: (s: NmjSim) => boolean) => {
+    const s = freshNmj('');
+    giveRocuroniumDose(s, roc);
+    const at = untilNmj(s, when);
+    if (at === null) return null;
+    giveSugammadexDose(s, sug);
+    const done = untilNmj(s, (x) => readNmj(x).thumb.ratio >= 0.9);
+    return done === null ? null : (done - at) / 60;
+  };
+  const within = (label: string, expected: number, got: number | null) => rel(label, expected, got, 'min', 0.3);
+  return {
+    id: 'm5-kleijn-reversal',
+    module: 'M5',
+    title: 'Sugammadex : temps jusqu’au TOF 0,9 simulés par l’article source',
+    kind: 'autre modèle',
+    source: { label: 'Kleijn et al., Br J Clin Pharmacol 2011;72:415-33, tableau 6 (texte intégral, PMC3175511)', url: 'https://doi.org/10.1111/j.1365-2125.2011.04000.x' },
+    settings: 'Adulte de 40 ans, 75 kg, clairance 100 mL/min, sans sévoflurane',
+    tolerance: '± 30 % de la médiane publiée',
+    assumptions: ['équations reconstituées à partir de la structure décrite (elles figurent en images dans l’article)', 'dose de rocuronium du scénario modéré non précisée : 0,6 mg/kg'],
+    points: [
+      within('16 mg/kg, 3 min après rocuronium 1,2 mg/kg', 0.8, scenario(1.2, 16, (s) => s.tSec >= 180)),
+      within('4 mg/kg, 15 min après rocuronium 0,6 mg/kg', 1.5, scenario(0.6, 4, (s) => s.tSec >= 900)),
+      within('2 mg/kg à la réapparition de la 2ᵉ réponse', 1.4, scenario(0.6, 2, (s) => s.tSec > 300 && readNmj(s).thumb.count >= 2)),
     ],
   };
 }
@@ -364,5 +393,5 @@ function mechanics(): Benchmark {
 }
 
 export function runBenchmarks(): Benchmark[] {
-  return [...yasuda(), gasMan(), weber(), schnider(), nmj(), oneLung(), mechanics()];
+  return [...yasuda(), gasMan(), weber(), schnider(), nmj(), kleijnReversal(), oneLung(), mechanics()];
 }

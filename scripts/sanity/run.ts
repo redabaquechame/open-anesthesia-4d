@@ -22,6 +22,7 @@ import { runMonitorChecks } from './monitor';
 import { runRevisionChecks } from './revision';
 import { runRepoChecks } from './repo';
 import { runRoomChecks } from './room';
+import { runNmjChecks } from './nmj';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail: string) {
@@ -129,6 +130,7 @@ runMonitorChecks(check);
 runRevisionChecks(check);
 runRepoChecks(check);
 runRoomChecks(check);
+runNmjChecks(check);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll sanity checks passed');
 process.exit(failures ? 1 : 0);

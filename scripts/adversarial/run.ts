@@ -27,7 +27,7 @@ import { MODULE_SCOPE } from '../../src/standards/moduleScope';
 import * as THREE from 'three';
 import { SimClock } from '../../src/sim/simClock';
 import { NeedleHistory, OIP_THRESHOLD_PSI } from '../../src/modules/m6-ultrasound-cardiac/needleHistory';
-import { NMJ_STEP_SEC, freshNmj, stepNmj } from '../../src/modules/m5-nmj-tof/nmjDynamics';
+import { NMJ_STEP_SEC, freshNmj, giveRocuroniumDose, stepNmj } from '../../src/modules/m5-nmj-tof/nmjDynamics';
 
 type Status = 'fixed' | 'open';
 interface Case {
@@ -181,9 +181,9 @@ const CASES_LIST: Case[] = [
       const runAt = (hz: number) => {
         const c = new SimClock({ stepSec: NMJ_STEP_SEC, speed: 10 });
         const st = freshNmj('');
-        st.rocPlasma = 0.87; st.rocPeripheral = 0.66;
+        giveRocuroniumDose(st, 0.6);
         for (let i = 0; i < hz * 20; i++) { const n = c.tick(1 / hz); for (let k = 0; k < n; k++) stepNmj(st, c.stepSec); }
-        return st.thumbOcc;
+        return st.ceThumb;
       };
       const diff = Math.abs(runAt(144) - runAt(24));
       const ok = clamped.length === 0 && onClock.length === files.length && diff < 1e-3;
