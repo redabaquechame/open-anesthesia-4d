@@ -9,11 +9,10 @@ const COVERAGE: Record<Coverage, { fr: string; en: string; cls: string }> = {
   gap: { fr: 'À construire', en: 'To build', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/40' },
 };
 
-/** Which official programme to show first for each UI locale. */
+/** Which official programme to show first: Morocco first (owner's decision, 28 Nov 2026). */
 const DEFAULT_CURRICULUM: Record<LocaleCode, string | undefined> = {
-  'fr-FR': CURRICULA.find((c) => c.region === 'fr')?.id,
+  'fr-FR': CURRICULA.find((c) => c.region === 'ma')?.id ?? CURRICULA.find((c) => c.region === 'fr')?.id,
   'fr-CA': CURRICULA.find((c) => c.region === 'ca')?.id,
-  'ar-MA': CURRICULA.find((c) => c.region === 'ma')?.id ?? CURRICULA.find((c) => c.region === 'fr')?.id,
   'en-INT': CURRICULA.find((c) => c.region === 'eu')?.id,
 };
 

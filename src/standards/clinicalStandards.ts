@@ -5,7 +5,9 @@
  * so a reviewer knows what still needs checking against the primary standard text.
  */
 
-export type LocaleCode = 'fr-FR' | 'fr-CA' | 'en-INT' | 'ar-MA';
+/** The app UI is French only (owner's decision, 28 Nov 2026). fr-CA / en-INT wording stays until step 2 removes it. */
+export type LocaleCode = 'fr-FR' | 'fr-CA' | 'en-INT';
+export const APP_LOCALE: LocaleCode = 'fr-FR';
 export type GasStandardId = 'ISO_EU_AF' | 'CSA_CA_QC' | 'NFPA_US';
 export type GasKey = 'O2' | 'AIR' | 'N2O' | 'VAC' | 'WAGD';
 export type VolatileAgentId = 'sevoflurane' | 'desflurane' | 'isoflurane' | 'halothane' | 'enflurane';
@@ -29,7 +31,6 @@ const COLOUR_WARNING: Record<LocaleCode, string> = {
   'fr-FR': 'Les codes couleur varient selon le pays : lisez toujours l’étiquette, ne vous fiez jamais à la couleur seule.',
   'fr-CA': 'Les codes de couleur varient selon le pays : lisez toujours l’étiquette, jamais la couleur seule.',
   'en-INT': 'Gas colour codes differ by country: always read the label, never rely on colour alone.',
-  'ar-MA': 'تختلف رموز ألوان الغازات حسب البلد: اقرأ الملصق دائماً ولا تعتمد على اللون وحده.',
 };
 
 export const REGIONAL_GAS_STANDARDS: Record<GasStandardId, RegionalGasStandard> = {
@@ -161,24 +162,20 @@ export const CLINICAL_GLOSSARY: Record<string, Record<LocaleCode, string>> = {
     'fr-FR': 'Open Anesthésie 4D — simulateur d’enseignement',
     'fr-CA': 'Open Anesthésie 4D — simulateur d’enseignement',
     'en-INT': 'Open Anesthesia 4D — teaching simulator',
-    'ar-MA': 'التخدير المفتوح 4D — محاكي تعليمي',
   },
   eduDisclaimer: {
     'fr-FR': 'Outil pédagogique uniquement — pas un dispositif médical. Ne pas utiliser pour la prise en charge de patients.',
     'fr-CA': 'Outil pédagogique seulement — pas un instrument médical. Ne pas utiliser pour les soins aux patients.',
     'en-INT': 'Educational simulator only — not a medical device. Do not use for patient care decisions.',
-    'ar-MA': 'أداة تعليمية فقط — ليست جهازاً طبياً. لا تُستخدم لاتخاذ قرارات علاج المرضى.',
   },
   xraySlider: {
     'fr-FR': 'Rayons X (transparence)',
     'fr-CA': 'Rayons X (transparence)',
     'en-INT': 'X-Ray Peel-Away',
-    'ar-MA': 'الأشعة السينية (الشفافية)',
   },
   aplValve: {
     'fr-FR': 'Valve APL',
     'fr-CA': 'Valve APL',
     'en-INT': 'APL Valve',
-    'ar-MA': 'صمام APL',
   },
 };

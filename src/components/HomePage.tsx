@@ -1,18 +1,83 @@
-import { useMemo } from 'react';
-import { ArrowRight, BookOpen, GraduationCap } from 'lucide-react';
+import { lazy, Suspense, useMemo } from 'react';
+import { ArrowRight, BookOpen, GraduationCap, Presentation, Stethoscope, Syringe, Trophy } from 'lucide-react';
 import type { LocaleCode } from '../standards/clinicalStandards';
 import type { AppModuleId } from '../standards/programmeTypes';
 import { CLAIMS, statusCounts } from '../standards/claimRegistry';
 import { PROGRAMMES } from '../standards/programmes';
 import { GROUPS, MODULE_GUIDES, type RoomId } from '../standards/moduleGuides';
-import { HomeHero3D } from './HomeHero3D';
+// The 3D hero is loaded after the page, so the first paint needs no three.js (phone budget).
+const HomeHero3D = lazy(() => import('./HomeHero3D').then((m) => ({ default: m.HomeHero3D })));
 
 interface Props {
   locale: LocaleCode;
   onOpen: (id: AppModuleId) => void;
   onOpenCurriculum: () => void;
   onOpenEvidence: () => void;
+  /** Teacher entry: opens the workstation in projector mode. */
+  onTeacher: () => void;
 }
+
+type ProfileTarget = AppModuleId | 'teacher';
+interface Profile {
+  id: string;
+  title: string;
+  body: string;
+  Icon: typeof Stethoscope;
+  actions: { label: string; target: ProfileTarget }[];
+  note?: string;
+}
+
+/**
+ * « Je suis… » entries. The IAR track comes first: nurse anaesthetists are the larger, least-served group
+ * (reports/Morocco anaesthesia training programmes.md). « Matériel et appareillage » is the S4 module name
+ * in a private licence with the same title (structure indicative until the official ISPITS CNPN is obtained).
+ */
+const PROFILES: Profile[] = [
+  {
+    id: 'iar',
+    title: 'Infirmier(e) anesthésiste',
+    body: 'Étudiant(e) ISPITS ou IAR en poste. Matériel et appareillage : vérifier l’appareil, comprendre le circuit, reconnaître une panne, puis gérer les crises du bloc.',
+    Icon: Syringe,
+    actions: [
+      { label: 'Vérifier l’appareil d’anesthésie', target: 'M1_M2' },
+      { label: 'Crises du bloc', target: 'M9' },
+      { label: 'Curares et monitorage', target: 'M5' },
+    ],
+  },
+  {
+    id: 'mar',
+    title: 'Résident(e) en anesthésie-réanimation',
+    body: 'Les 20 jalons SMAAR / MBACC 2023, chacun relié au simulateur qui le travaille. Votre progression reste sur votre appareil.',
+    Icon: Stethoscope,
+    actions: [
+      { label: 'Mon parcours (jalons)', target: 'M11' },
+      { label: 'AIVOC et EEG', target: 'M4' },
+      { label: 'Bloc échoguidé', target: 'M6' },
+    ],
+  },
+  {
+    id: 'concours',
+    title: 'Préparer le concours de résidanat',
+    body: 'Ventilation, transport des gaz, loi de Poiseuille, plexus brachial, nerf sciatique : des notions du programme de résidanat à manipuler en direct.',
+    Icon: Trophy,
+    actions: [
+      { label: 'Ventilation et circuit', target: 'M1_M2' },
+      { label: 'Anatomie échographique', target: 'M6' },
+      { label: 'Évaluation préopératoire', target: 'M10' },
+    ],
+    note: 'Banque de questions et révision espacée : en préparation.',
+  },
+  {
+    id: 'teacher',
+    title: 'Enseignant(e)',
+    body: 'Projetez le simulateur en cours, déclenchez une panne, partagez un scénario par QR code et imprimez une fiche de débriefing.',
+    Icon: Presentation,
+    actions: [
+      { label: 'Ouvrir en mode projecteur', target: 'teacher' },
+      { label: 'Crises à animer', target: 'M9' },
+    ],
+  },
+];
 
 /** Real screenshots of each room (captured from the app itself, see handoff/gemini/INBOX). */
 const ROOM_IMAGE: Record<RoomId, string> = {
@@ -29,7 +94,7 @@ const ROOM_FOCUS: Partial<Record<RoomId, string>> = { procedures: 'object-left',
  * Landing page. Shows the product first (live 3D, real screenshots), then the five rooms,
  * then why it can be trusted. No module codes, no per-module bookkeeping.
  */
-export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence }: Props) {
+export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onTeacher }: Props) {
   const fr = locale !== 'en-INT';
   const L = (f: string, e: string) => (fr ? f : e);
   const T = (x: { fr: string; en: string }) => (fr ? x.fr : x.en);
@@ -43,6 +108,8 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence }: P
     mods: MODULE_GUIDES.filter((g) => g.group === room.id).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),
   })).filter((r) => r.mods.length > 0);
   const [featured, ...others] = rooms;
+  const moroccan = PROGRAMMES.filter((p) => p.region === 'ma');
+  const otherProgrammes = PROGRAMMES.filter((p) => p.region !== 'ma');
 
   const RoomCard = ({ room, mods, big = false }: (typeof rooms)[number] & { big?: boolean }) => (
     <article className={`group bg-oa-surface border border-oa-hairline rounded overflow-hidden flex flex-col hover:border-oa-border-strong transition-colors ${big ? 'md:col-span-2' : ''}`}>
@@ -83,10 +150,12 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence }: P
       {/* ── Hero: the product itself ───────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-oa-hairline bg-oa-canvas">
         <div className="absolute inset-0 lg:start-[38%]">
-          <HomeHero3D label={L('Arbre bronchique humain réel en 3D, en rotation lente', 'Real human bronchial tree in 3D, slowly turning')} />
+          <Suspense fallback={null}>
+            <HomeHero3D label={L('Arbre bronchique humain réel en 3D, en rotation lente', 'Real human bronchial tree in 3D, slowly turning')} />
+          </Suspense>
         </div>
         {/* Keeps the text readable over the model on narrow screens. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-oa-canvas via-oa-canvas/85 to-transparent lg:via-oa-canvas/40 pointer-events-none rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 bg-gradient-to-r from-oa-canvas via-oa-canvas/85 to-transparent lg:via-oa-canvas/40 pointer-events-none" />
         {/* On phones the model sits behind the text: dim it further. */}
         <div className="absolute inset-0 bg-oa-canvas/55 lg:hidden pointer-events-none" />
         <div className="relative max-w-[1200px] mx-auto px-4 py-16 md:py-24 min-h-[460px] md:min-h-[560px] flex flex-col justify-center">
@@ -107,7 +176,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence }: P
               onClick={() => onOpen('M1_M2')}
               className="h-11 px-5 rounded bg-white hover:bg-slate-100 text-oa-canvas text-sm font-semibold flex items-center gap-2 cursor-pointer"
             >
-              {L('Entrer au bloc', 'Enter the OR')} <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              {L('Entrer au bloc', 'Enter the OR')} <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => onOpen('M6')}
@@ -129,6 +198,36 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence }: P
       </section>
 
       <div className="max-w-[1200px] mx-auto px-4 py-12 space-y-14">
+        {/* ── Je suis… : one entry per learner (Moroccan programmes first, owner's decision 28 Nov 2026) ── */}
+        <section aria-labelledby="je-suis">
+          <h2 id="je-suis" className="text-2xl font-semibold text-white">Je suis…</h2>
+          <p className="mt-1 text-sm text-oa-text-dim">Choisissez votre parcours : chaque entrée ouvre d’abord ce qui vous sert le plus.</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PROFILES.map((p) => (
+              <article key={p.id} className="bg-oa-surface border border-oa-hairline rounded p-4 flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <p.Icon className="w-5 h-5 text-slate-300 shrink-0" aria-hidden="true" />
+                  <h3 className="text-base font-semibold text-white">{p.title}</h3>
+                </div>
+                <p className="text-sm text-oa-text-dim">{p.body}</p>
+                <ul className="mt-auto flex flex-col gap-1.5">
+                  {p.actions.map((a) => (
+                    <li key={a.label}>
+                      <button
+                        onClick={() => (a.target === 'teacher' ? onTeacher() : onOpen(a.target))}
+                        className="w-full min-h-11 px-3 py-2 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-sm text-slate-100 text-start flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        {a.label} <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {p.note && <p className="text-[12px] text-oa-text-muted">{p.note}</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+
         {/* ── The five rooms ─────────────────────────────────────────── */}
         <section>
           <h2 className="text-2xl font-semibold text-white">{L('Cinq salles', 'Five rooms')}</h2>
@@ -180,8 +279,8 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence }: P
             <h2 className="text-lg font-semibold text-white">{L('Relié à votre programme officiel', 'Linked to your official programme')}</h2>
             <p className="mt-1 text-sm text-oa-text-dim">{L('Chaque compétence de votre maquette pointe vers le simulateur qui la travaille.', 'Each competency in your programme points to the simulator that trains it.')}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {PROGRAMMES.map((p) => (
+          <div className="flex flex-wrap items-center gap-2">
+            {moroccan.map((p) => (
               <button
                 key={p.id}
                 onClick={() => onOpen('M11')}
@@ -195,6 +294,20 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence }: P
             </button>
           </div>
         </section>
+        <details className="border border-oa-hairline rounded bg-oa-surface">
+          <summary className="min-h-11 px-4 py-2 flex items-center text-sm text-oa-text-dim hover:text-white cursor-pointer">Autres référentiels (France, Canada, Europe)</summary>
+          <div className="px-4 pb-4 flex flex-wrap gap-2">
+            {otherProgrammes.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => onOpen('M11')}
+                className="px-3 py-1.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-sm text-slate-200 cursor-pointer"
+              >
+                {p.flag} {p.label}
+              </button>
+            ))}
+          </div>
+        </details>
 
         <footer className="pt-6 border-t border-oa-hairline space-y-1 text-[11px] text-oa-text-muted">
           <p>
@@ -205,8 +318,8 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence }: P
           </p>
           <p>
             {L(
-              'Anatomie 3D : BodyParts3D (DBCLS, CC BY-SA 2.1 JP). Code : Apache-2.0. Les textes officiels restent la propriété de leurs auteurs : ils sont résumés et liés, jamais reproduits.',
-              '3D anatomy: BodyParts3D (DBCLS, CC BY-SA 2.1 JP). Code: Apache-2.0. Official texts remain their authors’ property: they are summarised and linked, never reproduced.',
+              'Anatomie 3D : BodyParts3D (DBCLS, CC BY-SA 2.1 JP / CC BY 4.0). Code : Apache-2.0. Les textes officiels restent la propriété de leurs auteurs : ils sont résumés et liés, jamais reproduits.',
+              '3D anatomy: BodyParts3D (DBCLS, CC BY-SA 2.1 JP / CC BY 4.0). Code: Apache-2.0. Official texts remain their authors’ property: they are summarised and linked, never reproduced.',
             )}
           </p>
         </footer>

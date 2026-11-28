@@ -39,10 +39,11 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Open Anesthesia 4D — Transparent Reality Lab',
-        short_name: 'Anesthesia 4D',
+        name: 'Open Anesthésie 4D — simulateur d’enseignement de l’anesthésie',
+        short_name: 'Anesthésie 4D',
+        lang: 'fr',
         description:
-          'Free, zero-login, offline-first 4D interactive anesthesia physics, pharmacology, monitoring, and anatomy simulator.',
+          'Simulateur gratuit, sans compte et hors ligne pour apprendre l’anesthésie-réanimation : appareil, ventilation, pharmacologie, crises, programmes officiels.',
         theme_color: '#05070a',
         background_color: '#05070a',
         display: 'standalone',
@@ -71,9 +72,12 @@ export default defineConfig({
     target: 'es2022',
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three'],
-          react: ['react', 'react-dom'],
+        // three.js and its examples (loaders, controls, post-processing) share one lazy chunk;
+        // React stays in the entry. Budget: scripts/check-bundle.mjs.
+        manualChunks(id) {
+          if (id.includes('/node_modules/three/')) return 'three';
+          if (id.includes('/node_modules/react/') || id.includes('/node_modules/react-dom/') || id.includes('/node_modules/scheduler/')) return 'react';
+          return undefined;
         },
       },
     },
