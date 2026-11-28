@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import QRCode from 'qrcode';
 import {
   Activity,
   AlertTriangle,
@@ -26,6 +25,7 @@ import {
   VOLATILE_AGENTS,
   type GasStandardId,
   type LocaleCode,
+  APP_LOCALE,
   type VolatileAgentId,
 } from './standards/clinicalStandards';
 import { ASA_2008_CHECKLIST, MAPLESON_CIRCUITS, SFAR_FOSO_CHECKLIST } from './standards/checklists';
@@ -38,7 +38,8 @@ import type {
   VentilatorDriveType,
 } from './physics/circuitLungKernel';
 import type { WorkerOutMessage } from './physics/physicsWorker';
-import { WorkstationScene } from './modules/m1-workstation/WorkstationScene';
+// Loaded on demand with the M1 screen, so three.js is not part of the first page load (phone budget).
+import type { WorkstationScene } from './modules/m1-workstation/WorkstationScene';
 import { BedsideMonitorCanvas } from './components/BedsideMonitorCanvas';
 import { ModuleRouter } from './modules/ModuleRouter';
 import { CurriculumDrawer } from './components/CurriculumDrawer';
@@ -139,7 +140,8 @@ function decodeHashState(): Partial<MachineAndPatientParams> | null {
 
 export default function App() {
   const [activeModule, setActiveModule] = useState<ModuleId>(initialModule);
-  const [locale, setLocale] = useState<LocaleCode>('fr-FR');
+  // French-only UI (owner's decision, 28 Nov 2026): one fixed locale, no language selector.
+  const locale: LocaleCode = APP_LOCALE;
   const [gasStandard, setGasStandard] = useState<GasStandardId>('ISO_EU_AF');
   const [agent, setAgent] = useState<VolatileAgentId>('sevoflurane');
   const [cogMode, setCogMode] = useState<CognitiveMode>('sandbox');
@@ -186,7 +188,6 @@ export default function App() {
   paramsRef.current = params;
 
   const t = (key: string) => CLINICAL_GLOSSARY[key]?.[locale] ?? key;
-  const isRtl = locale === 'ar-MA';
   const fr = locale !== 'en-INT';
   const L = (f: string, e: string) => (fr ? f : e);
   const isM1 = activeModule === 'M1_M2';
@@ -233,19 +234,25 @@ export default function App() {
   // Boot Three.js 4D Workstation Scene when M1_M2 is active
   useEffect(() => {
     if (activeModule !== 'M1_M2' || !viewportRef.current) return;
-    const ws = new WorkstationScene(viewportRef.current);
-    sceneRef.current = ws;
-
-    ws.init(gasStandard, agent, paramsRef.current.driveType).then((info) => {
-      if (!info) return; // scene was disposed while the renderer was booting
-      setGpuBadge(`${info.backend.toUpperCase()} • ${info.tier}`);
-      ws.setXrayLevel(xrayOpacity);
-      ws.setLanguage(locale !== 'en-INT');
-      ws.setLabelsVisible(showLabels3d);
+    let ws: WorkstationScene | null = null;
+    let cancelled = false;
+    void import('./modules/m1-workstation/WorkstationScene').then(({ WorkstationScene: Scene }) => {
+      if (cancelled || !viewportRef.current) return;
+      const scene = new Scene(viewportRef.current);
+      ws = scene;
+      sceneRef.current = scene;
+      scene.init(gasStandard, agent, paramsRef.current.driveType).then((info) => {
+        if (!info) return; // scene was disposed while the renderer was booting
+        setGpuBadge(`${info.backend.toUpperCase()} • ${info.tier}`);
+        scene.setXrayLevel(xrayOpacity);
+        scene.setLanguage(locale !== 'en-INT');
+        scene.setLabelsVisible(showLabels3d);
+      });
     });
 
     return () => {
-      ws.dispose();
+      cancelled = true;
+      ws?.dispose();
       sceneRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -308,6 +315,7 @@ export default function App() {
     const encoded = btoa(JSON.stringify(params));
     const url = `${window.location.origin}${window.location.pathname}#state=${encodeURIComponent(encoded)}`;
     setShareUrl(url);
+    const { default: QRCode } = await import('qrcode');
     const dataUrl = await QRCode.toDataURL(url, { width: 220, margin: 2 });
     setQrDataUrl(dataUrl);
     setShowQrModal(true);
@@ -323,7 +331,7 @@ export default function App() {
   const cylReserveLiters = cylSizeL * cylBar;
 
   return (
-    <div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-oa-canvas text-slate-100">
+    <div lang="fr" className="min-h-screen flex flex-col bg-oa-canvas text-slate-100">
       <UpdateToast fr={fr} />
       {/* Persistent educational safety notice (project rule: keep the disclaimer) */}
       <div className="bg-oa-canvas border-b border-amber-500/20 px-3 h-6 text-[10.5px] text-amber-200/85 flex items-center justify-between gap-2">
@@ -441,19 +449,6 @@ export default function App() {
             <span className="hidden sm:inline">{L('Sources', 'Evidence')}</span>
           </button>
 
-          <select
-            value={locale}
-            onChange={(e) => setLocale(e.target.value as LocaleCode)}
-            className="h-8 w-[4.5rem] sm:w-auto bg-oa-raised border border-oa-hairline rounded px-1.5 text-xs text-slate-100 outline-none cursor-pointer"
-            aria-label="Language"
-            title={L('Langue et région', 'Language and region')}
-          >
-            <option value="fr-FR" className="bg-oa-surface">FR · Europe / Maroc / Afrique</option>
-            <option value="fr-CA" className="bg-oa-surface">FR · Québec</option>
-            <option value="en-INT" className="bg-oa-surface">EN · International</option>
-            <option value="ar-MA" className="bg-oa-surface">AR · المغرب</option>
-          </select>
-
           {/* Settings and tools popover */}
           <div className="relative">
             <button
@@ -540,6 +535,10 @@ export default function App() {
           onOpen={(m) => goTo(m)}
           onOpenCurriculum={() => setShowCurriculum(true)}
           onOpenEvidence={() => setShowEvidence(true)}
+          onTeacher={() => {
+            setProjectorMode(true);
+            goTo('M1_M2');
+          }}
         />
       ) : activeModule === 'M1_M2' ? (
         <main className="flex-1 lg:flex-none max-w-[1600px] w-full mx-auto p-3 pb-16 md:pb-3 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-3 lg:h-[calc(100dvh_-_106px)] lg:min-h-[640px]">

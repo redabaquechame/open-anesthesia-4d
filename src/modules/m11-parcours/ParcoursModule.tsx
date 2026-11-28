@@ -15,7 +15,7 @@ const REGION_ORDER: { id: RegionId; label: string; flag: string }[] = [
   { id: 'eu', label: 'Europe', flag: '🇪🇺' },
 ];
 
-const DEFAULT_REGION: Record<LocaleCode, RegionId> = { 'ar-MA': 'ma', 'fr-FR': 'fr', 'fr-CA': 'ca', 'en-INT': 'eu' };
+const DEFAULT_REGION: Record<LocaleCode, RegionId> = { 'fr-FR': 'ma', 'fr-CA': 'ca', 'en-INT': 'eu' };
 
 const MODULE_LABEL: Record<AppModuleId, string> = {
   M1_M2: 'Poste & ventilation',

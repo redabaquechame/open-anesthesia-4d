@@ -41,9 +41,9 @@ export function resolveTier(mode: QualityMode, deviceTier: DeviceTier): DeviceTi
   return deviceTier;
 }
 
-export const QUALITY_LABELS: Record<QualityMode, Record<'fr' | 'en' | 'ar', string>> = {
-  auto: { fr: 'Auto', en: 'Auto', ar: 'تلقائي' },
-  high: { fr: 'Haute', en: 'High', ar: 'عالية' },
-  balanced: { fr: 'Équilibrée', en: 'Balanced', ar: 'متوازنة' },
-  saver: { fr: 'Économie batterie', en: 'Battery saver', ar: 'توفير البطارية' },
+export const QUALITY_LABELS: Record<QualityMode, Record<'fr' | 'en', string>> = {
+  auto: { fr: 'Auto', en: 'Auto' },
+  high: { fr: 'Haute', en: 'High' },
+  balanced: { fr: 'Équilibrée', en: 'Balanced' },
+  saver: { fr: 'Économie batterie', en: 'Battery saver' },
 };

@@ -6,7 +6,7 @@ import type { LocaleCode } from '../standards/clinicalStandards';
 /** Header control: 3D render quality (Auto follows the device and steps down if the frame rate drops). */
 export function QualitySelect({ locale }: { locale: LocaleCode }) {
   const [mode, setMode] = useState<QualityMode>(getQualityMode);
-  const L = locale.startsWith('fr') ? 'fr' : locale === 'ar-MA' ? 'ar' : 'en';
+  const L = locale.startsWith('fr') ? 'fr' : 'en';
   return (
     <div className="flex items-center bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 gap-1" title="3D quality">
       <Gauge className="w-3.5 h-3.5 text-cyan-400" />

@@ -1079,7 +1079,7 @@ export class WorkstationScene {
     }
   }
 
-  /** Label language: French for fr-FR / fr-CA / ar-MA, English otherwise. */
+  /** Label language: French for fr-FR / fr-CA, English otherwise. */
   public setLanguage(fr: boolean): void {
     this.fr = fr;
     for (const { l, fr: f, en } of this.labels) l.setText(fr ? f : en);

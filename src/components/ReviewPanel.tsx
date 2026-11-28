@@ -6,31 +6,30 @@ import type { LocaleCode } from '../standards/clinicalStandards';
 import { reportMistake } from '../utils/reportIssue';
 import { guideFor } from '../standards/moduleGuides';
 
-const STATUS_META: Record<ClaimStatus, { label: Record<'fr' | 'en' | 'ar', string>; cls: string; Icon: typeof BadgeCheck }> = {
+const STATUS_META: Record<ClaimStatus, { label: Record<'fr' | 'en', string>; cls: string; Icon: typeof BadgeCheck }> = {
   sourced: {
-    label: { fr: 'Sourcé', en: 'Sourced', ar: 'موثّق' },
+    label: { fr: 'Sourcé', en: 'Sourced' },
     cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
     Icon: BadgeCheck,
   },
   'from-memory': {
-    label: { fr: 'À vérifier', en: 'To verify', ar: 'للتحقق' },
+    label: { fr: 'À vérifier', en: 'To verify' },
     cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
     Icon: BookMarked,
   },
   illustrative: {
-    label: { fr: 'Illustratif', en: 'Illustrative', ar: 'توضيحي' },
+    label: { fr: 'Illustratif', en: 'Illustrative' },
     cls: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
     Icon: Shapes,
   },
 };
 
-const lang = (l: LocaleCode): 'fr' | 'en' | 'ar' => (l.startsWith('fr') ? 'fr' : l === 'ar-MA' ? 'ar' : 'en');
+const lang = (l: LocaleCode): 'fr' | 'en' => (l.startsWith('fr') ? 'fr' : 'en');
 
 export const BETA_NOTICE: Record<LocaleCode, string> = {
   'fr-FR': 'Bêta — relecture clinique en cours. Chaque donnée indique son niveau de preuve.',
   'fr-CA': 'Bêta — révision clinique en cours. Chaque donnée indique son niveau de preuve.',
   'en-INT': 'Beta — clinical review in progress. Every number shows its source status.',
-  'ar-MA': 'نسخة تجريبية — المراجعة السريرية جارية. كل معلومة تُظهر مستوى توثيقها.',
 };
 
 /** Compact chip: "12 sourced · 20 to verify · 9 illustrative" for the active module. */

@@ -16,7 +16,7 @@ const LIMITS = { hr: [45, 120] as [number, number], sbp: [80, 180] as [number, n
 
 type Mode = 'guided' | 'blind';
 const TICK_SEC = 0.5;
-const HOME_REGION: Record<LocaleCode, 'ma' | 'fr' | 'ca' | 'eu'> = { 'ar-MA': 'ma', 'fr-FR': 'fr', 'fr-CA': 'ca', 'en-INT': 'eu' };
+const HOME_REGION: Record<LocaleCode, 'ma' | 'fr' | 'ca' | 'eu'> = { 'fr-FR': 'ma', 'fr-CA': 'ca', 'en-INT': 'eu' };
 const REGION_FLAG = { ma: '🇲🇦', fr: '🇫🇷', ca: '🇨🇦', eu: '🇪🇺' } as const;
 
 function seededShuffle<T>(arr: T[], seed: number): T[] {
