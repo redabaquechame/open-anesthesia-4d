@@ -78,6 +78,13 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
       en: 'Scores on fictional cases; fasting limited to adults having elective surgery.',
     },
   },
+  M13: {
+    status: 'prototype',
+    notModelled: {
+      fr: 'Contrôles décrits par écrit (sauf l’essai sur poumon test) : pas de gestes à réaliser ; formulation non relue ; seuil de réussite non validé.',
+      en: 'Checks are described in text (except the test-lung run): no hands-on actions; wording not reviewed; pass rule not validated.',
+    },
+  },
   M12: {
     status: 'prototype',
     notModelled: {

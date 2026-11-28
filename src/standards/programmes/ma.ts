@@ -59,7 +59,7 @@ export const MA_SMAAR: Programme = {
       'anticipe ; limite la défaillance multiviscérale ; gère un flux de patients critiques',
       'conseil au niveau du service ; critères de tri et allocation des ressources rares',
     ], ['ma-smaar-transfusion-massive', 'ma-smaar-arret-2021', 'ma-smaar-hpp']),
-    jalon(3, 'Habiletés procédurales et interprétation', 'monitoring', ['M1_M2', 'M6', 'M8'], [
+    jalon(3, 'Habiletés procédurales et interprétation', 'monitoring', ['M1_M2', 'M13', 'M6', 'M8'], [
       'prépare la salle ou la chambre et l’étiquetage des seringues ; cathéters artériel et central ; gaz du sang',
       'monitorage avancé en relative autonomie ; drain thoracique, cricothyroïdotomie, fibroscopie sous supervision',
       'pose l’indication du monitorage avancé ; élimine une panne de matériel ; adapte l’échographie ciblée',

@@ -42,7 +42,8 @@ const PROFILES: Profile[] = [
     body: 'Étudiant(e) ISPITS ou IAR en poste. Matériel et appareillage : vérifier l’appareil, comprendre le circuit, reconnaître une panne, puis gérer les crises du bloc.',
     Icon: Syringe,
     actions: [
-      { label: 'Vérifier l’appareil d’anesthésie', target: 'M1_M2' },
+      { label: 'Chambre des erreurs : vérifier la machine', target: 'M13' },
+      { label: 'Explorer l’appareil d’anesthésie', target: 'M1_M2' },
       { label: 'Crises du bloc', target: 'M9' },
       { label: 'Curares et monitorage', target: 'M5' },
     ],
@@ -105,7 +106,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
 
   const total = useMemo(() => statusCounts(CLAIMS), []);
   // Within a room, the most representative screen first (it is the one the card opens).
-  const ORDER: AppModuleId[] = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
+  const ORDER: AppModuleId[] = ['M1_M2', 'M13', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
   const rooms = GROUPS.map((room) => ({
     room,
     mods: MODULE_GUIDES.filter((g) => g.group === room.id).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),

@@ -54,15 +54,16 @@ import { MobileDock } from './components/MobileDock';
 import { GROUPS, MODULE_GUIDES } from './standards/moduleGuides';
 import { openPrintableDebriefCard, queueOfflineXapiEvent } from './utils/lmsAndDebrief';
 
-type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12';
-const MODULE_IDS = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'] as const;
+type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13';
+const MODULE_IDS = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13'] as const;
 
 /** Landing view: a shared machine state opens M1, `#M9`-style links open that module, otherwise the home page. */
 function initialModule(): ModuleId {
   if (typeof window === 'undefined') return 'HOME';
   const h = window.location.hash;
   if (h.startsWith('#state=')) return 'M1_M2';
-  const id = h.slice(1).toUpperCase().replace('+', '_');
+  // « #M13:1234 » carries a scenario number after the module id.
+  const id = h.slice(1).split(':')[0].toUpperCase().replace('+', '_');
   return (MODULE_IDS as readonly string[]).includes(id) ? (id as ModuleId) : 'HOME';
 }
 type CognitiveMode = 'guided' | 'sandbox' | 'blind_crisis';
@@ -101,7 +102,7 @@ const DEFAULT_PARAMS: MachineAndPatientParams = {
 };
 
 /** Navigation order follows the five rooms: OR, procedures, emergencies, pre-op and tools, programmes. */
-const NAV_ORDER: Exclude<ModuleId, 'HOME'>[] = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
+const NAV_ORDER: Exclude<ModuleId, 'HOME'>[] = ['M1_M2', 'M13', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
 const MODULES_META = NAV_ORDER.map((id) => {
   const g = MODULE_GUIDES.find((x) => x.id === id)!;
   return { id, short: id.replace('_', '+'), titleFr: g.title.fr, titleEn: g.title.en };
