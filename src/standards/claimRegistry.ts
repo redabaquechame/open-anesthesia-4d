@@ -240,6 +240,7 @@ CLAIMS.push(
 
 /** Modules that own no claim and reuse others (checked against their content by npm run sanity). */
 export const BORROWED_CLAIMS: Record<string, string[]> = {
+  M14: ['m1-sfar-reserve', 'm1-flush-flow', 'm1-gas-colours', 'm1-asa-2008', 'm1-concentrator-argon', 'm2-low-flow-fio2', 'm2-capno-shapes', 'm1-mapleson', 'm1-leak-test', 'm1-ascending-disconnect', 'm1-bellows-fgf', 'm1-piston-nprv', 'm1-eom', 'm2-etco2-normal', 'm1-dead-space', 'm8-alveolar-ventilation', 'm1-alarm-mix', 'm3-iso5360-colours', 'm3-svp'],
   M13: ['m1-asa-2008', 'm1-sfar-reserve', 'm1-alarm-mix', 'm1-flush-flow', 'm3-iso5360-colours', 'm1-leak-test', 'm1-eom', 'm1-ascending-disconnect', 'm1-dead-space'],
 };
 

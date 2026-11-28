@@ -73,6 +73,30 @@ export const GROUPS: { id: RoomId; title: Txt; tagline: Txt }[] = [
 
 export const MODULE_GUIDES: ModuleGuide[] = [
   {
+    id: 'M14',
+    group: 'learn',
+    title: { fr: 'Cours : appareil d’anesthésie et ventilation', en: 'Course: anaesthesia machine and ventilation' },
+    purpose: {
+      fr: 'Apprendre pas à pas, de l’essentiel aux preuves : prédire, comprendre, calculer, manipuler la physique du circuit et prouver qu’on sait.',
+      en: 'Learn step by step, from essentials to proofs: predict, understand, compute, handle the circuit physics and prove mastery.',
+    },
+    learn: [
+      { fr: 'Réserve d’oxygène, bas débit et réinhalation', en: 'Oxygen reserve, low flow and rebreathing' },
+      { fr: 'Soufflets, mécanique ventilatoire et CO₂', en: 'Bellows, respiratory mechanics and CO₂' },
+      { fr: 'Vérification avant induction', en: 'Checkout before induction' },
+    ],
+    steps: [
+      { fr: 'Ouvrez une leçon et répondez aux questions de départ.', en: 'Open a lesson and answer the opening questions.' },
+      { fr: 'Lisez au niveau voulu : essentiel, clinique, mathématiques et preuves.', en: 'Read at your level: essential, clinical, maths and evidence.' },
+      { fr: 'Faites les calculs puis l’atelier, enfin l’épreuve.', en: 'Do the calculations, the lab, then the test.' },
+    ],
+    watch: [
+      { fr: 'La leçon n’est « maîtrisée » que si l’épreuve, les calculs et l’atelier sont validés.', en: 'A lesson is mastered only when test, calculations and lab are all passed.' },
+      { fr: 'Les questions de l’épreuve rejoignent la révision espacée.', en: 'Test questions join spaced repetition.' },
+    ],
+    teach: { fr: 'Projetez un atelier « trouver la panne » et faites voter la salle avant de répondre.', en: 'Project a find-the-fault lab and let the class vote before answering.' },
+  },
+  {
     id: 'M13',
     group: 'or',
     title: { fr: 'Chambre des erreurs : vérifier la machine', en: 'Room of errors: machine checkout' },
