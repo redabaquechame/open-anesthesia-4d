@@ -457,3 +457,91 @@ Candidates are emergency medicine (eFAST/RUSH), obstetrics (PPH, CTG), paediatri
 | OpenWHO "CC" | Wrong: all rights reserved |
 | BodyParts3D | Now CC BY 4.0 |
 | Toronto spine STL | GPL-3.0 |
+
+---
+
+## 9. Every Gemini item, kept, and where it lives
+
+**No Gemini idea is dropped.** Every feature, room, tool and resource is in the plan below.
+
+The only thing the checks changed is how a **number or citation** enters the app. Each one has one of three statuses:
+- **sourced**: opened and checked;
+- **corrected**: the real source says something slightly different, and we teach the real version;
+- **lead**: kept on the list (`research_notes/leads.md`) and shown in the app only once a source or a Moroccan reviewer confirms it.
+
+This is the project's ratchet rule. It is what makes the platform more trustworthy than any paid course.
+
+### 9.1 Features, rooms and tools
+
+| Gemini item | Where it lives | Status |
+|---|---|---|
+| 5 rooms + 🔍 search (Ctrl+K) | Navigation | Rooms built; search in P1 |
+| « Je suis… » role entry | Home | **Built (P0, merged)** |
+| 3-depth toggle: Essentiel / Clinique / Mathématiques & Preuves | Every advanced module | P2 (M1 first), then each module |
+| Studio Enseignant: projector, hidden answers, QR + PIN, pause and cutaway, scenario builder, INACSL debrief sheet | All modules | Projector and QR built; the rest in P2 |
+| Mass-conserving circuit; leaks in VCV and PCV; valves; APL; bag; Pmus | M1 kernel | **Built (PR #15)**; Pmus and squeeze bag in P2 |
+| Fixed-step clock with ×1 badge | All kernels | Built for M1 and M9; M4 in P8 |
+| Set vs measured values, Pmax, simple/full mode | M1 panel | P2 |
+| Dimensioned opaque .glb workstation, 4 views (Réaliste, Transparent, Éclaté, Panne) | M1 | P2 (Gemini G3) |
+| INACSL 3-pass lesson: prebrief → guided → blind transfer | M1 lesson | P2 |
+| M9 state machine: 2-min CPR cycles, MH trigger, action order | Crises | **Built and tested** |
+| M5 badge wording; sugammadex plasma capture | NMJ | **Built and tested** |
+| M10 « inconnu » state; meal-type fasting | Pre-op | **Built and tested** |
+| M6 in-plane tip, latched complications, world-space injectate | Ultrasound | **Built**; academy in P5 |
+| M8 ventilation ↔ blood gas coupling | Bronchoscopy / DLT | P8 (audit F09) |
+| Académie Échographie: knobology, artefacts, blocks, FoCUS, lung, gastric, FAST, TCD, US-guided CVC and arterial lines | Gestes & Écho | P5 |
+| Combined local-anaesthetic toxicity calculator | Outils | P4/P5, simulated patients only |
+| CTA tables, 60-s mental rehearsal, 10-part playbooks, 4-tier evidence badges | Gestes & Écho | P5 |
+| « Fabriquer le modèle »: Toronto spine, cric trainer, gel phantoms, POCUSim | Gestes & Écho | P5. Toronto spine is GPL-3.0: linked now, embedded if you say yes |
+| Coupled virtual patient | Le Bloc | P8 |
+| VitalDB « Prendre la main au bloc » | Le Bloc | P8 (CC BY 4.0) |
+| « Chambre des erreurs » 3D (theatre and ICU) | Le Bloc | P2 |
+| Full crisis catalogue (anaphylaxis to O₂/power failure) | Urgences | Many built in M9; obstetric set in P6; rest P6–P8 |
+| WebAudio alarms, 120-s silence, ISO 26825 syringe strips | Urgences | P6 |
+| CHU vs CHP/CHR fallback cards | Every protocol | P6 (presets in P2) |
+| SSPI and handover trainer: Aldrete, residual curarisation, PONV, SBAR | Urgences / Outils | P6 |
+| ROTEM/TEG lab plus lab-free transfusion fallback | Urgences | P8, after the reference curves are sourced |
+| Arterial-line square-wave test, PPV/SVV, PLR, PV loops, shock phenotypes | Le Bloc | PV loops built; the rest in P8 |
+| Réanimation room: ARDS, sepsis, ABG solver, CRRT/ECMO schematics | Apprendre / Urgences | P8. **Driving pressure is taught** as a core concept with its own evidence |
+| Paediatrics: Motoyama vs Khine vs Cole; weight-capped doses | Outils | P4 (Khine 1997 verified) |
+| Offline drug cards (BDPM) | Outils | P4 |
+| Anticoagulant and neuraxial hold windows | Outils | P4, from the real 2024 SFMU/SFAR/GIHP/SFTH guidelines |
+| Pre-op workbench: ASA, RCRI, STOP-Bang, Apfel, ARISCAT | Outils | Built (M10) |
+| Exam centre: 60-s spot diagnosis, concours CAT, MAR, IAR S1–S6, EVC/EDAIC vignettes with a Maroc/SFAR box, spaced repetition (fatal misses re-queued within 6 h) | Outils & Examens | **P1, started now** |
+| Curricula: Maroc MAR, Maroc IAR + loi 43-13, France, Canada, Europe, WFSA | Apprendre | MAR built; IAR in P3; others under « Autres référentiels » |
+| Gate 0: CI gate, commit SHA, LICENSE, THIRD_PARTY_NOTICES, npm advisories | Repo | CI, SHA and bundle gates built; the rest in P0 step 2 |
+| 5-tier evidence registry; learner-safety hazard log | claimRegistry | P7 |
+| Named Moroccan review board with 15-min packets | P7 | You recruit; packets already generated (`docs/clinical-review`) |
+| Low-end Android device matrix | P7 | Bundle budget built; a real phone test is needed |
+| Publishable Moroccan pilot (pre/post, 3- and 6-month retention) | P7 | Protocol in P7 |
+| Factory A tools; Factory B libraries | Offline / app | Licences checked (§4) |
+| Scaling to other specialties | After the pilot | §6 |
+
+### 9.2 Resources
+
+**Every resource Gemini named stays in the Bibliothèque.** Each one has a link and shows what its own page says about access (free / login / licence).
+
+| Resource | What the library shows |
+|---|---|
+| MIMIC-IV-Echo | Listed as a credentialed research dataset |
+| VAM | Listed with a note that it needs the retired Shockwave plug-in |
+| MOOC RéaCTIF | Kept as a lead until FUN-MOOC publishes it. EIVASION ventilation MOOCs are listed meanwhile |
+| IFNA | Links to ifna.org, where the site moved |
+| medicament.ma | **The only exception:** its terms forbid reuse, so the Moroccan column of the drug cards comes from reviewers |
+
+### 9.3 Moroccan numbers
+
+All 16 numbers Gemini gave that could not be opened today are **kept as leads** in `research_notes/leads.md`, each with the question to ask the Moroccan reviewers.
+
+### 9.4 Where Gemini's citation differs from the paper
+
+In each case the topic stays; the citation is corrected.
+
+| Gemini wrote | The paper says | The app teaches |
+|---|---|---|
+| ESICM "ΔP < 15" | ESICM 2023 lists driving pressure as a research priority | Driving pressure as a concept with its own evidence (Amato, *NEJM* 2015, to open), next to the ESICM Vt and prone recommendations |
+| GIHP–SFAR April 2026 | No such document | The real 2024 guidelines |
+| Rüggeberg "light meal" | Solids ≥ 6 h; ≥ 8 h after large or fatty meals | Those categories |
+| "Reims: screen = mannequin" | Neonatal resuscitation, n = 28, no significant difference | The trial as it is |
+| Venegas | Not found | Mapleson 1954 |
+| June 2025 mental rehearsal | Published August 2025 | Levy 2025 |

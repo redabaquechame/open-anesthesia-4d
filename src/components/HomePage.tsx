@@ -61,11 +61,10 @@ const PROFILES: Profile[] = [
     body: 'Ventilation, transport des gaz, loi de Poiseuille, plexus brachial, nerf sciatique : des notions du programme de résidanat à manipuler en direct.',
     Icon: Trophy,
     actions: [
+      { label: 'Concours blanc et révision', target: 'M12' },
       { label: 'Ventilation et circuit', target: 'M1_M2' },
       { label: 'Anatomie échographique', target: 'M6' },
-      { label: 'Évaluation préopératoire', target: 'M10' },
     ],
-    note: 'Banque de questions et révision espacée : en préparation.',
   },
   {
     id: 'teacher',
@@ -102,7 +101,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
 
   const total = useMemo(() => statusCounts(CLAIMS), []);
   // Within a room, the most representative screen first (it is the one the card opens).
-  const ORDER: AppModuleId[] = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11'];
+  const ORDER: AppModuleId[] = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
   const rooms = GROUPS.map((room) => ({
     room,
     mods: MODULE_GUIDES.filter((g) => g.group === room.id).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),

@@ -73,6 +73,32 @@ export const GROUPS: { id: RoomId; title: Txt; tagline: Txt }[] = [
 
 export const MODULE_GUIDES: ModuleGuide[] = [
   {
+    id: 'M12',
+    group: 'learn',
+    title: { fr: 'Centre de révision et concours blanc', en: 'Revision centre and mock exam' },
+    purpose: {
+      fr: 'Réviser chaque jour les notions qui sauvent des vies, avec des questions fondées sur des sources ouvertes et une révision espacée qui vous les repose au bon moment.',
+      en: 'Revise every day the knowledge that saves lives, with questions grounded in open sources and spaced repetition that asks them again at the right time.',
+    },
+    learn: [
+      { fr: 'Les chiffres et conduites à tenir du bloc (machine, halogénés, curares, crises, obstétrique, consultation)', en: 'The numbers and actions of the theatre (machine, volatiles, relaxants, crises, obstetrics, pre-op clinic)' },
+      { fr: 'Les pièges vitaux, qui reviennent plus vite quand on se trompe', en: 'Vital traps, which come back sooner when missed' },
+      { fr: 'Le rythme d’un concours : 90 secondes par question', en: 'Exam pace: 90 seconds per question' },
+    ],
+    steps: [
+      { fr: 'Choisissez votre public : infirmier(e) anesthésiste, résident(e) ou concours.', en: 'Choose your audience: nurse anaesthetist, resident or exam.' },
+      { fr: 'Faites la révision du jour : les questions à revoir, puis 10 nouvelles au plus.', en: 'Do today’s review: due questions, then at most 10 new ones.' },
+      { fr: 'Après une bonne réponse, dites si c’était difficile, bien ou facile : la date de la prochaine révision en dépend.', en: 'After a right answer, say whether it was hard, good or easy: the next review date depends on it.' },
+      { fr: 'Avant le concours, lancez un concours blanc de 20 questions et lisez la correction.', en: 'Before the exam, run a 20-question mock exam and read the corrections.' },
+    ],
+    watch: [
+      { fr: 'Chaque question cite sa source. Le badge « Non relue » reste tant que deux anesthésistes nommés ne l’ont pas relue.', en: 'Each question cites its source. The « Non relue » badge stays until two named anaesthetists have reviewed it.' },
+      { fr: 'Le concours blanc n’est pas étalonné : il donne un score, pas un rang.', en: 'The mock exam is not calibrated: it gives a score, not a rank.' },
+      { fr: 'Votre progression reste sur cet appareil ; effacer les données du navigateur l’efface.', en: 'Progress stays on this device; clearing browser data erases it.' },
+    ],
+    teach: { fr: 'Projetez un concours blanc en salle et discutez chaque correction avec le groupe.', en: 'Project a mock exam in class and discuss each correction with the group.' },
+  },
+  {
     id: 'M11',
     group: 'learn',
     title: { fr: 'Programmes officiels et bibliothèque', en: 'Official programmes and library' },

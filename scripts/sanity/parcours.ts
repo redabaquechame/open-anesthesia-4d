@@ -12,7 +12,7 @@ import { EVIDENCE_FR } from '../../src/evidence/evidenceFr';
 import { CRISES } from '../../src/modules/m9-crisis/crisisProtocols';
 
 type Check = (name: string, ok: boolean, detail: string) => void;
-const MODULES = new Set(['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11']);
+const MODULES = new Set(['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12']);
 
 export function runParcoursChecks(check: Check) {
   // French first: every evidence entry and every claim (M11 claims are already French) has a translation.
