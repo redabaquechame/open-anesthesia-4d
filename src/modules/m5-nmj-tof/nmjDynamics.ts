@@ -43,3 +43,26 @@ export function stepNmj(s: NmjSim, dtSim: number): void {
   s.eyelidOcc += (targetOccEyelid - s.eyelidOcc) * Math.min(1, dtSim * 0.045);
   s.thumbOcc += (targetOccThumb - s.thumbOcc) * Math.min(1, dtSim * 0.015);
 }
+
+export function occupancyToTwitches(occ: number): { twitches: number[]; ratio: number; count: number } {
+  // Simulator mapping, after the classic receptor-occupancy teaching: fade begins near ~75% occupancy,
+  // twitches disappear progressively as occupancy approaches ~90–95%
+  const t1 = Math.max(0, Math.min(1, (0.95 - occ) / 0.25));
+  const t2 = Math.max(0, Math.min(1, (0.89 - occ) / 0.24));
+  const t3 = Math.max(0, Math.min(1, (0.84 - occ) / 0.24));
+  const t4 = Math.max(0, Math.min(1, (0.79 - occ) / 0.24));
+  const twitches = [t1, t2, t3, t4];
+  const count = twitches.filter((t) => t > 0.06).length;
+  const ratio = t1 > 0.08 ? Math.min(1, t4 / t1) : 0;
+  return { twitches, ratio, count };
+}
+
+/** Dose → model units (Simulator model: normalised, hand-tuned). */
+export function giveRocuroniumDose(s: NmjSim, doseMgKg: number): void {
+  s.rocPlasma += doseMgKg * 1.45;
+  s.rocPeripheral += doseMgKg * 1.1;
+}
+
+export function giveSugammadexDose(s: NmjSim, doseMgKg: number): void {
+  s.sugaFree += doseMgKg * 0.42;
+}

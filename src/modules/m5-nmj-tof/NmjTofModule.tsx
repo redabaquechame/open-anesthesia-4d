@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SimClock, bindPageVisibility, makeFrameDriver } from '../../sim/simClock';
 import { SimSpeedControl } from '../../components/SimSpeedControl';
-import { NMJ_STEP_SEC, freshNmj, stepNmj, type NmjSim } from './nmjDynamics';
+import { NMJ_STEP_SEC, freshNmj, stepNmj, type NmjSim, giveRocuroniumDose, giveSugammadexDose, occupancyToTwitches } from './nmjDynamics';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AlertTriangle, RotateCcw, Syringe, Zap } from 'lucide-react';
@@ -21,19 +21,6 @@ interface NmjState {
   ptcCount: number;
   ptcCooldownSec: number;
   feedbackBanner: string;
-}
-
-function occupancyToTwitches(occ: number): { twitches: number[]; ratio: number; count: number } {
-  // Simulator mapping, after the classic receptor-occupancy teaching: fade begins near ~75% occupancy,
-  // twitches disappear progressively as occupancy approaches ~90–95%
-  const t1 = Math.max(0, Math.min(1, (0.95 - occ) / 0.25));
-  const t2 = Math.max(0, Math.min(1, (0.89 - occ) / 0.24));
-  const t3 = Math.max(0, Math.min(1, (0.84 - occ) / 0.24));
-  const t4 = Math.max(0, Math.min(1, (0.79 - occ) / 0.24));
-  const twitches = [t1, t2, t3, t4];
-  const count = twitches.filter((t) => t > 0.06).length;
-  const ratio = t1 > 0.08 ? Math.min(1, t4 / t1) : 0;
-  return { twitches, ratio, count };
 }
 
 export function NmjTofModule({ locale }: { locale: LocaleCode }) {
@@ -293,8 +280,7 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
 
   const giveRocuronium = (doseMgKg: number) => {
     const s = simRef.current;
-    s.rocPlasma += doseMgKg * 1.45;
-    s.rocPeripheral += doseMgKg * 1.1;
+    giveRocuroniumDose(s, doseMgKg);
     s.banner = L(
       `Rocuronium ${dec(String(doseMgKg))} mg/kg administré (avatar virtuel de ${avatarWeightKg} kg). Observez le muscle sourcilier (corrugator supercilii) atteindre le bloc avant l’adducteur du pouce (chronologie simulée).`,
       `Administered Rocuronium ${doseMgKg} mg/kg (virtual avatar ${avatarWeightKg} kg). Watch the corrugator supercilii reach block before the adductor pollicis (simulated timing).`
@@ -310,7 +296,7 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
       return;
     }
     const effectiveMgKg = fixedVial200 ? 200 / avatarWeightKg : doseMgKg;
-    simRef.current.sugaFree += effectiveMgKg * 0.42;
+    giveSugammadexDose(simRef.current, effectiveMgKg);
     simRef.current.banner = fixedVial200
       ? L(
           `Flacon fixe de 200 mg chez un avatar de ${avatarWeightKg} kg (${dec(effectiveMgKg.toFixed(1))} mg/kg) — observez la récupération transitoire suivie d’une RECURARISATION par redistribution périphérique !`,

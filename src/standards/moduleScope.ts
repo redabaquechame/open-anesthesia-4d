@@ -25,7 +25,7 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M3: {
     status: 'prototype',
     notModelled: {
-      fr: 'Plusieurs paramètres tissulaires ne sont pas vérifiés ; patient isolé, sans lien avec les autres salles.',
+      fr: 'Élimination tardive plus lente que les références (voir le banc d’essai public) ; plusieurs paramètres tissulaires non vérifiés ; patient isolé.',
       en: 'Several tissue parameters are unverified; isolated patient, not linked to the other rooms.',
     },
   },
@@ -39,7 +39,7 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M5: {
     status: 'prototype',
     notModelled: {
-      fr: 'Cinétiques normalisées réglées à la main : les délais en secondes ne sont pas des prédictions cliniques.',
+      fr: 'Modèle réglé à la main et faux sur un point majeur : après rocuronium 0,6 mg/kg, il n’atteint pas le bloc complet (voir le banc d’essai public). Les délais ne sont pas des prédictions cliniques.',
       en: 'Hand-tuned normalised kinetics: the timings in seconds are not clinical predictions.',
     },
   },

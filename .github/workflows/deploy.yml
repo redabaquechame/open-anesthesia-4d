@@ -29,6 +29,10 @@ jobs:
       - run: npm run typecheck
       - run: npm run sanity
       - run: npm run adversarial
+      - name: Published benchmark results are up to date
+        run: |
+          npm run benchmark
+          git diff --exit-code -- src/benchmarks/results.json docs/benchmarks || (echo "benchmark results are stale: run npm run benchmark and commit" && exit 1)
       - name: Clinical review documents are up to date
         run: |
           npm run review:docs
