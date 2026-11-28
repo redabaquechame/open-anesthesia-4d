@@ -78,6 +78,13 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
       en: 'Scores on fictional cases; fasting limited to adults having elective surgery.',
     },
   },
+  M12: {
+    status: 'prototype',
+    notModelled: {
+      fr: 'Questions fondées sur des sources citées mais pas encore relues par deux anesthésistes ; concours blanc non étalonné sur des candidats.',
+      en: 'Questions rest on cited sources but are not yet reviewed by two anaesthetists; the mock exam is not calibrated on candidates.',
+    },
+  },
   M11: {
     status: 'prototype',
     notModelled: {

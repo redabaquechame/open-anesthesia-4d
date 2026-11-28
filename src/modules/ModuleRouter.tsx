@@ -36,13 +36,16 @@ const PreopModule = lazy(() =>
 const ParcoursModule = lazy(() =>
   import('./m11-parcours/ParcoursModule').then((m) => ({ default: m.ParcoursModule }))
 );
+const RevisionModule = lazy(() =>
+  import('./m12-revision/RevisionModule').then((m) => ({ default: m.RevisionModule }))
+);
 
 export function ModuleRouter({
   activeModule,
   locale,
   onNavigate,
 }: {
-  activeModule: 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11';
+  activeModule: 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12';
   locale: LocaleCode;
   onNavigate?: (m: AppModuleId) => void;
 }) {
@@ -63,6 +66,7 @@ export function ModuleRouter({
       {activeModule === 'M9' && <CrisisModule locale={locale} />}
       {activeModule === 'M10' && <PreopModule locale={locale} />}
       {activeModule === 'M11' && <ParcoursModule locale={locale} onNavigate={onNavigate} />}
+      {activeModule === 'M12' && <RevisionModule locale={locale} />}
     </Suspense>
   );
 }
