@@ -1,3 +1,4 @@
+import { INTEGRATED_PATIENT } from '../../patient/patientState';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Eye, Gauge, RotateCcw, Tag, Wind } from 'lucide-react';
 import type { LocaleCode } from '../../standards/clinicalStandards';
@@ -550,22 +551,27 @@ function OlvMonitor({ out, rr, peep, fr }: { out: D.DltOutputs | null; rr: numbe
         <span className="text-slate-500">0–60</span>
       </div>
       <canvas ref={canvasRef} className="w-full h-[96px] rounded bg-oa-canvas" />
-      <div className="grid grid-cols-3 gap-1 text-center font-mono">
+      <div className="grid grid-cols-4 gap-1 text-center font-mono">
         <Vital label="Ppeak" value={m ? m.pPeak.toFixed(0) : '—'} color={m && m.pPeak > 35 ? 'text-rose-400' : 'text-yellow-300'} />
         <Vital label="Pplat" value={m ? m.pPlat.toFixed(0) : '—'} color={m && m.pPlat > 30 ? 'text-rose-400' : 'text-yellow-300'} />
         <Vital label={L('Vt délivré', 'Vt deliv.')} value={m ? m.deliveredVt.toFixed(0) : '—'} color="text-slate-100" />
         <Vital label="SpO2" value={spo2 != null ? spo2.toFixed(0) : '—'} color={spo2Color} big />
         <Vital label="PaO2" value={g ? g.pao2.toFixed(0) : '—'} color="text-emerald-300" big />
+        <Vital label="PaCO2" value={g ? (g.steady ? g.paco2.toFixed(0) : '>150') : '—'} color={g && (g.paco2 > 50 || g.paco2 < 30) ? 'text-amber-300' : 'text-slate-100'} big />
         <Vital label="Qs/Qt" value={g ? `${(g.shunt * 100).toFixed(0)}%` : '—'} color="text-slate-100" big />
+        <Vital label={L('VA (L/min)', 'VA (L/min)')} value={g ? g.va.toFixed(1) : '—'} color="text-slate-100" />
       </div>
       <p className="text-[9px] text-slate-500 leading-snug">
         <span className="block font-semibold text-amber-200">
           {L(
-            'Illustration du shunt à l’équilibre : la PaCO2 est fixée à 40 mmHg et le volume courant ou la fréquence ne changent PAS la PaO2 ni la SpO2 ici. Ils ne modifient que les pressions et volumes ventilatoires.',
-            'Steady-state shunt illustration: PaCO2 is fixed at 40 mmHg and tidal volume or rate do NOT change PaO2 or SpO2 here. They only change airway pressures and volumes.'
+            'Valeurs à l’équilibre : le volume courant et la fréquence changent la PaCO2 (PaCO2 = 0,863 × VCO2 / VA) et, par elle, la PaO2. Le délai réel pour atteindre l’équilibre (plusieurs minutes pour le CO2) n’est pas simulé.',
+            'Steady-state values: tidal volume and rate change PaCO2 (PaCO2 = 0.863 × VCO2 / VA) and through it PaO2. The real time to reach equilibrium (several minutes for CO2) is not simulated.'
           )}
         </span>
-        {L('PaO2 à l’équilibre (gaz alvéolaire + shunt, Hb 13,5, VO2 250, Qt 5 L/min) ; la SpO2 la suit avec un retard (τ 30 s, illustratif).', 'PaO2 at steady state (alveolar gas + shunt, Hb 13.5, VO2 250, Qt 5 L/min); SpO2 follows with a lag (τ 30 s, illustrative).')}
+        {L(
+          `Patient simulé : Hb ${String(INTEGRATED_PATIENT.hb).replace('.', ',')} g/dL, VO2 ${INTEGRATED_PATIENT.vo2MlMin} et VCO2 ${INTEGRATED_PATIENT.vco2MlMin} mL/min, débit cardiaque ${INTEGRATED_PATIENT.cardiacOutputLpm} L/min, espace mort ${INTEGRATED_PATIENT.deadSpaceMl} mL. La SpO2 suit avec un retard (τ 30 s, illustratif).`,
+          `Simulated patient: Hb ${INTEGRATED_PATIENT.hb} g/dL, VO2 ${INTEGRATED_PATIENT.vo2MlMin} and VCO2 ${INTEGRATED_PATIENT.vco2MlMin} mL/min, cardiac output ${INTEGRATED_PATIENT.cardiacOutputLpm} L/min, dead space ${INTEGRATED_PATIENT.deadSpaceMl} mL. SpO2 follows with a lag (τ 30 s, illustrative).`,
+        )}
       </p>
     </div>
   );

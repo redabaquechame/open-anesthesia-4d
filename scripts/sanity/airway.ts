@@ -59,6 +59,15 @@ export function runAirwayChecks(check: Check) {
   check('M8 OLV plateau pressure rises (half the compliance)', olv.mech.pPlat > twoLung.mech.pPlat, `Pplat ${twoLung.mech.pPlat.toFixed(0)} → ${olv.mech.pPlat.toFixed(0)} cmH2O`);
   const both = ev({ depthCm: olvDepth, clamp: 'none' });
   check('M8 two-lung ventilation delivers the set Vt', both.mech.deliveredVt === base.vtMl, `${both.mech.deliveredVt.toFixed(0)} mL`);
+  // Gas follows ventilation (F09): PaCO2 = 0.863 · VCO2 / VA, and it carries into alveolar and arterial PO2.
+  const g = (vtMl: number, rr: number) => ev({ depthCm: D.brodskyDepthCm(170), vtMl, rr, fio2: 0.4 }).gas;
+  const low = g(350, 8), mid = g(500, 12), high = g(700, 20);
+  check('M8 PaCO2 falls as ventilation rises', low.paco2 > mid.paco2 && mid.paco2 > high.paco2, `${low.paco2.toFixed(0)} / ${mid.paco2.toFixed(0)} / ${high.paco2.toFixed(0)} mmHg`);
+  check('M8 PaCO2 = 0.863 · VCO2 / VA (500 mL, 12/min, dead space 150 mL)', Math.abs(mid.paco2 - (0.863 * 200) / 4.2) < 0.05 && Math.abs(mid.va - 4.2) < 1e-9, `VA ${mid.va.toFixed(2)} L/min, PaCO2 ${mid.paco2.toFixed(1)}`);
+  check('M8 hypoventilation lowers PaO2 at FiO2 0.4', low.pao2 < mid.pao2, `${low.pao2.toFixed(0)} vs ${mid.pao2.toFixed(0)} mmHg`);
+  const none = g(150, 12);
+  check('M8 Vt equal to dead space: no alveolar ventilation, no steady state', none.va === 0 && !none.steady && none.paco2 === D.PACO2_CEILING, `VA ${none.va}, PaCO2 ${none.paco2}, steady ${none.steady}`);
+
   const s = D.severinghausS(26.8);
   check('M8 Severinghaus S(26.8 mmHg) ≈ 0.5', Math.abs(s - 0.5) < 0.01, s.toFixed(3));
 }

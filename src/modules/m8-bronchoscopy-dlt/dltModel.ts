@@ -17,6 +17,7 @@
  *   lung compliance, baseline shunt, gravity and HPV weights, lumen sizes (VERIFY) are illustrative;
  * - gas exchange: alveolar gas equation + shunt (Berggren form) + Fick: CaO2 = Cc'O2 − Qs/Qt · VO2/Q.
  */
+import { INTEGRATED_PATIENT, type PatientState } from '../../patient/patientState';
 import type { Lobe } from './airwayGeometry';
 
 export const LOBE_LIST: Lobe[] = ['RUL', 'RML', 'RLL', 'LUL', 'LLL'];
@@ -116,6 +117,17 @@ export function incisorToCarinaMm(heightCm: number): number {
 export const brodskyDepthCm = (heightCm: number) => 29 + (heightCm - 170) / 10;
 
 // ── Gas exchange (sourced equations) ────────────────────────────────────────
+/**
+ * Steady state CO2: PaCO2 = 0.863 · VCO2 / VA (VCO2 in mL/min, VA in L/min; claim m8-alveolar-ventilation),
+ * with VA = (delivered Vt − dead space) × rate. Dead space is anatomical only (Simulator model: no
+ * apparatus or alveolar dead space). Above PACO2_CEILING there is no meaningful steady state.
+ */
+export const PACO2_CEILING = 150;
+export function patientCo2(deliveredVtMl: number, rr: number, patient: PatientState): { va: number; paco2: number; steady: boolean } {
+  const va = (Math.max(0, deliveredVtMl - patient.deadSpaceMl) * Math.max(0, rr)) / 1000;
+  const raw = va > 0 ? (0.863 * patient.vco2MlMin) / va : Infinity;
+  return { va, paco2: Math.min(PACO2_CEILING, raw), steady: raw <= PACO2_CEILING };
+}
 /** Severinghaus 1979 Eq. 1: SO2 (0–1) from PO2 (mmHg). */
 export const severinghausS = (po2: number) => (po2 <= 0 ? 0 : 1 / (23400 / (po2 ** 3 + 150 * po2) + 1));
 /** O2 content (mL/dL) for Hb (g/dL) and PO2 (mmHg): 1.34·Hb·S + 0.003·PO2. */
@@ -210,7 +222,17 @@ export interface DltOutputs {
     deliveredVt: number;
     flowLps: number;
   };
-  gas: { shunt: number; pao2: number; sao2: number; pAO2: number };
+  gas: {
+    shunt: number;
+    pao2: number;
+    sao2: number;
+    pAO2: number;
+    paco2: number;
+    /** Alveolar ventilation, L/min. */
+    va: number;
+    /** False when ventilation is too small for any steady state: PaCO2 is then shown as « > 150 ». */
+    steady: boolean;
+  };
   landmarks: Landmarks;
 }
 
@@ -376,15 +398,13 @@ export function evaluateDlt(inp: DltInputs, spec: SpecimenMeasures, lobeShare: R
 
   // Gas exchange. Baseline shunt 5 % (illustrative); a partially patent lobe adds (1 − patency) of its flow.
   const pb = 760;
-  const paco2 = 40;
+  const { va, paco2, steady } = patientCo2(deliveredVt, inp.rr, INTEGRATED_PATIENT);
   const pAO2 = Math.max(0, inp.fio2 * (pb - 47) - paco2 / 0.8);
   const base = 0.05;
   let exchanging = 0;
   for (const l of LOBE_LIST) if (lobes[l].ventilated && deliveredVt > 0) exchanging += lobes[l].perfusion * lobes[l].patency;
   const shunt = 1 - (1 - base) * exchanging;
-  const hb = 13.5;
-  const vo2 = 250;
-  const qt = 5;
+  const { hb, vo2MlMin: vo2, cardiacOutputLpm: qt } = INTEGRATED_PATIENT;
   const ccO2 = o2Content(hb, pAO2);
   const caO2 = ccO2 - shunt * (vo2 / (qt * 10));
   const pao2 = po2FromContent(hb, caO2);
@@ -407,7 +427,7 @@ export function evaluateDlt(inp: DltInputs, spec: SpecimenMeasures, lobeShare: R
     lobes,
     status: dedupStatus.length ? dedupStatus : ['ok'],
     mech: { ventCompliance: ventC, pPlat, pPeak, lumenDeltaP, deliveredVt, flowLps: flow },
-    gas: { shunt, pao2, sao2: severinghausS(pao2), pAO2 },
+    gas: { shunt, pao2, sao2: severinghausS(pao2), pAO2, paco2, va, steady },
     landmarks: lm,
   } satisfies DltOutputs & { landmarks: Landmarks };
   void specLm;

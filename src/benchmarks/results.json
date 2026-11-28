@@ -462,6 +462,44 @@
     ]
   },
   {
+    "id": "m8-olv-oxygen",
+    "module": "M8",
+    "title": "Oxygénation en ventilation unipulmonaire (essai randomisé, bras propofol)",
+    "kind": "humain",
+    "source": {
+      "label": "Cho et al., BMC Anesthesiol 2017;17:9, tableau 2 et résultats (texte intégral)",
+      "url": "https://doi.org/10.1186/s12871-017-0302-x"
+    },
+    "settings": "Décubitus latéral, PEP 5. Deux poumons : 8 mL/kg (≈ 530 mL), FiO2 0,5. Un poumon : 6 mL/kg (≈ 400 mL), FiO2 1,0",
+    "tolerance": "moyenne ± 1 écart-type publié",
+    "assumptions": [
+      "homme de 170 cm ; poumon gauche opéré, en haut",
+      "fréquence 12/min (ajustée dans l’essai pour la PaCO2)",
+      "vasoconstriction hypoxique à 50 % (curseur par défaut)",
+      "débit cardiaque et VO2 du patient simulé, non ceux de l’essai"
+    ],
+    "points": [
+      {
+        "label": "PaO2, deux poumons",
+        "expected": 231,
+        "got": 232,
+        "unit": "mmHg",
+        "low": 171,
+        "high": 291,
+        "pass": true
+      },
+      {
+        "label": "PaO2 à 30 min d’un seul poumon",
+        "expected": 202,
+        "got": 187,
+        "unit": "mmHg",
+        "low": 120,
+        "high": 284,
+        "pass": true
+      }
+    ]
+  },
+  {
     "id": "m1-mechanics",
     "module": "M1",
     "title": "Retrouver la résistance et la compliance à partir des courbes affichées",
