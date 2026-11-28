@@ -3,6 +3,8 @@
  * frame rate, a hidden tab must not advance time, and a stall must not produce a burst of hidden time.
  */
 import { SimClock } from '../../src/sim/simClock';
+import { CircuitLoop } from '../../src/sim/circuitLoop';
+import { PHYSICS_DT, type MachineAndPatientParams } from '../../src/physics/circuitLungKernel';
 import { VolatileKineticsKernel, type VolatileParams } from '../../src/physics/volatileKineticsKernel';
 import { computePropofolPk, SYNTHETIC_AVATARS, ThreeCompartmentEngine } from '../../src/physics/aivocEegKernel';
 import { NMJ_STEP_SEC, freshNmj, stepNmj } from '../../src/modules/m5-nmj-tof/nmjDynamics';
@@ -34,7 +36,37 @@ function drive(frames: number[], stepSec: number, speed: number, step: (dt: numb
   return c;
 }
 
+/** M1: same settings, same numbers, whatever the speed or the timer jitter. */
+function runM1Loop(check: Check) {
+  const params: MachineAndPatientParams = {
+    driveType: 'ascending_bellows', ventMode: 'VCV', o2Source: 'pipeline', fgfO2Lpm: 1, fgfAirLpm: 1, fgfN2OLpm: 0,
+    vaporizerDialPct: 2, vtMl: 480, rrBpm: 12, ieExpiratoryPart: 2, peepSetCmH2O: 5, pcvPinspCmH2O: 15, aplCmH2O: 10,
+    resistanceCmH2OPerLps: 5, complianceMlPerCmH2O: 60, bronchospasmHeterogeneity: 0, metabolicVO2MlMin: 250, metabolicVCO2MlMin: 200,
+    faults: {
+      stuckInspiratoryValve: false, stuckExpiratoryValve: false, exhaustedSodaLime: false, circuitDisconnect: false,
+      bellowsLeak: false, samplingLineLeak: false, curareCleft: false, scavengingObstruction: false, wallO2Failure: false, o2FlushActive: false,
+    },
+  };
+  const target = Math.round(120 / PHYSICS_DT);
+  const at = (speed: number, wall: (i: number) => number) => {
+    const loop = new CircuitLoop();
+    loop.clock.speed = speed;
+    let seen = '';
+    for (let i = 0; !seen && i < 1e6; i++) {
+      loop.advance(wall(i), params, (snap, step) => {
+        if (step === target) seen = JSON.stringify([snap.etco2MmHg, snap.circuitFiO2Pct, snap.circuitAgentPct, snap.deliveredVtMl, snap.pawCmH2O]);
+      });
+    }
+    return seen;
+  };
+  const ref = at(1, () => 0.02);
+  const slow = at(0.25, () => 0.02);
+  const jitter = at(1, (i) => [0.004, 0.019, 0.031, 0.2][i % 4]);
+  check('M1 on SimClock: identical state after 120 simulated s at ×1, ×0.25 and with timer jitter', ref !== '' && ref === slow && ref === jitter, ref);
+}
+
 export function runSimClockChecks(check: Check) {
+  runM1Loop(check);
   // ── Clock arithmetic
   {
     const c = new SimClock({ stepSec: 0.25, speed: 15 });

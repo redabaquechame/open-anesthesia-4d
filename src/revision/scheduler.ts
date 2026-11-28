@@ -7,6 +7,10 @@
  *   "Difficile" or "Facile".
  * - Vital items (piège vital) relearn after 1 minute instead of 10 when missed.
  * - Due cards come first (oldest due first), then new cards, vital ones first.
+ * - The daily review introduces at most `newLimit` unseen questions per calendar day (device time),
+ *   however many times it is opened. Questions met through a topic or a mock exam do not count.
+ * - An answer is recorded the moment it is given. Choosing « Difficile » or « Facile » afterwards
+ *   regrades the same answer from the deck as it was before (see `gradeAnswer`: it never mutates).
  */
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Card, type Grade } from 'ts-fsrs';
 import type { Question } from './questionBank';
@@ -20,6 +24,13 @@ const GRADE: Record<Grading, Grade> = { again: Rating.Again, hard: Rating.Hard, 
 export interface StoredCard extends Omit<Card, 'due' | 'last_review'> {
   due: string;
   last_review?: string;
+  /** Local calendar day (YYYY-MM-DD) on which the daily review first showed this question. */
+  introduced?: string;
+}
+
+export function localDay(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 export interface LogEntry {
@@ -55,7 +66,7 @@ export function toStored(c: Card): StoredCard {
 }
 
 export function fromStored(s: StoredCard): Card {
-  const { due, last_review, ...rest } = s;
+  const { due, last_review, introduced: _introduced, ...rest } = s;
   return { ...rest, due: new Date(due), last_review: last_review ? new Date(last_review) : undefined } as Card;
 }
 
@@ -108,7 +119,10 @@ export function gradeAnswer(
   const log = [...deck.log, { id: q.id, t: now.toISOString(), ok, mode }];
   return {
     v: 1,
-    cards: { ...deck.cards, [q.id]: toStored(next) },
+    cards: {
+      ...deck.cards,
+      [q.id]: { ...toStored(next), introduced: prev ? prev.introduced : mode === 'review' ? localDay(now) : undefined },
+    },
     log: log.length > LOG_MAX ? log.slice(log.length - LOG_MAX) : log,
   };
 }
@@ -118,15 +132,22 @@ export function isDue(deck: Deck, id: string, now: Date): boolean {
   return !!c && new Date(c.due).getTime() <= now.getTime();
 }
 
-/** Today's queue: every due card (oldest first), then up to `newLimit` unseen cards, vital first. */
+/** How many new questions the daily review has already introduced today. */
+export function introducedToday(deck: Deck, now: Date): number {
+  const today = localDay(now);
+  return Object.values(deck.cards).filter((c) => c.introduced === today).length;
+}
+
+/** Today's queue: every due card (oldest first), then unseen cards (vital first) up to today's remaining allowance. */
 export function buildQueue(deck: Deck, pool: Question[], now: Date, newLimit = 10): Question[] {
+  const allowance = Math.max(0, newLimit - introducedToday(deck, now));
   const due = pool
     .filter((q) => isDue(deck, q.id, now))
     .sort((a, b) => new Date(deck.cards[a.id].due).getTime() - new Date(deck.cards[b.id].due).getTime());
   const fresh = pool
     .filter((q) => !deck.cards[q.id])
     .sort((a, b) => Number(!!b.vital) - Number(!!a.vital) || a.level - b.level)
-    .slice(0, newLimit);
+    .slice(0, allowance);
   return [...due, ...fresh];
 }
 

@@ -44,8 +44,8 @@ export function ModuleGuidePanel({
 
   return (
     <section className="w-full border-b border-oa-hairline bg-oa-canvas" aria-label={fr ? 'Mode d’emploi du module' : 'Module guide'}>
-      <div className="max-w-[1600px] mx-auto px-3 h-9 flex items-center gap-2">
-        <h2 className="text-[13px] font-semibold text-white shrink-0">{T(g.title)}</h2>
+      <div className="max-w-[1600px] mx-auto px-3 min-h-9 py-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h2 className="text-[13px] font-semibold text-white min-w-0">{T(g.title)}</h2>
         {scope?.status === 'prototype' && (
           <span
             className="shrink-0 h-5 px-1.5 rounded border border-amber-500/60 bg-amber-950/50 text-amber-200 text-[11px] font-semibold flex items-center gap-1"
