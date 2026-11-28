@@ -7,7 +7,7 @@ import { CircuitLoop } from '../../src/sim/circuitLoop';
 import { PHYSICS_DT, type MachineAndPatientParams } from '../../src/physics/circuitLungKernel';
 import { VolatileKineticsKernel, type VolatileParams } from '../../src/physics/volatileKineticsKernel';
 import { computePropofolPk, SYNTHETIC_AVATARS, ThreeCompartmentEngine } from '../../src/physics/aivocEegKernel';
-import { NMJ_STEP_SEC, freshNmj, stepNmj } from '../../src/modules/m5-nmj-tof/nmjDynamics';
+import { NMJ_STEP_SEC, freshNmj, giveRocuroniumDose, stepNmj } from '../../src/modules/m5-nmj-tof/nmjDynamics';
 
 type Check = (name: string, ok: boolean, detail: string) => void;
 
@@ -130,15 +130,14 @@ export function runSimClockChecks(check: Check) {
   {
     const run = (frames: number[]) => {
       const s = freshNmj('');
-      s.rocPlasma = 0.6 * 1.45;
-      s.rocPeripheral = 0.6 * 1.1;
+      giveRocuroniumDose(s, 0.6);
       drive(frames, NMJ_STEP_SEC, 10, (dt) => stepNmj(s, dt));
-      return s.thumbOcc;
+      return s.ceThumb;
     };
     const a = run(fixedFrames(30, 144));
     const b = run(fixedFrames(30, 30));
     const c = run(jitterFrames(30, 5));
     const spread = Math.max(a, b, c) - Math.min(a, b, c);
-    check('M5 on SimClock: thumb occupancy after 300 simulated s identical at 144 Hz / 30 Hz / jitter', spread < 0.005, `${a.toFixed(4)} / ${b.toFixed(4)} / ${c.toFixed(4)}`);
+    check('M5 on SimClock: thumb effect concentration after 300 simulated s identical at 144 Hz / 30 Hz / jitter', spread < 0.005, `${a.toFixed(4)} / ${b.toFixed(4)} / ${c.toFixed(4)}`);
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SimClock, bindPageVisibility, makeFrameDriver } from '../../sim/simClock';
 import { SimSpeedControl } from '../../components/SimSpeedControl';
-import { NMJ_STEP_SEC, freshNmj, stepNmj, type NmjSim, giveRocuroniumDose, giveSugammadexDose, occupancyToTwitches } from './nmjDynamics';
+import { NMJ_STEP_SEC, REFERENCE_ADULT, deepBlockDrill, freshNmj, giveRocuroniumDose, giveSugammadexDose, readNmj, stepNmj, type NmjPatient, type NmjSim } from './nmjDynamics';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AlertTriangle, RotateCcw, Syringe, Zap } from 'lucide-react';
@@ -12,8 +12,6 @@ interface NmjState {
   elapsedSec: number;
   rocuroniumPlasmaNorm: number; // 0..2
   sugammadexConc: number;
-  eyelidOcc: number; // corrugator supercilii receptor occupancy 0..1 (faster onset — Lee 2009 BJA)
-  thumbOcc: number; // adductor pollicis receptor occupancy 0..1 (slower onset)
   eyelidTwitches: number[]; // 4 twitch heights 0..1
   thumbTwitches: number[];
   eyelidTofRatio: number;
@@ -32,15 +30,15 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
     'Transmission neuromusculaire de base intacte (rapport T4/T1 1,00).',
     'Baseline neuromuscular transmission intact (TOF Ratio 1.00).'
   );
-  const [avatarWeightKg, setAvatarWeightKg] = useState(75);
+  const [avatarWeightKg, setAvatarWeightKg] = useState(REFERENCE_ADULT.weightKg);
   const [renalFailure, setRenalFailure] = useState(false);
+  /** The simulated patient: the paper's adult, with the weight and renal function chosen here. */
+  const patientFor = (weightKg: number, renal: boolean): NmjPatient => ({ ...REFERENCE_ADULT, weightKg, crclMlMin: renal ? 20 : REFERENCE_ADULT.crclMlMin });
   const [speedX, setSpeedX] = useState(10);
   const [state, setState] = useState<NmjState>({
     elapsedSec: 0,
     rocuroniumPlasmaNorm: 0,
     sugammadexConc: 0,
-    eyelidOcc: 0,
-    thumbOcc: 0,
     eyelidTwitches: [1, 1, 1, 1],
     thumbTwitches: [1, 1, 1, 1],
     eyelidTofRatio: 1.0,
@@ -179,7 +177,8 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
         lastUi = now;
 
         // Update 3D Cellular Receptors & Molecules
-        const blockedCount = Math.round(s.thumbOcc * receptorMeshes.length);
+        const live = readNmj(s);
+        const blockedCount = Math.round(live.occupancy * receptorMeshes.length);
         receptorMeshes.forEach((m, idx) => {
           const mat = m.material as THREE.MeshStandardMaterial;
           if (idx < blockedCount) {
@@ -200,7 +199,8 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
         }
         achMesh.instanceMatrix.needsUpdate = true;
 
-        const visibleRoc = Math.round(Math.min(1, s.rocPlasma) * rocCount);
+        // Display scales only: 8 µmol/L of rocuronium or 20 µmol/L of sugammadex fill the view.
+        const visibleRoc = Math.round(Math.min(1, live.rocPlasma / 8) * rocCount);
         for (let i = 0; i < rocCount; i++) {
           if (i < visibleRoc) {
             const targetRec = receptorMeshes[i % receptorMeshes.length];
@@ -219,7 +219,7 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
         }
         rocMesh.instanceMatrix.needsUpdate = true;
 
-        const visibleSuga = Math.round(Math.min(1, s.sugaFree * 1.6) * sugaCount);
+        const visibleSuga = Math.round(Math.min(1, live.sugaPlasma / 20) * sugaCount);
         for (let i = 0; i < sugaCount; i++) {
           if (i < visibleSuga) {
             // Inside the capillary (plasma), not in the synaptic cleft.
@@ -241,20 +241,16 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
         uiAcc += dtWall;
         if (uiAcc > 0.15) {
           uiAcc = 0;
-          const eye = occupancyToTwitches(s.eyelidOcc);
-          const thm = occupancyToTwitches(s.thumbOcc);
-          const ptc = thm.count > 0 ? 15 : Math.max(0, Math.round((0.99 - s.thumbOcc) * 240));
+          const r = readNmj(s);
           setState({
             elapsedSec: s.tSec,
-            rocuroniumPlasmaNorm: s.rocPlasma,
-            sugammadexConc: s.sugaFree,
-            eyelidOcc: s.eyelidOcc,
-            thumbOcc: s.thumbOcc,
-            eyelidTwitches: eye.twitches,
-            thumbTwitches: thm.twitches,
-            eyelidTofRatio: eye.ratio,
-            thumbTofRatio: thm.ratio,
-            ptcCount: ptc,
+            rocuroniumPlasmaNorm: r.rocPlasma,
+            sugammadexConc: r.sugaPlasma,
+            eyelidTwitches: r.brow.twitches,
+            thumbTwitches: r.thumb.twitches,
+            eyelidTofRatio: r.brow.ratio,
+            thumbTofRatio: r.thumb.ratio,
+            ptcCount: r.ptc,
             ptcCooldownSec: s.ptcCooldown,
             feedbackBanner: s.banner,
           });
@@ -278,6 +274,18 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
     };
   }, []);
 
+  // A different patient is a new simulation: drug amounts cannot move from one body to another.
+  useEffect(() => {
+    const next = patientFor(avatarWeightKg, renalFailure);
+    const cur = simRef.current.patient;
+    if (cur.weightKg === next.weightKg && cur.crclMlMin === next.crclMlMin) return;
+    simRef.current = freshNmj(
+      L(`Patient modifié (${next.weightKg} kg, clairance ${next.crclMlMin} mL/min) : simulation remise à zéro.`, `Patient changed (${next.weightKg} kg, clearance ${next.crclMlMin} mL/min): simulation restarted.`),
+      next,
+    );
+    clockRef.current.reset();
+  }, [avatarWeightKg, renalFailure]);
+
   const giveRocuronium = (doseMgKg: number) => {
     const s = simRef.current;
     giveRocuroniumDose(s, doseMgKg);
@@ -299,8 +307,8 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
     giveSugammadexDose(simRef.current, effectiveMgKg);
     simRef.current.banner = fixedVial200
       ? L(
-          `Flacon fixe de 200 mg chez un avatar de ${avatarWeightKg} kg (${dec(effectiveMgKg.toFixed(1))} mg/kg) — observez la récupération transitoire suivie d’une RECURARISATION par redistribution périphérique !`,
-          `Fixed 200 mg vial in ${avatarWeightKg} kg avatar (${effectiveMgKg.toFixed(1)} mg/kg) — watch temporary recovery followed by REBOUND RECURARIZATION from peripheral redistribution!`
+          `Flacon fixe de 200 mg chez un patient de ${avatarWeightKg} kg, soit ${dec(effectiveMgKg.toFixed(1))} mg/kg. Comparez à la dose du RCP pour la profondeur du bloc, et suivez le TOF : un sous-dosage expose à une récupération incomplète et à la recurarisation.`,
+          `Fixed 200 mg vial in a ${avatarWeightKg} kg patient, ${effectiveMgKg.toFixed(1)} mg/kg. Compare with the labelled dose for the depth of block and follow the TOF: underdosing risks incomplete recovery and recurarisation.`
         )
       : L(
           `Sugammadex ${doseMgKg} mg/kg : il forme un complexe avec le rocuronium dans le plasma (anneaux dorés dans le capillaire). La baisse du rocuronium libre plasmatique attire le rocuronium hors de la jonction, qui se libère des récepteurs. Objectif : rapport T4/T1 ≥ 0,90 à l’adducteur du pouce — condition nécessaire, pas suffisante, pour extuber.`,
@@ -310,7 +318,7 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
 
   const firePtc = () => {
     const s = simRef.current;
-    const thumbCount = occupancyToTwitches(s.thumbOcc).count;
+    const thumbCount = readNmj(s).thumb.count;
     if (thumbCount > 0) {
       s.banner = L(
         'Le compte post-tétanique (PTC) n’est utile que si le compte du train-de-quatre (TOF) est à 0. Si le compte TOF > 0, lisez plutôt le TOF.',
@@ -332,20 +340,17 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
     );
   };
 
-  const launchObeseRecurarizationCrisis = () => {
+  const launchObeseUnderdosingDrill = () => {
     setAvatarWeightKg(135);
     setRenalFailure(false);
-    const s = simRef.current;
-    s.tSec = 0;
-    s.rocPlasma = 1.1;
-    s.rocPeripheral = 2.6;
-    s.sugaFree = 0;
-    s.eyelidOcc = 0.85;
-    s.thumbOcc = 0.94;
-    s.banner = L(
-      'EXERCICE DE RECURARISATION CHEZ L’OBÈSE (avatar de 135 kg, bloc profond) : cliquez sur « Flacon fixe de 200 mg sans monitorage » pour voir la remontée transitoire du TOF suivie d’un dangereux rebond du bloc neuromusculaire !',
-      'OBESE RECURARIZATION DRILL (135 kg avatar, deep block): Click "Unmonitored 200 mg Vial" to see transient TOF rise followed by dangerous rebound blockade!'
+    simRef.current = deepBlockDrill(
+      L(
+        'EXERCICE DE SOUS-DOSAGE CHEZ L’OBÈSE (135 kg, 4 min après rocuronium 1,2 mg/kg, bloc intense) : donnez le flacon fixe de 200 mg sans monitorage, soit environ 1,5 mg/kg, et surveillez le TOF. La dose est très inférieure à celle du RCP : la récupération reste incomplète.',
+        'OBESE UNDERDOSING DRILL (135 kg, 4 min after rocuronium 1.2 mg/kg, intense block): give the fixed 200 mg vial without monitoring, about 1.5 mg/kg, and watch the TOF. Far below the labelled dose: recovery stays incomplete.',
+      ),
+      135,
     );
+    clockRef.current.reset();
   };
 
   // TOF ≥ 0.9 is ONE condition (neuromuscular recovery). It is never presented as an overall extubation verdict (audit F12):
@@ -479,10 +484,10 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
             </button>
           </div>
           <button onClick={() => giveSugammadex(0, true)} className="w-full py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-200 hover:bg-rose-900/60 cursor-pointer">
-            {L('Flacon fixe de 200 mg sans monitorage (piège de recurarisation)', 'Unmonitored Fixed 200 mg Vial (Recurarization Trap)')}
+            {L('Flacon fixe de 200 mg sans monitorage (piège du sous-dosage)', 'Unmonitored Fixed 200 mg Vial (Underdosing Trap)')}
           </button>
-          <button onClick={launchObeseRecurarizationCrisis} className="w-full py-2 rounded-lg bg-purple-950/60 border border-purple-400/40 text-purple-200 font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-            <AlertTriangle className="w-3.5 h-3.5" /> {L('Charger la crise de recurarisation chez l’obèse (135 kg)', 'Load Obese Recurarization Crisis (135 kg)')}
+          <button onClick={launchObeseUnderdosingDrill} className="w-full py-2 rounded-lg bg-purple-950/60 border border-purple-400/40 text-purple-200 font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+            <AlertTriangle className="w-3.5 h-3.5" /> {L('Charger l’exercice de sous-dosage chez l’obèse (135 kg)', 'Load Obese Underdosing Drill (135 kg)')}
           </button>
         </div>
       </aside>

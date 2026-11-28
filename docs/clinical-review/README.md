@@ -17,7 +17,7 @@ Generated 2026-11-28. One checklist per module; each takes about an hour.
 | [M1 + M2 — Anaesthesia workstation, ventilation & capnography](M1-M2.md) | 24 | 16 | 1 | 7 |
 | [M3 — Volatile agents, low flow & climate](M3.md) | 16 | 10 | 1 | 5 |
 | [M4 — Propofol / remifentanil TCI, EEG & BIS](M4.md) | 14 | 6 | 4 | 4 |
-| [M5 — Neuromuscular monitoring & reversal](M5.md) | 8 | 6 | 0 | 2 |
+| [M5 — Neuromuscular monitoring & reversal](M5.md) | 11 | 9 | 0 | 2 |
 | [M6 — Ultrasound-guided block, LAST & cardiac loops](M6.md) | 15 | 8 | 0 | 7 |
 | [M7 — Thoracic & lumbar epidural](M7.md) | 8 | 5 | 0 | 3 |
 | [M8 — Bronchoscopy & double-lumen tube](M8.md) | 17 | 10 | 0 | 7 |

@@ -39,8 +39,8 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M5: {
     status: 'prototype',
     notModelled: {
-      fr: 'Modèle réglé à la main et faux sur un point majeur : après rocuronium 0,6 mg/kg, il n’atteint pas le bloc complet (voir le banc d’essai public). Les délais ne sont pas des prédictions cliniques.',
-      en: 'Hand-tuned normalised kinetics: the timings in seconds are not clinical predictions.',
+      fr: 'Pharmacocinétique et TOF publiés (Kleijn 2011) associés à une réponse T1 d’une autre étude : association non validée. Compte de réponses, PTC et sourcil illustratifs ; patient moyen, sans variabilité ; la recurarisation est peu marquée.',
+      en: 'Published pharmacokinetics and TOF (Kleijn 2011) combined with a T1 response from another study: not validated together. Response count, PTC and eyebrow illustrative; typical patient only; recurarisation is weak.',
     },
   },
   M6: {

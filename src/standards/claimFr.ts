@@ -221,6 +221,18 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
   'm5-tof-09': {
     claim: 'Exclure une curarisation résiduelle par un monitorage quantitatif à l’adducteur du pouce ; poursuivre jusqu’à un rapport de TOF > 0,9.',
   },
+  'm5-pkpd-kleijn': {
+    claim: 'Rocuronium, sugammadex et leur complexe suivent le modèle de population de Kleijn 2011 (tableau 4) : deux compartiments chacun, liaison 1:1 dynamique dans les compartiments centraux (Kd 0,0559 µM, k2 0,034 /min), compartiment d’effet pour le rapport T4/T1 (ke0 0,134 /min, Ce50 1,62 µM, Hill 7,52, E0 1,04) avec élimination dépendant du sugammadex (ks = exp(−3,43) /min/µM).',
+    note: 'Tableau 4 vérifié le 28/11/2026. Les équations sont des images dans l’article : le code utilise la forme classique des bilans de masse de la structure décrite. Pharmacocinétique du complexe prise égale à celle du sugammadex ; flux de liaison rapporté au volume central du sugammadex (choix du simulateur).',
+  },
+  'm5-t1-vega': {
+    claim: 'Adducteur du pouce, première réponse : demi-vie de transfert plasma–site d’effet 3,25 min, Ce50 1,24 mg/L, Hill 3,97 (10 adultes, rocuronium 0,3 mg/kg, anesthésie au propofol).',
+    note: 'Résumé seulement. Alimenté ici par les concentrations plasmatiques de Kleijn (et non celles de l’étude) ; Ce50 lue en bromure de rocuronium : choix du simulateur.',
+  },
+  'm5-molar': {
+    claim: 'Masses molaires utilisées pour convertir les doses : bromure de rocuronium 609,70 ; sugammadex sodique 2178,01, 100 mg de sugammadex = 108,8 mg de sel de sodium.',
+    note: 'Lu par un agent de recherche le 28/11/2026 ; un relecteur doit ouvrir les deux notices.',
+  },
   'm5-occupancy': {
     claim: 'L’épuisement (fade) apparaît vers ~75 % d’occupation des récepteurs ; les réponses disparaissent vers 90–95 % (marge de sécurité).',
     note: 'Enseignement classique de Paton & Waud ; les courbes de correspondance sont des choix du simulateur.',

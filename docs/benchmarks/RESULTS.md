@@ -2,7 +2,7 @@
 
 Généré par `npm run benchmark`. Ne pas modifier à la main.
 
-**36 mesures sur 49 dans la tolérance.** Les écarts sont publiés tels quels.
+**40 mesures sur 52 dans la tolérance.** Les écarts sont publiés tels quels.
 Un accord avec un autre modèle n’est pas une validation sur des patients.
 
 | Banc | Référence | Dans la tolérance |
@@ -12,7 +12,8 @@ Un accord avec un autre modèle n’est pas une validation sur des patients.
 | M3 — Sévoflurane comparé au moteur Gas Man (circuit semi-fermé) | autre modèle | 12/16 |
 | M3 — Temps de décroissance après 1 h à 1 CAM (Gas Man 4.2) | autre modèle | 3/6 |
 | M4 — Propofol : délai du pic au site d’effet (Schnider) et paramètres d’Eleveld | humain | 2/3 |
-| M5 — Rocuronium 0,6 mg/kg : durée, récupération et sugammadex 2 mg/kg | humain | 0/4 |
+| M5 — Rocuronium 0,6 mg/kg : durée, récupération et sugammadex 2 mg/kg | humain | 3/4 |
+| M5 — Sugammadex : temps jusqu’au TOF 0,9 simulés par l’article source | autre modèle | 1/3 |
 | M8 — Oxygénation en ventilation unipulmonaire (essai randomisé, bras propofol) | humain | 2/2 |
 | M1 — Retrouver la résistance et la compliance à partir des courbes affichées | analytique | 8/8 |
 
@@ -105,15 +106,28 @@ Hypothèses ajoutées : bolus instantané dans le compartiment central.
 
 Référence (humain) : [Ishigaki et al., Anesth Analg 2016;122:706-11 ; Blobner et al., Eur J Anaesthesiol 2010;27:874-81 (résumés)](https://doi.org/10.1213/ANE.0000000000001094)
 
-Conditions : Adulte, monitorage à l’adducteur du pouce ; sugammadex à la réapparition de T2. Tolérance : entre les 5ᵉ et 95ᵉ percentiles publiés ; sugammadex : 1,5 ± 0,5 min.
-Hypothèses ajoutées : durées comptées à partir de l’injection ; récupération mesurée sur la première réponse du TOF.
+Conditions : Adulte de 75 kg, monitorage à l’adducteur du pouce ; sugammadex à la réapparition de la 2ᵉ réponse. Tolérance : entre les 5ᵉ et 95ᵉ percentiles publiés ; sugammadex : 1,5 ± 0,5 min.
+Hypothèses ajoutées : durées comptées à partir de l’injection ; récupération mesurée sur la première réponse du TOF ; la réapparition de la 2ᵉ réponse suit une règle illustrative (T1 à 10 %).
 
 | Mesure | Référence | Simulateur | Intervalle accepté | Résultat |
 |---|---|---|---|---|
-| Durée clinique (retour de T1 à 25 %) | 31 min | jamais atteint  | 19 – 48 | **écart** |
-| Indice de récupération (T1 25 → 75 %) | 10 min | jamais atteint  | 7 – 19 | **écart** |
-| Récupération totale (TOF 0,9) | 50 min | jamais atteint  | 35 – 93 | **écart** |
-| Sugammadex 2 mg/kg à T2 → TOF 0,9 | 1,5 min | jamais atteint  | 1 – 2 | **écart** |
+| Durée clinique (retour de T1 à 25 %) | 31 min | 27 min | 19 – 48 | dans la tolérance |
+| Indice de récupération (T1 25 → 75 %) | 10 min | 18,1 min | 7 – 19 | dans la tolérance |
+| Récupération totale (TOF 0,9) | 50 min | 59 min | 35 – 93 | dans la tolérance |
+| Sugammadex 2 mg/kg à la 2ᵉ réponse → TOF 0,9 | 1,5 min | 2,23 min | 1 – 2 | **écart** |
+
+## M5 — Sugammadex : temps jusqu’au TOF 0,9 simulés par l’article source
+
+Référence (autre modèle) : [Kleijn et al., Br J Clin Pharmacol 2011;72:415-33, tableau 6 (texte intégral, PMC3175511)](https://doi.org/10.1111/j.1365-2125.2011.04000.x)
+
+Conditions : Adulte de 40 ans, 75 kg, clairance 100 mL/min, sans sévoflurane. Tolérance : ± 30 % de la médiane publiée.
+Hypothèses ajoutées : équations reconstituées à partir de la structure décrite (elles figurent en images dans l’article) ; dose de rocuronium du scénario modéré non précisée : 0,6 mg/kg.
+
+| Mesure | Référence | Simulateur | Intervalle accepté | Résultat |
+|---|---|---|---|---|
+| 16 mg/kg, 3 min après rocuronium 1,2 mg/kg | 0,8 min | 0,537 min | 0,56 – 1,04 | **écart** |
+| 4 mg/kg, 15 min après rocuronium 0,6 mg/kg | 1,5 min | 1,44 min | 1,05 – 1,95 | dans la tolérance |
+| 2 mg/kg à la réapparition de la 2ᵉ réponse | 1,4 min | 2,23 min | 0,98 – 1,82 | **écart** |
 
 ## M8 — Oxygénation en ventilation unipulmonaire (essai randomisé, bras propofol)
 
