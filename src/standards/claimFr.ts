@@ -360,6 +360,10 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
   'm8-left-preferred': {
     claim: 'Les DLT gauches sont préférées car leur marge de sécurité est beaucoup plus large que celle des sondes droites (origine de la bronche lobaire supérieure droite proche de la carène).',
   },
+  'm8-alveolar-ventilation': {
+    claim: 'À l’équilibre : PaCO2 = K × VCO2 / VA, avec K = 863 (VCO2 et VA en L/min ; on écrit 0,863 si la VCO2 est en mL/min). VA = ventilation-minute moins la ventilation de l’espace mort.',
+    note: 'La source écrit la PCO2 alvéolaire, prise comme substitut de la PaCO2. La forme en 0,863 est une conversion d’unités. Dans le simulateur, l’espace mort est seulement anatomique ; la VCO2 de 200 mL/min est une valeur du simulateur.',
+  },
   'm8-severinghaus': {
     claim: 'SaO2 à partir de la PaO2 : S = 1 / (23400 / (PO2³ + 150·PO2) + 1).',
   },

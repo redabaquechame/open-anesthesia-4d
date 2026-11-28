@@ -60,8 +60,8 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M8: {
     status: 'prototype',
     notModelled: {
-      fr: 'Shunt à l’équilibre : la ventilation ne change ni la PaO2 ni la PaCO2 ; tailles de lumière illustratives.',
-      en: 'Steady-state shunt: ventilation changes neither PaO2 nor PaCO2; illustrative lumen sizes.',
+      fr: 'Échanges gazeux à l’équilibre seulement (pas de délai), sans espace mort de l’appareillage ni modification du débit cardiaque ; tailles de lumière illustratives.',
+      en: 'Steady-state gas exchange only (no time course), no apparatus dead space or cardiac output change; illustrative lumen sizes.',
     },
   },
   M9: {

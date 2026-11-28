@@ -259,15 +259,15 @@ const CASES_LIST: Case[] = [
 
   // ── M8 ───────────────────────────────────────────────────────────────────
   {
-    id: 'm8-static-gas-labelled', finding: 'F09', status: 'fixed',
+    id: 'm8-steady-state-labelled', finding: 'F09', status: 'fixed',
     run: () => {
       const s = src('src/modules/m8-bronchoscopy-dlt/BronchoscopyDltModule.tsx');
-      const ok = s.includes('do NOT change PaO2 or SpO2 here') && s.includes('ne changent PAS la PaO2');
-      return { ok, detail: ok ? 'screen states that ventilation does not change the blood gas' : 'static gas exchange shown without warning' };
+      const ok = s.includes('Valeurs à l’équilibre') && s.includes('n’est pas simulé');
+      return { ok, detail: ok ? 'screen states these are steady-state values with no time course' : 'steady-state limit not stated' };
     },
   },
   {
-    id: 'm8-ventilation-coupled', finding: 'F09', status: 'open', plannedIn: 'Gate 3 (M8 shunt + dead-space model)',
+    id: 'm8-ventilation-coupled', finding: 'F09', status: 'fixed',
     run: () => {
       const map = JSON.parse(src('public/models/anatomy/airway-map.json'));
       const sum = (Object.values(map.lobeHullVolume) as number[]).reduce((a, b) => a + b, 0);

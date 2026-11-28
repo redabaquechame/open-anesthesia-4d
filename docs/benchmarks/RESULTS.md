@@ -2,7 +2,7 @@
 
 Généré par `npm run benchmark`. Ne pas modifier à la main.
 
-**34 mesures sur 47 dans la tolérance.** Les écarts sont publiés tels quels.
+**36 mesures sur 49 dans la tolérance.** Les écarts sont publiés tels quels.
 Un accord avec un autre modèle n’est pas une validation sur des patients.
 
 | Banc | Référence | Dans la tolérance |
@@ -13,6 +13,7 @@ Un accord avec un autre modèle n’est pas une validation sur des patients.
 | M3 — Temps de décroissance après 1 h à 1 CAM (Gas Man 4.2) | autre modèle | 3/6 |
 | M4 — Propofol : délai du pic au site d’effet (Schnider) et paramètres d’Eleveld | humain | 2/3 |
 | M5 — Rocuronium 0,6 mg/kg : durée, récupération et sugammadex 2 mg/kg | humain | 0/4 |
+| M8 — Oxygénation en ventilation unipulmonaire (essai randomisé, bras propofol) | humain | 2/2 |
 | M1 — Retrouver la résistance et la compliance à partir des courbes affichées | analytique | 8/8 |
 
 ## M3 — Montée et élimination alvéolaires, sévoflurane et isoflurane (7 volontaires)
@@ -113,6 +114,18 @@ Hypothèses ajoutées : durées comptées à partir de l’injection ; récupér
 | Indice de récupération (T1 25 → 75 %) | 10 min | jamais atteint  | 7 – 19 | **écart** |
 | Récupération totale (TOF 0,9) | 50 min | jamais atteint  | 35 – 93 | **écart** |
 | Sugammadex 2 mg/kg à T2 → TOF 0,9 | 1,5 min | jamais atteint  | 1 – 2 | **écart** |
+
+## M8 — Oxygénation en ventilation unipulmonaire (essai randomisé, bras propofol)
+
+Référence (humain) : [Cho et al., BMC Anesthesiol 2017;17:9, tableau 2 et résultats (texte intégral)](https://doi.org/10.1186/s12871-017-0302-x)
+
+Conditions : Décubitus latéral, PEP 5. Deux poumons : 8 mL/kg (≈ 530 mL), FiO2 0,5. Un poumon : 6 mL/kg (≈ 400 mL), FiO2 1,0. Tolérance : moyenne ± 1 écart-type publié.
+Hypothèses ajoutées : homme de 170 cm ; poumon gauche opéré, en haut ; fréquence 12/min (ajustée dans l’essai pour la PaCO2) ; vasoconstriction hypoxique à 50 % (curseur par défaut) ; débit cardiaque et VO2 du patient simulé, non ceux de l’essai.
+
+| Mesure | Référence | Simulateur | Intervalle accepté | Résultat |
+|---|---|---|---|---|
+| PaO2, deux poumons | 231 mmHg | 232 mmHg | 171 – 291 | dans la tolérance |
+| PaO2 à 30 min d’un seul poumon | 202 mmHg | 187 mmHg | 120 – 284 | dans la tolérance |
 
 ## M1 — Retrouver la résistance et la compliance à partir des courbes affichées
 

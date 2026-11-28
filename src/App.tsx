@@ -1,3 +1,4 @@
+import { INTEGRATED_PATIENT } from './patient/patientState';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -83,8 +84,8 @@ const DEFAULT_PARAMS: MachineAndPatientParams = {
   resistanceCmH2OPerLps: 5,
   complianceMlPerCmH2O: 60,
   bronchospasmHeterogeneity: 0,
-  metabolicVO2MlMin: 250,
-  metabolicVCO2MlMin: 200,
+  metabolicVO2MlMin: INTEGRATED_PATIENT.vo2MlMin,
+  metabolicVCO2MlMin: INTEGRATED_PATIENT.vco2MlMin,
   faults: {
     stuckInspiratoryValve: false,
     stuckExpiratoryValve: false,

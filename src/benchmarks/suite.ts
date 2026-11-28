@@ -13,6 +13,9 @@ import { CircuitLungKernel, PHYSICS_DT, type MachineAndPatientParams } from '../
 import { VolatileKineticsKernel, type VolatileParams } from '../physics/volatileKineticsKernel';
 import { computePropofolPk, SYNTHETIC_AVATARS, ThreeCompartmentEngine } from '../physics/aivocEegKernel';
 import { VOLATILE_AGENTS, type VolatileAgentId } from '../standards/clinicalStandards';
+import { evaluateDlt, type DltInputs } from '../modules/m8-bronchoscopy-dlt/dltModel';
+import type { AirwayMap, Lobe } from '../modules/m8-bronchoscopy-dlt/airwayGeometry';
+import airwayMap from '../../public/models/anatomy/airway-map.json';
 import { freshNmj, giveRocuroniumDose, giveSugammadexDose, occupancyToTwitches, stepNmj, NMJ_STEP_SEC, type NmjSim } from '../modules/m5-nmj-tof/nmjDynamics';
 
 export type ReferenceKind = 'humain' | 'autre modèle' | 'analytique';
@@ -289,6 +292,34 @@ function nmj(): Benchmark {
   };
 }
 
+// ── M8 one-lung ventilation ───────────────────────────────────────────────
+function oneLung(): Benchmark {
+  const total = Object.values(airwayMap.lobeHullVolume).reduce((a, b) => a + b, 0);
+  const share = Object.fromEntries(Object.entries(airwayMap.lobeHullVolume).map(([k, v]) => [k, v / total])) as Record<Lobe, number>;
+  // Left lung operated and uppermost (the right lung was ventilated in most patients), left DLT.
+  const base: DltInputs = {
+    anatomy: 'male', heightCm: 170, size: 37, depthCm: 29.5, side: 'left', lateral: true, migrationMm: 6.3, upSide: 'left',
+    bronchialCuffMl: 1.5, clamp: 'none', vtMl: 530, rr: 12, peep: 5, fio2: 0.5, hpv: 0.5,
+  };
+  const two = evaluateDlt(base, airwayMap as unknown as AirwayMap, share).gas;
+  const one = evaluateDlt({ ...base, clamp: 'bronchial', vtMl: 400, fio2: 1 }, airwayMap as unknown as AirwayMap, share).gas;
+  const sd = (label: string, mean: number, dev: number, got: number) => point(label, mean, got, 'mmHg', mean - dev, mean + dev);
+  return {
+    id: 'm8-olv-oxygen',
+    module: 'M8',
+    title: 'Oxygénation en ventilation unipulmonaire (essai randomisé, bras propofol)',
+    kind: 'humain',
+    source: { label: 'Cho et al., BMC Anesthesiol 2017;17:9, tableau 2 et résultats (texte intégral)', url: 'https://doi.org/10.1186/s12871-017-0302-x' },
+    settings: 'Décubitus latéral, PEP 5. Deux poumons : 8 mL/kg (≈ 530 mL), FiO2 0,5. Un poumon : 6 mL/kg (≈ 400 mL), FiO2 1,0',
+    tolerance: 'moyenne ± 1 écart-type publié',
+    assumptions: ['homme de 170 cm ; poumon gauche opéré, en haut', 'fréquence 12/min (ajustée dans l’essai pour la PaCO2)', 'vasoconstriction hypoxique à 50 % (curseur par défaut)', 'débit cardiaque et VO2 du patient simulé, non ceux de l’essai'],
+    points: [
+      sd('PaO2, deux poumons', 231, 60, two.pao2),
+      sd('PaO2 à 30 min d’un seul poumon', 202, 82, one.pao2),
+    ],
+  };
+}
+
 // ── M1 lung mechanics ──────────────────────────────────────────────────────
 function mechanics(): Benchmark {
   const base: MachineAndPatientParams = {
@@ -333,5 +364,5 @@ function mechanics(): Benchmark {
 }
 
 export function runBenchmarks(): Benchmark[] {
-  return [...yasuda(), gasMan(), weber(), schnider(), nmj(), mechanics()];
+  return [...yasuda(), gasMan(), weber(), schnider(), nmj(), oneLung(), mechanics()];
 }
