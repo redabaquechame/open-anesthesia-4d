@@ -75,18 +75,18 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   {
     id: 'M14',
     group: 'learn',
-    title: { fr: 'Cours : appareil d’anesthésie et ventilation', en: 'Course: anaesthesia machine and ventilation' },
+    title: { fr: 'Cours : le cursus complet', en: 'Courses: the full curriculum' },
     purpose: {
-      fr: 'Apprendre pas à pas, de l’essentiel aux preuves : prédire, comprendre, calculer, manipuler la physique du circuit et prouver qu’on sait.',
-      en: 'Learn step by step, from essentials to proofs: predict, understand, compute, handle the circuit physics and prove mastery.',
+      fr: 'Apprendre pas à pas, de l’essentiel aux preuves, selon votre parcours : prédire, comprendre, calculer, manipuler les modèles du simulateur et prouver qu’on sait.',
+      en: 'Learn step by step, from essentials to proofs, along your training path: predict, understand, compute, handle the simulator models and prove mastery.',
     },
     learn: [
-      { fr: 'Réserve d’oxygène, bas débit et réinhalation', en: 'Oxygen reserve, low flow and rebreathing' },
-      { fr: 'Soufflets, mécanique ventilatoire et CO₂', en: 'Bellows, respiratory mechanics and CO₂' },
-      { fr: 'Vérification avant induction', en: 'Checkout before induction' },
+      { fr: 'Parcours infirmier(e) anesthésiste (modules ISPITS) ou résident(e) (jalons SMAAR)', en: 'Nurse-anaesthetist path (ISPITS modules) or resident path (SMAAR milestones)' },
+      { fr: 'Des leçons sourcées à trois niveaux de profondeur', en: 'Sourced lessons at three depths' },
+      { fr: 'Calculs, ateliers et épreuve de maîtrise', en: 'Calculations, labs and a mastery test' },
     ],
     steps: [
-      { fr: 'Ouvrez une leçon et répondez aux questions de départ.', en: 'Open a lesson and answer the opening questions.' },
+      { fr: 'Choisissez votre parcours, un cours puis une leçon, et répondez aux questions de départ.', en: 'Choose your path, a course and a lesson, and answer the opening questions.' },
       { fr: 'Lisez au niveau voulu : essentiel, clinique, mathématiques et preuves.', en: 'Read at your level: essential, clinical, maths and evidence.' },
       { fr: 'Faites les calculs puis l’atelier, enfin l’épreuve.', en: 'Do the calculations, the lab, then the test.' },
     ],

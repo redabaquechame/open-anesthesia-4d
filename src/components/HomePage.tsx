@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, GraduationCap, Presentation, Stethoscope, Syringe, Trophy } from 'lucide-react';
 import type { LocaleCode } from '../standards/clinicalStandards';
 import type { AppModuleId } from '../standards/programmeTypes';
@@ -42,7 +42,7 @@ const PROFILES: Profile[] = [
     body: 'Étudiant(e) ISPITS ou IAR en poste. Matériel et appareillage : vérifier l’appareil, comprendre le circuit, reconnaître une panne, puis gérer les crises du bloc.',
     Icon: Syringe,
     actions: [
-      { label: 'Cours : l’appareil et la ventilation', target: 'M14' },
+      { label: 'Mes cours (cursus complet)', target: 'M14' },
       { label: 'Chambre des erreurs : vérifier la machine', target: 'M13' },
       { label: 'Explorer l’appareil d’anesthésie', target: 'M1_M2' },
       { label: 'Crises du bloc', target: 'M9' },
@@ -56,7 +56,7 @@ const PROFILES: Profile[] = [
     Icon: Stethoscope,
     actions: [
       { label: 'Mon parcours (jalons)', target: 'M11' },
-      { label: 'Cours : l’appareil et la ventilation', target: 'M14' },
+      { label: 'Mes cours (cursus complet)', target: 'M14' },
       { label: 'AIVOC et EEG', target: 'M4' },
       { label: 'Bloc échoguidé', target: 'M6' },
     ],
@@ -106,7 +106,15 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
   const T = (x: { fr: string; en: string }) => (fr ? x.fr : x.en);
   const base = import.meta.env.BASE_URL;
 
-  const total = useMemo(() => statusCounts(CLAIMS), []);
+  // Core claims at once; the curriculum's claims join when their file arrives, outside the first download.
+  const [total, setTotal] = useState(() => statusCounts(CLAIMS));
+  useEffect(() => {
+    let alive = true;
+    void import('../standards/allClaims').then((m) => alive && setTotal(statusCounts(m.ALL_CLAIMS)));
+    return () => {
+      alive = false;
+    };
+  }, []);
   // Within a room, the most representative screen first (it is the one the card opens).
   const ORDER: AppModuleId[] = ['M14', 'M1_M2', 'M13', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
   const rooms = GROUPS.map((room) => ({

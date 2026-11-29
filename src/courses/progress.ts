@@ -3,7 +3,7 @@
  * final test (at least 80 % and no vital question missed), calculations (three right answers, the
  * last two without the formula) and the practice lab. Pure functions, tested by `npm run sanity`.
  */
-import type { Lesson } from './machine';
+import type { Lesson } from './types';
 
 export const COURSE_KEY = 'oa4d.courses.v1';
 export const MASTERY_SHARE = 0.8;

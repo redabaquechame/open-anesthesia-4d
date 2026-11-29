@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BadgeCheck, BookMarked, Flag, Shapes, X } from 'lucide-react';
 import { CLAIM_FR } from '../standards/claimFr';
 import { claimsForModule, statusCounts, type ClaimStatus, type ClinicalClaim } from '../standards/claimRegistry';
@@ -26,6 +26,22 @@ const STATUS_META: Record<ClaimStatus, { label: Record<'fr' | 'en', string>; cls
 
 const lang = (l: LocaleCode): 'fr' | 'en' => (l.startsWith('fr') ? 'fr' : 'en');
 
+/** The curriculum's claims are loaded only when its screen is open: they stay out of the first download. */
+function useModuleClaims(tab: string) {
+  const [curriculum, setCurriculum] = useState<{ claims: ClinicalClaim[]; fr: typeof CLAIM_FR } | null>(null);
+  const wanted = tab === 'M14';
+  useEffect(() => {
+    if (!wanted) return;
+    let alive = true;
+    void import('../courses/claims').then((m) => alive && setCurriculum({ claims: m.CURRICULUM_CLAIMS, fr: m.ALL_CLAIM_FR }));
+    return () => {
+      alive = false;
+    };
+  }, [wanted]);
+  const own = useMemo(() => claimsForModule(tab), [tab]);
+  return wanted ? (curriculum ?? { claims: [], fr: CLAIM_FR }) : { claims: own, fr: CLAIM_FR };
+}
+
 export const BETA_NOTICE: Record<LocaleCode, string> = {
   'fr-FR': 'Bêta — relecture clinique en cours. Chaque donnée indique son niveau de preuve.',
   'fr-CA': 'Bêta — révision clinique en cours. Chaque donnée indique son niveau de preuve.',
@@ -34,7 +50,8 @@ export const BETA_NOTICE: Record<LocaleCode, string> = {
 
 /** Compact chip: "12 sourced · 20 to verify · 9 illustrative" for the active module. */
 export function ReviewStatusChip({ moduleTab, locale, onOpen }: { moduleTab: string; locale: LocaleCode; onOpen: () => void }) {
-  const counts = useMemo(() => statusCounts(claimsForModule(moduleTab)), [moduleTab]);
+  const { claims } = useModuleClaims(moduleTab);
+  const counts = statusCounts(claims);
   const L = lang(locale);
   const DOT: Record<ClaimStatus, string> = { sourced: 'bg-emerald-500', 'from-memory': 'bg-amber-500', illustrative: 'bg-slate-500' };
   const title = (Object.keys(STATUS_META) as ClaimStatus[]).map((s) => `${counts[s]} ${STATUS_META[s].label[L]}`).join(' · ');
@@ -57,7 +74,7 @@ export function ReviewStatusChip({ moduleTab, locale, onOpen }: { moduleTab: str
 
 /** Slide-over listing every claim of the active module with its status and a report button. */
 export function ReviewDrawer({ moduleTab, locale, onClose }: { moduleTab: string; locale: LocaleCode; onClose: () => void }) {
-  const claims = useMemo(() => claimsForModule(moduleTab), [moduleTab]);
+  const { claims, fr: frText } = useModuleClaims(moduleTab);
   const [toast, setToast] = useState<string | null>(null);
   const L = lang(locale);
 
@@ -100,7 +117,7 @@ export function ReviewDrawer({ moduleTab, locale, onClose }: { moduleTab: string
             return (
               <div key={c.id} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-slate-100 leading-relaxed">{(locale !== 'en-INT' && CLAIM_FR[c.id]?.claim) || c.claim}</span>
+                  <span className="text-slate-100 leading-relaxed">{(locale !== 'en-INT' && frText[c.id]?.claim) || c.claim}</span>
                   <span className={`shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] ${meta.cls}`}>
                     <meta.Icon className="w-3 h-3" />
                     {meta.label[L]}
@@ -108,7 +125,7 @@ export function ReviewDrawer({ moduleTab, locale, onClose }: { moduleTab: string
                 </div>
                 {c.value && <div className="font-mono text-[11px] text-cyan-300">{c.value}</div>}
                 {c.source && <div className="text-[10px] text-emerald-300/90">{c.source}</div>}
-                {c.note && <div className="text-[10px] text-amber-200/80">{(locale !== 'en-INT' && CLAIM_FR[c.id]?.note) || c.note}</div>}
+                {c.note && <div className="text-[10px] text-amber-200/80">{(locale !== 'en-INT' && frText[c.id]?.note) || c.note}</div>}
                 <div className="flex justify-between items-center pt-0.5">
                   <span className="font-mono text-[9px] text-slate-500">{c.id}</span>
                   <button onClick={() => report(c)} className="flex items-center gap-1 text-[10px] text-rose-300 hover:text-rose-200 cursor-pointer">

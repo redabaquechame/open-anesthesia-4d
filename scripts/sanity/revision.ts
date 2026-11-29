@@ -3,7 +3,7 @@
  * (every item rests on sourced claims), every item is well formed, and the FSRS scheduler
  * behaves (wrong shortens, right lengthens, vital items relearn sooner, storage round-trips).
  */
-import { CLAIMS } from '../../src/standards/claimRegistry';
+import { ALL_CLAIMS as CLAIMS } from '../../src/standards/allClaims';
 import { QUESTIONS, TOPIC_LABEL } from '../../src/revision/questionBank';
 import { questionFingerprint, reviewState, REVIEWS } from '../../src/revision/reviews';
 import { MA_SMAAR } from '../../src/standards/programmes/ma';

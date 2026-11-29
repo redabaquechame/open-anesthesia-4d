@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, BookOpen, CheckCircle2, Timer, XCircle } from 'lucide-react';
-import { CLAIMS } from '../standards/claimRegistry';
+import { CLAIM_BY_ID } from '../standards/allClaims';
 import { EVIDENCE_REGISTRY } from '../evidence/evidenceRegistry';
 import { MA_SMAAR } from '../standards/programmes/ma';
 import { TOPIC_LABEL, type Question } from './questionBank';
@@ -12,10 +12,10 @@ export const BTN = 'px-3 py-2 rounded border text-sm transition-colors';
 export const BTN_ON = 'bg-oa-hover border-slate-400 text-white';
 export const BTN_OFF = 'bg-oa-raised border-oa-hairline text-slate-300 hover:border-oa-border-strong';
 
-export function sourcesOf(q: Question): string[] {
+export function sourcesOf(q: Pick<Question, 'claimIds'>): string[] {
   const out = new Set<string>();
   for (const id of q.claimIds) {
-    const c = CLAIMS.find((x) => x.id === id);
+    const c = CLAIM_BY_ID.get(id);
     if (!c?.source) continue;
     // Registry shorthand such as « (as above) » means nothing out of context: use the full evidence citation.
     const ev = c.evidenceId ? EVIDENCE_REGISTRY.find((e) => e.id === c.evidenceId) : undefined;

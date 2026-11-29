@@ -3,8 +3,8 @@
  * Pure TypeScript (tested by `npm run sanity`). Targets other than the normal EtCO2 range are
  * exercise goals chosen by the simulator, not clinical thresholds.
  */
-import { CircuitLungKernel, PHYSICS_DT, type FaultFlags, type MachineAndPatientParams } from '../physics/circuitLungKernel';
-import type { Rng } from '../lesson/roomOfErrors';
+import { CircuitLungKernel, PHYSICS_DT, type FaultFlags, type MachineAndPatientParams } from '../../physics/circuitLungKernel';
+import type { Rng } from '../../lesson/roomOfErrors';
 
 export const LAB_BASE: MachineAndPatientParams = {
   driveType: 'ascending_bellows', ventMode: 'VCV', o2Source: 'pipeline', fgfO2Lpm: 1, fgfAirLpm: 1, fgfN2OLpm: 0,
