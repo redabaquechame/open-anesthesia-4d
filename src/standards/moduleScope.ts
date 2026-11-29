@@ -78,6 +78,13 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
       en: 'Scores on fictional cases; fasting limited to adults having elective surgery.',
     },
   },
+  M14: {
+    status: 'prototype',
+    notModelled: {
+      fr: 'Un seul cours pour l’instant (appareil et ventilation), non relu par des anesthésistes et non évalué auprès d’apprenants ; réussite et maîtrise sont des règles du simulateur.',
+      en: 'Only one course so far (machine and ventilation), not reviewed by anaesthetists nor tested with learners; pass and mastery rules are the simulator’s.',
+    },
+  },
   M13: {
     status: 'prototype',
     notModelled: {

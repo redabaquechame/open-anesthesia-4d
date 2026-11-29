@@ -30,6 +30,7 @@ const MODULE_LABEL: Record<AppModuleId, string> = {
   M11: 'Parcours',
   M12: 'Révision',
   M13: 'Chambre des erreurs',
+  M14: 'Cours',
 };
 
 const READING_CLS: Record<string, string> = {
