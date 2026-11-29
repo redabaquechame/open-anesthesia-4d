@@ -12,10 +12,10 @@ export const AIRWAY_EXERCISES: Record<string, Exercise> = {
       const n = flags.filter(Boolean).length;
       const present = FACTORS.filter((_, i) => flags[i]);
       return {
-        question: `Patient ${present.join(', ')}. Facteurs indépendants de Langeron : âge supérieur à 55 ans, IMC supérieur à 26, barbe, édentation, antécédent de ronflement. Combien de facteurs présente-t-il ?`,
+        question: `Adulte ${present.join(', ')} (les autres facteurs sont absents). Facteurs indépendants de Langeron : âge supérieur à 55 ans, IMC supérieur à 26, barbe, édentation, antécédent de ronflement. Combien de facteurs présente-t-il ?`,
         answer: n, unit: 'facteur(s)', tolerance: 0.4,
         formula: 'Compter les facteurs présents parmi les cinq ; deux ou plus indiquent une forte probabilité',
-        solution: `${n} facteur${n > 1 ? 's' : ''}. ${n >= 2 ? 'Deux facteurs ou plus : forte probabilité de ventilation au masque difficile (sensibilité 0,72, spécificité 0,73).' : 'Moins de deux facteurs : la probabilité est plus faible, mais un test négatif n’exclut pas la difficulté.'}`,
+        solution: `${n} facteur${n > 1 ? 's' : ''}. ${n >= 2 ? 'Deux facteurs ou plus : forte probabilité de ventilation au masque difficile, avec beaucoup de fausses alertes (spécificité 0,73).' : 'Moins de deux facteurs : cela n’exclut pas la difficulté (sensibilité 0,72 : environ 28 % des cas échappent).'}`,
       };
     },
   },

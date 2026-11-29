@@ -34,8 +34,8 @@ export const AIRWAY_COURSE: Course = {
           { text: 'L’audit NAP4 (Royaume-Uni, un an) rapporte 46 complications majeures des voies aériennes par million d’anesthésies générales (1 sur 22 000), dont 16 décès. L’inhalation du contenu gastrique était la première cause de décès (50 % des décès) et une mauvaise planification dominait.', claimIds: ['aw-nap4-incidence', 'aw-nap4-aspiration'] },
         ],
         preuves: [
-          { text: 'Valeurs poolées de Cochrane : pour la laryngoscopie difficile, sensibilité de 0,22 (ouverture de bouche) à 0,67 (morsure de la lèvre supérieure), spécificité de 0,80 à 0,95 ; pour l’intubation difficile, sensibilité de 0,24 (distance thyromentonnière) à 0,51 (Mallampati modifié) ; pour la ventilation au masque difficile, Mallampati modifié : sensibilité 0,17, spécificité 0,90.', claimIds: ['aw-airway-tests-sensitivity-values'] },
-          { text: 'Une sensibilité de 0,5 veut dire qu’un patient difficile sur deux échappe au test : un test négatif ne rassure pas. D’où le plan documenté pour chaque patient.', claimIds: ['aw-airway-tests-sensitivity-values', 'aw-airway-history-beats-exam'], derived: true },
+          { text: 'Valeurs groupées de Cochrane : pour la laryngoscopie difficile, sensibilité de 0,22 (ouverture de bouche) à 0,67 (morsure de la lèvre supérieure), spécificité de 0,80 à 0,95 ; pour l’intubation difficile, sensibilité de 0,24 (distance thyromentonnière) à 0,51 (Mallampati modifié) ; pour la ventilation au masque difficile, Mallampati modifié : sensibilité 0,17, spécificité 0,90.', claimIds: ['aw-airway-tests-sensitivity-values'] },
+          { text: 'Une sensibilité de 0,5 veut dire qu’un patient difficile sur deux échappe au test : un test négatif ne suffit pas à exclure une difficulté. D’où le plan documenté pour chaque patient.', claimIds: ['aw-airway-tests-sensitivity-values', 'aw-airway-history-beats-exam'], derived: true },
           { text: 'Les chiffres viennent d’études aux définitions différentes : l’incidence de Langeron (centre unique, France, 2000) ne se compare pas à celle d’autres séries ; le seuil de deux facteurs donne beaucoup de fausses alertes.', claimIds: ['aw-langeron-dmv-incidence', 'aw-langeron-dmv-predictors'] },
         ],
       },
@@ -44,10 +44,10 @@ export const AIRWAY_COURSE: Course = {
         steps: [
           'Facteurs de Langeron : âge supérieur à 55 ans, IMC supérieur à 26, barbe, ronflement : 4 facteurs sur 5.',
           'Deux facteurs ou plus indiquent une forte probabilité de ventilation au masque difficile.',
-          'Un test normal ne l’exclurait pas : on prépare la ventilation à deux opérateurs, des canules et un dispositif supraglottique, et on annonce le plan à l’équipe.',
-          'Le plan complet (A, B, C, D) est écrit et le matériel de chaque plan est au chevet.',
+          'Un test normal ne l’exclurait pas : on documente un plan pour ce patient, qui couvre les plans A à D.',
+          'La DAS demande le matériel des plans A à D immédiatement disponible partout où les voies aériennes sont gérées.',
         ],
-        claimIds: ['aw-langeron-dmv-predictors', 'aw-airway-history-beats-exam'],
+        claimIds: ['aw-langeron-dmv-predictors', 'aw-airway-history-beats-exam', 'aw-das-2025-assessment-planning'],
       },
       exercises: ['awLangeron'],
       task: { module: 'M8', text: 'Dans la salle des voies aériennes, comparez ce qui est visible à l’endoscope et ce que prédirait un examen au lit : que manque-t-on ?' },
@@ -68,21 +68,21 @@ export const AIRWAY_COURSE: Course = {
         clinique: [
           { text: 'L’oxygénation apnéique, par lunettes nasales à 5-15 L/min ou par oxygène nasal à haut débit à 40-70 L/min, peut prolonger le temps d’apnée sûr. Elle n’agit qu’avec des voies aériennes supérieures libres, et l’élimination du CO₂ est réduite. Elle est recommandée au minimum en cas d’intubation difficile ou prolongée prévue ou d’intolérance à l’apnée.', claimIds: ['aw-apnoeic-oxygenation-cafg'] },
           { text: 'Après l’induction, une ventilation douce au masque (pression inspiratoire inférieure à 20 cmH₂O) en attendant l’effet du curare est recommandée pour prolonger le temps d’apnée sûr avant la laryngoscopie. Des pressions plus élevées augmentent le risque d’insufflation gastrique.', claimIds: ['aw-gentle-mask-ventilation-cafg'] },
-          { text: 'Une méta-analyse de 16 essais randomisés (1 148 patients) montre qu’une préoxygénation par oxygène nasal à haut débit donne une PaO₂ plus élevée et un temps d’apnée sûr plus long qu’au masque (différence moyenne de 131 s), sans différence de désaturation périintubation.', claimIds: ['aw-apnoeic-oxygenation-evidence'] },
+          { text: 'Une méta-analyse de 16 essais randomisés (1 148 patients) montre qu’une préoxygénation par oxygène nasal à haut débit donne une PaO₂ plus élevée et un temps d’apnée sûr plus long qu’au masque (différence moyenne de 131 s), sans différence de désaturation péri-intubation.', claimIds: ['aw-apnoeic-oxygenation-evidence'] },
         ],
         preuves: [
           { text: 'Un temps d’apnée sûr plus long ne prouve pas moins d’hypoxémie : les essais portent surtout sur la chirurgie programmée, et la méta-analyse chez l’obèse est de faible qualité.', claimIds: ['aw-apnoeic-oxygenation-evidence'] },
-          { text: 'L’oxygène à haut débit ne se donne pas sous un masque tout à fait étanche, sous peine de distension gastrique et de barotraumatisme.', claimIds: ['aw-apnoeic-oxygenation-cafg'] },
-          { text: 'La ventilation douce au masque est citée dans la section de l’anesthésie générale pour césarienne de la recommandation canadienne ; on ne la généralise pas sans réfléchir au risque d’inhalation.', claimIds: ['aw-gentle-mask-ventilation-cafg'], derived: true },
+          { text: 'On évite l’oxygène à haut débit sous un masque très étanche (distension gastrique, barotraumatisme).', claimIds: ['aw-apnoeic-oxygenation-cafg'] },
+          { text: 'La ventilation douce au masque est citée dans la section césarienne de la recommandation canadienne : on ne présume pas qu’elle vaille telle quelle dans d’autres situations.', claimIds: ['aw-gentle-mask-ventilation-cafg'], derived: true },
         ],
       },
       worked: {
         title: 'Intubation difficile prévue chez un patient qui désature vite',
         steps: [
-          'Préoxygénation maximale, en proclive.',
+          'Préoxygénation maximale.',
           'Oxygène nasal à haut débit (40 à 70 L/min) maintenu pendant l’apnée, voies aériennes supérieures libres.',
           'Curarisation sans attendre le test de ventilation au masque.',
-          'Ventilation douce au masque (moins de 20 cmH₂O) pendant l’effet du curare, capnographie avec courbe en continu.',
+          'Avant la ventilation douce au masque, on retire l’oxygène nasal à haut débit (pas de haut débit sous un masque étanche) ; pression inférieure à 20 cmH₂O pendant l’effet du curare, capnographie avec courbe en continu.',
         ],
         claimIds: ['aw-apnoeic-oxygenation-cafg', 'aw-das-2025-peroxygenation-nmb', 'aw-gentle-mask-ventilation-cafg'],
       },
@@ -105,9 +105,9 @@ export const AIRWAY_COURSE: Course = {
         ],
         clinique: [
           { text: 'En cas de difficulté, on poursuit l’oxygénation et l’anesthésie, et l’on envisage : mandrin ou bougie, manipulation laryngée externe, relâchement de la force cricoïdienne, optimisation de la position, de la lame, des adjuvants, de la sonde, de la curarisation, aspiration, ergonomie, ou changement d’opérateur.', claimIds: ['aw-das-2025-plan-a-optimise'] },
-          { text: 'Après succès du plan B : réveiller le patient si la poursuite n’est pas indispensable ; poursuivre avec le dispositif si elle est indispensable et la ventilation satisfaisante ; si l’intubation est indispensable, une tentative à travers le dispositif avec un bronchoscope souple, ou un accès cervical antérieur. L’intubation à l’aveugle à travers un dispositif supraglottique n’est pas recommandée.', claimIds: ['aw-das-2025-plan-b-options'] },
-          { text: 'Plan C : après échec de la ventilation par dispositif supraglottique, une dernière tentative au masque avec O₂ à 100 %, curarisation adéquate, position optimale, canules oro- et nasopharyngées, technique à deux personnes et profondeur d’anesthésie adéquate ; puis on s’arrête, on réfléchit et on envisage, avec un avis senior, l’antagonisation de la curarisation et le réveil, ou l’accès cervical antérieur.', claimIds: ['aw-das-2025-plan-c'] },
-          { text: 'La DAS exige une stratégie couvrant les plans A, B, C et D avant l’induction ; le matériel des plans A à D doit être immédiatement disponible partout où les voies aériennes sont gérées.', claimIds: ['aw-das-2025-assessment-planning'] },
+          { text: 'Après succès du plan B : réveiller le patient si la poursuite n’est pas indispensable ; poursuivre avec le dispositif si elle est indispensable et la ventilation satisfaisante ; si l’intubation est indispensable, une tentative à travers le dispositif avec un bronchoscope souple, ou un accès cervical antérieur. L’intubation à l’aveugle à travers un dispositif supraglottique n’est pas recommandée ; si la ventilation est difficile, on prépare l’accès cervical antérieur.', claimIds: ['aw-das-2025-plan-b-options'] },
+          { text: 'Plan C : après échec de la ventilation par dispositif supraglottique, une dernière tentative au masque avec O₂ à 100 %, curarisation adéquate, position optimale, canules oro- et nasopharyngées, technique à deux personnes et profondeur d’anesthésie adéquate ; puis on s’arrête, on réfléchit et on envisage, avec l’avis d’un médecin expérimenté, l’antagonisation de la curarisation et le réveil, ou l’accès cervical antérieur.', claimIds: ['aw-das-2025-plan-c'] },
+          { text: 'La DAS exige une stratégie couvrant la difficulté anticipée des plans A à D ; l’intubation vigile est envisagée si l’un d’eux est difficile. Le matériel des plans A à D doit être immédiatement disponible partout où les voies aériennes sont gérées.', claimIds: ['aw-das-2025-assessment-planning'] },
         ],
         preuves: [
           { text: 'Une revue Cochrane de 222 essais (26 149 adultes) conclut que la vidéolaryngoscopie réduit probablement les échecs d’intubation et augmente la réussite à la première tentative ; les lames hyperangulées réduisent probablement l’intubation œsophagienne et davantage les échecs en cas de voies aériennes difficiles connues ou prévues (RR 0,29). Les preuves sont de certitude faible à modérée, et l’appareil exige une formation.', claimIds: ['aw-videolaryngoscopy-cochrane'] },
@@ -119,7 +119,7 @@ export const AIRWAY_COURSE: Course = {
         steps: [
           'Vidéolaryngoscope, curarisation assurée, bougie prête : première tentative.',
           'En cas d’échec, optimisation (position, lame, manipulation laryngée) puis deuxième et troisième tentatives.',
-          'Une dernière tentative est faite par un collègue plus expérimenté : c’est le « +1 ». Ensuite on déclare l’échec de l’intubation.',
+          'Une dernière tentative, au plus, peut être faite par un collègue plus expérimenté : c’est le « +1 ». Ensuite on déclare l’échec de l’intubation.',
           'On passe au plan B : dispositif supraglottique de deuxième génération, trois insertions au plus, capnographie avec courbe, puis on s’arrête et on réfléchit.',
         ],
         claimIds: ['aw-das-2025-plan-a', 'aw-das-2025-plan-a-optimise', 'aw-das-2025-plan-b'],
@@ -147,13 +147,13 @@ export const AIRWAY_COURSE: Course = {
         preuves: [
           { text: 'Dans NAP4, la cricothyroïdotomie d’urgence faite par des anesthésistes n’a réussi que dans 36 % des cas, avec des problèmes de technique, de formation et de matériel. C’était avant que la technique bistouri-bougie devienne la règle.', claimIds: ['aw-nap4-cricothyroidotomy-failure'] },
           { text: 'Ces étapes sont un aide-mémoire pédagogique, pas une dispense d’entraînement en simulation : la technique repose sur le toucher, car le sang masque le champ.', claimIds: ['aw-das-2025-efona-technique'], derived: true },
-          { text: 'La consigne d’incision de 8 à 10 cm diffère de celle de la salle des crises du simulateur (« jusqu’à 8 cm ») : elle est à vérifier sur le texte de la revue.', claimIds: ['aw-das-2025-efona-incision'], derived: true },
+          { text: 'Cette consigne vient de la fiche d’action officielle de la DAS ; le texte de la revue n’a pas été consulté.', claimIds: ['aw-das-2025-efona-incision'], derived: true },
         ],
       },
       worked: {
         title: 'La liste du plan D à voix haute',
         steps: [
-          'Annoncer « impossibilité d’intuber et d’oxygéner » et appeler à l’aide.',
+          'Reconnaître et annoncer l’impossibilité d’intuber et d’oxygéner (plan D).',
           'Cou en extension maximale, curarisation complète, aspiration prête, O₂ à 100 % maintenu par les voies aériennes supérieures.',
           'Membrane cricothyroïdienne impalpable ou non évaluée : incision verticale de 8 à 10 cm ; sinon incision transversale par ponction.',
           'Bistouri n° 10, bougie, sonde à ballonnet de 6,0 mm ; capnographie avec courbe pour confirmer.',
@@ -180,10 +180,10 @@ export const AIRWAY_COURSE: Course = {
         clinique: [
           { text: 'L’examen clinique (auscultation, ampliation thoracique, buée dans la sonde, distension abdominale, butée de la bougie, radiographie thoracique) ne doit pas servir à exclure une intubation œsophagienne ; l’oxymétrie ne l’exclut pas non plus, et une saturation conservée après une bonne préoxygénation peut induire en erreur.', claimIds: ['aw-puma-no-clinical-examination'] },
           { text: 'Un CO₂ expiré inférieur à 1 kPa (7,5 mmHg) est très improbable après une intubation trachéale avec un débit cardiaque spontané ; en cas d’arrêt cardiaque, on vérifie le débit et on débute les compressions d’abord. Un bronchospasme seul n’explique pas l’absence de CO₂.', claimIds: ['aw-puma-low-co2-cardiac-arrest'] },
-          { text: 'Dans NAP4, l’absence de capnographie était impliquée dans 82 % des événements de réanimation ayant causé un décès ou une lésion cérébrale, et la lecture d’un tracé plat comme un arrêt cardiaque a conduit à une réanimation inefficace. Les patients d’IMC supérieur à 30 avaient un risque au moins doublé de complications graves.', claimIds: ['aw-nap4-obesity-capnography'] },
+          { text: 'Dans NAP4, l’absence de capnographie était impliquée dans 82 % des événements survenus en réanimation et ayant causé un décès ou une lésion cérébrale, et la lecture d’un tracé plat comme un arrêt cardiaque a conduit à une réanimation inefficace. Les patients d’IMC supérieur à 30 avaient un risque au moins doublé de complications graves.', claimIds: ['aw-nap4-obesity-capnography'] },
         ],
         preuves: [
-          { text: 'Le minimum de l’OMS et de la Fédération mondiale (2018) s’appuie sur l’auscultation, ce que PUMA 2022 déconseille pour exclure une intubation œsophagienne : l’enseignement ancien et le consensus récent divergent. On applique le plus récent, plus exigeant.', claimIds: ['aw-puma-no-clinical-examination'], derived: true },
+          { text: 'Le minimum de l’OMS et de la Fédération mondiale (2018) s’appuie sur l’auscultation, ce que PUMA 2022 déconseille pour exclure une intubation œsophagienne : l’enseignement ancien et le consensus récent divergent.', claimIds: ['aw-puma-no-clinical-examination'], derived: true },
           { text: 'On ne diffère le retrait de la sonde que si le retrait est jugé plus dangereux, avec exclusion active d’une intubation œsophagienne. L’absence des critères ne prouve pas un placement œsophagien, mais le risque est jugé inacceptable.', claimIds: ['aw-puma-default-tube-removal', 'aw-puma-sustained-co2-criteria'] },
         ],
       },
@@ -191,11 +191,11 @@ export const AIRWAY_COURSE: Course = {
         title: 'Le capnogramme est plat après l’intubation',
         steps: [
           'Capnographie avec courbe : aucune amplitude qui monte à l’expiration.',
-          'Ne pas conclure à un arrêt cardiaque ni à un bronchospasme : un capnogramme plat après tentative d’intubation signe une intubation œsophagienne jusqu’à preuve du contraire.',
+          'Un tracé plat n’est pas à prendre pour un arrêt cardiaque ni pour un bronchospasme sans avoir écarté l’intubation œsophagienne ; on vérifie en même temps le débit cardiaque.',
           'Le CO₂ soutenu n’est pas démontré : on retire la sonde et on ventile à l’O₂ à 100 % au masque ou par dispositif supraglottique.',
           'En cas d’arrêt cardiaque, on vérifie le débit et on débute les compressions d’abord ; une trace atténuée peut persister si la sonde est dans la trachée.',
         ],
-        claimIds: ['aw-aoa-capnography-gold-standard', 'aw-puma-default-tube-removal', 'aw-puma-low-co2-cardiac-arrest'],
+        claimIds: ['aw-aoa-capnography-gold-standard', 'aw-puma-default-tube-removal', 'aw-puma-low-co2-cardiac-arrest', 'aw-nap4-obesity-capnography'],
       },
       exercises: [],
       task: { module: 'M1_M2', text: 'Sur la machine 3D, observez le capnogramme d’une intubation correcte puis celui d’un circuit déconnecté : comment les distinguez-vous d’une intubation œsophagienne ?' },
@@ -211,18 +211,18 @@ export const AIRWAY_COURSE: Course = {
       levels: {
         essentiel: [
           { text: 'Dans un essai de 160 adultes (ASA I-II, 19 à 75 ans), la profondeur moyenne correcte d’insertion était de 21 cm aux dents chez la femme et de 23 cm chez l’homme, mais l’extrémité se trouvait à moins de 2,5 cm de la carène chez 20 % des femmes et 18 % des hommes ; les auteurs proposent 20-21 cm chez la femme et 22-23 cm chez l’homme.', claimIds: ['aw-tube-depth-adults'] },
-          { text: 'L’Association of Anaesthetists (2021) demande de surveiller la pression des ballonnets avec un manomètre, de ne pas dépasser le maximum du fabricant et de gonfler avec le volume d’air minimal évitant la fuite ; le protoxyde d’azote diffuse dans le ballonnet et augmente la pression.', claimIds: ['aw-cuff-manometry-aoa'] },
+          { text: 'L’Association of Anaesthetists (2021) demande de surveiller la pression des ballonnets avec un manomètre, de ne pas dépasser le maximum du fabricant et de gonfler les sondes trachéales avec le volume d’air minimal évitant la fuite (pour les dispositifs supraglottiques sans maximum indiqué, éviter plus de 60 cmH₂O) ; le protoxyde d’azote diffuse dans le ballonnet et augmente la pression.', claimIds: ['aw-cuff-manometry-aoa'] },
           { text: 'Pour l’extubation à risque, le groupe canadien propose d’évaluer la tolérance au retrait du support ventilatoire et la difficulté d’une réintubation, et d’envisager : sugammadex, extubation vigile plutôt que profonde, position proclive, passage précoce à la CPAP, la ventilation non invasive ou l’oxygène nasal à haut débit, extubation sur guide échangeur creux, ou report.', claimIds: ['aw-extubation-cafg-at-risk'] },
         ],
         clinique: [
           { text: 'Chez 200 patients dont le ballonnet avait été réglé à 25 cmH₂O après l’intubation, la pression a augmenté significativement après le passage en décubitus ventral, latéral et en position gynécologique (moyenne de 34,3 cmH₂O en décubitus ventral) : revérifiez la pression après chaque changement de position.', claimIds: ['aw-cuff-pressure-position-change'] },
-          { text: 'Un guide échangeur creux (11 ou 14 Fr) laissé après l’extubation doit rester au-dessus de la carène (environ 23 cm aux dents chez l’adulte). L’oxygène à travers lui n’est pas recommandé en routine ; des barotraumatismes et des décès ont été rapportés avec l’insufflation ou la ventilation jet.', claimIds: ['aw-aec-cafg-cautions'] },
+          { text: 'Un guide échangeur creux (11 ou 14 Fr) laissé après l’extubation doit rester au-dessus de la carène (le groupe canadien cite environ 23 cm aux dents chez l’adulte : mesurez la longueur propre à chaque patient). L’oxygène à travers lui n’est pas recommandé en routine ; s’il est inévitable en urgence, il est limité à 2 L/min, de façon temporaire, avec évacuation des gaz assurée ; des barotraumatismes et des décès ont été rapportés avec l’insufflation ou la ventilation jet. Le laisser en place est une utilisation hors autorisation de mise sur le marché. La société AIDAA diverge sur l’oxygène en urgence.', claimIds: ['aw-aec-cafg-cautions'] },
           { text: 'Avec un guide échangeur dans la sonde avant l’extubation, la société AIDAA recommande de mesurer la longueur d’insertion pour que l’extrémité reste au-dessus de la carène, de le fixer à la bouche et d’administrer l’oxygène par lunettes nasales ou masque, pas par le guide.', claimIds: ['aw-aec-aidaa-staged-extubation'] },
         ],
         preuves: [
           { text: 'Une méta-analyse de 6 essais randomisés (917 adultes) trouve moins de maux de gorge et d’enrouement avec des sondes plus petites, sans différence significative de lésions des voies aériennes, avec un niveau de preuve très faible à modéré. Aucune source consultée ne donne de diamètre interne recommandé : on n’enseigne pas de tailles fixes.', claimIds: ['aw-tube-size-smaller-sore-throat'] },
-          { text: 'Le maximum de 30 cmH₂O vient d’un travail de 1984 sur quatre modèles de ballonnets de l’époque ; l’Association of Anaesthetists (2021) ne trouve aucun maximum généralisable pour les sondes d’anesthésie. Suivez le maximum du fabricant.', claimIds: ['aw-cuff-pressure-seegobin-30', 'aw-cuff-manometry-aoa'] },
-          { text: 'Un test de fuite du ballonnet quantitatif peut être envisagé en cas de suspicion d’œdème des voies aériennes : ballonnet dégonflé, une différence de volume expiré inférieure à 110-130 mL ou à 25 % (avec 8 mL/kg de poids idéal) prédit le stridor postextubation ; un test négatif écarte mieux le stridor qu’il ne le prédit. Les seuils varient beaucoup selon les études.', claimIds: ['aw-extubation-cuff-leak-test'] },
+          { text: 'La limite de 30 cmH₂O souvent enseignée vient d’un travail de 1984 sur quatre modèles de ballonnets de l’époque ; l’Association of Anaesthetists (2021) ne trouve aucun maximum généralisable pour les sondes d’anesthésie. Suivez le maximum du fabricant.', claimIds: ['aw-cuff-pressure-seegobin-30', 'aw-cuff-manometry-aoa'] },
+          { text: 'Un test de fuite du ballonnet quantitatif peut être envisagé en cas de suspicion d’œdème des voies aériennes : ballonnet dégonflé, une fuite (volume insufflé moins volume expiré) inférieure à 110-130 mL ou à 25 % (avec 8 mL/kg de poids idéal) prédit le stridor postextubation ; un test négatif écarte mieux le stridor qu’il ne le prédit. Les seuils varient beaucoup selon les études.', claimIds: ['aw-extubation-cuff-leak-test'] },
         ],
       },
       worked: {
@@ -230,7 +230,7 @@ export const AIRWAY_COURSE: Course = {
         steps: [
           'Les auteurs de l’essai proposent 22-23 cm aux dents chez l’homme et 20-21 cm chez la femme.',
           'La profondeur moyenne n’est pas la profondeur sûre pour chacun : chez 18 % des hommes, l’extrémité était à moins de 2,5 cm de la carène.',
-          'On contrôle la position (capnographie, aspiration, ventilation des deux poumons) et la pression du ballonnet au manomètre.',
+          'On surveille la pression du ballonnet au manomètre, sans dépasser le maximum du fabricant.',
           'On revérifie la pression du ballonnet après chaque changement de position.',
         ],
         claimIds: ['aw-tube-depth-adults', 'aw-cuff-manometry-aoa', 'aw-cuff-pressure-position-change'],
