@@ -3,8 +3,10 @@ import type { Course, Lesson, Track } from './types';
 import { EXERCISES } from './exercises';
 import { ISPITS_MODULES, type IspitsId } from './curriculum';
 import { MACHINE_COURSE } from './machine/course';
+import { VOLATILS_COURSE } from './volatils/course';
+import { IV_COURSE } from './iv/course';
 
-export const COURSES: Course[] = [MACHINE_COURSE];
+export const COURSES: Course[] = [MACHINE_COURSE, VOLATILS_COURSE, IV_COURSE];
 
 export const LESSONS: Lesson[] = COURSES.flatMap((c) => c.lessons);
 export const courseById = (id: string) => COURSES.find((c) => c.id === id);

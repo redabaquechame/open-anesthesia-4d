@@ -1,6 +1,6 @@
 # Clinical review pack
 
-Generated 2026-11-28. One checklist per module; each takes about an hour.
+Generated 2026-11-29. One checklist per module; each takes about an hour.
 
 ## What the statuses mean
 
@@ -24,6 +24,8 @@ Generated 2026-11-28. One checklist per module; each takes about an hour.
 | [M9 — Crisis management](M9.md) | 30 | 23 | 0 | 7 |
 | [M10 — Pre-operative assessment](M10.md) | 11 | 10 | 0 | 1 |
 | [M11 — Official curriculum & library](M11.md) | 68 | 68 | 0 | 0 |
+| [Cours — Les halogénés et le protoxyde d’azote](cours-volatils.md) | 55 | 55 | 0 | 0 |
+| [Cours — L’anesthésie intraveineuse](cours-iv.md) | 48 | 48 | 0 | 0 |
 
 ## How corrections flow back
 

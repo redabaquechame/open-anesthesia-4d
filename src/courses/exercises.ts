@@ -4,9 +4,13 @@
  */
 import type { Exercise } from './types';
 import { MACHINE_EXERCISES } from './machine/exercises';
+import { VOLATILS_EXERCISES } from './volatils/exercises';
+import { IV_EXERCISES } from './iv/exercises';
 
 export const EXERCISES: Record<string, Exercise> = {
   ...MACHINE_EXERCISES,
+  ...VOLATILS_EXERCISES,
+  ...IV_EXERCISES,
 };
 
 export { fmt, isRight, parseAnswer } from './helpers';

@@ -63,7 +63,7 @@ export function WashinLab({ onSuccess }: LabProps) {
           <Samples agent={agent} rows={out.samples} />
           <ReadingGrid items={[['Cerveau à 10 min', `${fmt(out.brain, 2)} CAM`], ['Pic télé-expiré', `${fmt(out.peak, 2)} CAM`], ['Liquide consommé', `${fmt(out.liquidMl, 1)} mL`]]} />
           <Verdict ok={out.success}>
-            {out.success ? 'Objectif atteint. Comparez avec un autre agent : lequel monte le plus vite au même réglage ?' : out.peak > WASHIN_GOAL.faMax ? 'Trop fort : la concentration télé-expirée dépasse la limite. Baissez l’évaporateur ou le gaz frais.' : 'Trop lent : à bas débit, le circuit suit mal l’évaporateur. Que changez-vous ?'}
+            {out.success ? 'Objectif atteint. Comparez avec un autre agent : lequel monte le plus vite au même réglage ?' : out.peak > WASHIN_GOAL.faMax ? 'Trop fort : la concentration télé-expirée dépasse la limite. Baissez l’évaporateur ou le gaz frais.' : dial === 0 ? 'Évaporateur fermé : aucun agent n’arrive au patient. Réglez-le.' : 'Trop lent : à bas débit, le circuit suit mal l’évaporateur. Que changez-vous ?'}
           </Verdict>
         </>
       )}
