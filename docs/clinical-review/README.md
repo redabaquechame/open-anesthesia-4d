@@ -26,6 +26,7 @@ Generated 2026-11-29. One checklist per module; each takes about an hour.
 | [M11 — Official curriculum & library](M11.md) | 68 | 68 | 0 | 0 |
 | [Cours — Les halogénés et le protoxyde d’azote](cours-volatils.md) | 55 | 55 | 0 | 0 |
 | [Cours — L’anesthésie intraveineuse](cours-iv.md) | 48 | 48 | 0 | 0 |
+| [Cours — Conduire une anesthésie générale](cours-deroulement.md) | 45 | 45 | 0 | 0 |
 
 ## How corrections flow back
 
