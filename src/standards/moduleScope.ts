@@ -81,8 +81,8 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M14: {
     status: 'prototype',
     notModelled: {
-      fr: 'Un seul cours pour l’instant (appareil et ventilation), non relu par des anesthésistes et non évalué auprès d’apprenants ; réussite et maîtrise sont des règles du simulateur.',
-      en: 'Only one course so far (machine and ventilation), not reviewed by anaesthetists nor tested with learners; pass and mastery rules are the simulator’s.',
+      fr: 'Cursus en construction : la carte de couverture montre ce qui manque. Aucun cours n’est relu par des anesthésistes ni évalué auprès d’apprenants ; réussite et maîtrise sont des règles du simulateur.',
+      en: 'Curriculum in progress: the coverage map shows what is missing. No course is reviewed by anaesthetists nor tested with learners; pass and mastery rules are the simulator’s.',
     },
   },
   M13: {

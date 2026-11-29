@@ -4,13 +4,15 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { CLAIMS, type ClaimStatus, type ClinicalClaim } from '../src/standards/claimRegistry.ts';
+import { type ClaimStatus, type ClinicalClaim } from '../src/standards/claimRegistry.ts';
+import { COURSE_CLAIM_SETS } from '../src/standards/courseClaims';
+import { ALL_CLAIMS as CLAIMS } from '../src/standards/allClaims.ts';
 
 // Relative to the repo root (npm runs scripts there); the script is bundled into node_modules/.cache first.
 const OUT = new URL('docs/clinical-review/', pathToFileURL(`${process.cwd()}/`));
 mkdirSync(OUT, { recursive: true });
 
-const GROUPS: { file: string; title: string; modules: string[] }[] = [
+const GROUPS: { file: string; title: string; modules: string[]; ids?: Set<string> }[] = [
   { file: 'M1-M2.md', title: 'M1 + M2 — Anaesthesia workstation, ventilation & capnography', modules: ['M1', 'M2'] },
   { file: 'M3.md', title: 'M3 — Volatile agents, low flow & climate', modules: ['M3'] },
   { file: 'M4.md', title: 'M4 — Propofol / remifentanil TCI, EEG & BIS', modules: ['M4'] },
@@ -21,6 +23,8 @@ const GROUPS: { file: string; title: string; modules: string[] }[] = [
   { file: 'M9.md', title: 'M9 — Crisis management', modules: ['M9'] },
   { file: 'M10.md', title: 'M10 — Pre-operative assessment', modules: ['M10'] },
   { file: 'M11.md', title: 'M11 — Official curriculum & library', modules: ['M11'] },
+  // One checklist per course of the curriculum.
+  ...COURSE_CLAIM_SETS.map((s) => ({ file: `cours-${s.course}.md`, title: `Cours — ${s.title}`, modules: [], ids: new Set(s.claims.map((c) => c.id)) })),
 ];
 
 const LABEL: Record<ClaimStatus, string> = {
@@ -42,7 +46,7 @@ const date = new Date().toISOString().slice(0, 10);
 const index: string[] = [];
 
 for (const g of GROUPS) {
-  const claims = CLAIMS.filter((c) => g.modules.includes(c.module));
+  const claims = CLAIMS.filter((c) => (g.ids ? g.ids.has(c.id) : g.modules.includes(c.module)));
   const counts = { sourced: 0, 'from-memory': 0, illustrative: 0 } as Record<ClaimStatus, number>;
   claims.forEach((c) => counts[c.status]++);
   index.push(`| [${g.title}](${g.file}) | ${claims.length} | ${counts.sourced} | ${counts['from-memory']} | ${counts.illustrative} |`);

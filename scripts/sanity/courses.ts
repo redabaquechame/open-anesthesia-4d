@@ -1,10 +1,13 @@
 /** Courses: sourced content, answerable exercises, solvable labs and an honest mastery rule. */
-import { BORROWED_CLAIMS, CLAIMS } from '../../src/standards/claimRegistry';
+import { ALL_CLAIMS as CLAIMS } from '../../src/standards/allClaims';
+import { COURSE_CLAIMS } from '../../src/standards/courseClaims';
 import { MA_SMAAR } from '../../src/standards/programmes/ma';
 import { QUESTIONS } from '../../src/revision/questionBank';
-import { COURSES } from '../../src/courses/machine';
+import { courseClaimIds, COURSES, LESSONS } from '../../src/courses';
+import { ISPITS_MODULES } from '../../src/courses/curriculum';
+import { LAB_IDS } from '../../src/courses/labIds';
 import { EXERCISES, isRight, parseAnswer } from '../../src/courses/exercises';
-import { DIAGNOSES, faultCase, faultReading, FAULT_FLOWS, lowFlowRun, ventilationCase, ventilationRun, VENTILATION_START, type Diagnosis } from '../../src/courses/labs';
+import { DIAGNOSES, faultCase, faultReading, FAULT_FLOWS, lowFlowRun, ventilationCase, ventilationRun, VENTILATION_START, type Diagnosis } from '../../src/courses/machine/labs';
 import { emptyProgress, gain, lessonState, loadProgress, recordExercise, testResult, type LessonProgress } from '../../src/courses/progress';
 import { rngFor } from '../../src/lesson/roomOfErrors';
 import type { FaultFlags } from '../../src/physics/circuitLungKernel';
@@ -14,7 +17,7 @@ type Check = (name: string, ok: boolean, detail: string) => void;
 export function runCourseChecks(check: Check) {
   const claim = new Map(CLAIMS.map((c) => [c.id, c.status]));
   const q = new Map(QUESTIONS.map((x) => [x.id, x]));
-  const lessons = COURSES.flatMap((c) => c.lessons);
+  const lessons = LESSONS;
 
   const bad: string[] = [];
   for (const l of lessons) {
@@ -33,8 +36,36 @@ export function runCourseChecks(check: Check) {
   check('Courses: each lesson has objectives, three depths, a worked example, ≥ 5 test questions and practice', lessons.every((l) => l.objectives.length >= 3 && l.levels.essentiel.length && l.levels.clinique.length && l.levels.preuves.length && l.worked.steps.length >= 3 && l.mastery.length >= 5 && (l.exercises.length || l.lab || l.task)), `${lessons.length} lessons, ids ${new Set(lessons.map((l) => l.id)).size}`);
   check('Courses: milestones exist', lessons.every((l) => l.jalons.every((n) => MA_SMAAR.stages.some((s) => s.id === `ma-j${n}`))), 'ok');
 
-  const used = [...new Set(lessons.flatMap((l) => [...Object.values(l.levels).flat().flatMap((b) => b.claimIds), ...l.worked.claimIds, ...l.exercises.flatMap((e) => EXERCISES[e].claimIds)]))].sort();
-  check('Courses: the module’s reliability panel lists exactly the claims the lessons use', used.join() === [...BORROWED_CLAIMS.M14].sort().join(), used.join(', '));
+  // Course claims: unique, sourced with a citation, with French wording, and actually taught or examined.
+  const seenIds = new Set<string>();
+  const badClaims = COURSE_CLAIMS.flatMap((c) => {
+    const out: string[] = [];
+    if (seenIds.has(c.id) || CLAIMS.filter((x) => x.id === c.id).length > 1) out.push(`${c.id}: duplicate id`);
+    seenIds.add(c.id);
+    if (c.status === 'sourced' && !c.source?.trim()) out.push(`${c.id}: sourced without a source`);
+    if (!c.fr.trim() || !c.claim.trim()) out.push(`${c.id}: missing wording`);
+    return out;
+  });
+  const taught = new Set([...courseClaimIds(), ...QUESTIONS.flatMap((x) => x.claimIds)]);
+  const orphans = COURSE_CLAIMS.filter((c) => !taught.has(c.id)).map((c) => c.id);
+  check('Courses: course claims are unique, cited, worded in French and used', badClaims.length === 0 && orphans.length === 0, [...badClaims, ...orphans.map((o) => `${o}: unused`)].slice(0, 6).join('; ') || `${COURSE_CLAIMS.length} course claims`);
+
+  const lessonIds = lessons.map((l) => l.id);
+  const courseIds = COURSES.map((c) => c.id);
+  const clash = [...lessonIds, ...courseIds].filter((id, i, all) => all.indexOf(id) !== i || !/^[a-z0-9-]+$/.test(id));
+  check('Courses: course and lesson ids are unique and safe in a link', clash.length === 0, clash.join(', ') || `${courseIds.length} courses, ${lessonIds.length} lessons`);
+  const badMap = COURSES.flatMap((c) => [
+    ...c.ispits.filter((id) => !ISPITS_MODULES.some((m) => m.id === id)).map((id) => `${c.id}: unknown module ${id}`),
+    ...(c.tracks.length === 0 ? [`${c.id}: no track`] : []),
+    ...(c.tracks.includes('IAR') && c.ispits.length === 0 ? [`${c.id}: IAR course without a module`] : []),
+  ]);
+  check('Courses: every course names its track and existing modules', badMap.length === 0, badMap.join('; ') || 'ok');
+  const unknownLabs = lessons.filter((l) => l.lab && !LAB_IDS.includes(l.lab)).map((l) => l.id);
+  const unusedLabs = LAB_IDS.filter((id) => !lessons.some((l) => l.lab === id));
+  const unknownEx = lessons.flatMap((l) => l.exercises.filter((e) => !EXERCISES[e]).map((e) => `${l.id}/${e}`));
+  const unusedEx = Object.keys(EXERCISES).filter((e) => !lessons.some((l) => l.exercises.includes(e)));
+  const idMismatch = Object.entries(EXERCISES).filter(([k, v]) => v.id !== k).map(([k]) => k);
+  check('Courses: every lab and exercise exists and is used by a lesson', [unknownLabs, unusedLabs, unknownEx, unusedEx, idMismatch].every((a) => a.length === 0), [...unknownLabs, ...unusedLabs, ...unknownEx, ...unusedEx, ...idMismatch].join(', ') || `${LAB_IDS.length} labs, ${Object.keys(EXERCISES).length} exercises`);
 
   // Exercises: over many draws the answer is finite, accepted when typed, and wrong answers are refused.
   const broken: string[] = [];
@@ -94,7 +125,7 @@ export function runCourseChecks(check: Check) {
   check('Lab find-the-fault: readings identify each diagnosis, all six occur', wrong.length === 0 && seen.size === DIAGNOSES.length, [...new Set(wrong)].join(', ') || `${seen.size} diagnoses`);
 
   // Mastery rule.
-  const lesson = lessons[2];
+  const lesson = lessons.find((l) => l.id === 'ventilateurs')!;
   const vital = (id: string) => !!q.get(id)!.vital;
   const all = Object.fromEntries(lesson.mastery.map((id) => [id, true]));
   const v = lesson.mastery.find(vital)!;

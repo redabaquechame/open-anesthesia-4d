@@ -14,7 +14,7 @@
 import { MODULE_GUIDES } from '../../src/standards/moduleGuides';
 import { readFileSync } from 'node:fs';
 import { CircuitLungKernel, type MachineAndPatientParams } from '../../src/physics/circuitLungKernel';
-import { CLAIMS } from '../../src/standards/claimRegistry';
+import { ALL_CLAIMS as CLAIMS } from '../../src/standards/allClaims';
 import { CLAIM_FR } from '../../src/standards/claimFr';
 import { ARREST } from '../../src/modules/m9-crisis/protocols/arrest';
 import { MH } from '../../src/modules/m9-crisis/protocols/mh';

@@ -5,53 +5,14 @@
  * `derived` is arithmetic or physics reasoning on those claims, and is shown as such.
  * Not yet reviewed by clinicians: the screen says so.
  */
-import type { AppModuleId } from '../standards/programmeTypes';
-
-export interface Block {
-  text: string;
-  claimIds: string[];
-  derived?: boolean;
-}
-
-export type Depth = 'essentiel' | 'clinique' | 'preuves';
-export const DEPTH_LABEL: Record<Depth, string> = {
-  essentiel: 'Essentiel',
-  clinique: 'Clinique',
-  preuves: 'Mathématiques et preuves',
-};
-
-export type LabId = 'ventilation' | 'low-flow' | 'find-fault';
-
-export interface Lesson {
-  id: string;
-  title: string;
-  objectives: string[];
-  /** SMAAR milestones, proposed by the application. */
-  jalons: number[];
-  /** Asked before the lesson, without correction, and again in the final test. */
-  pretest: string[];
-  levels: Record<Depth, Block[]>;
-  worked: { title: string; steps: string[]; claimIds: string[] };
-  exercises: string[];
-  lab?: LabId;
-  /** A task to do in a simulator room. */
-  task?: { module: AppModuleId; text: string };
-  /** Final test: question ids of the revision bank. */
-  mastery: string[];
-  reflect: string[];
-}
-
-export interface Course {
-  id: string;
-  title: string;
-  summary: string;
-  lessons: Lesson[];
-}
+import type { Course } from '../types';
 
 export const MACHINE_COURSE: Course = {
   id: 'machine',
   title: 'L’appareil d’anesthésie et la ventilation',
   summary: 'De la bouteille d’oxygène au capnogramme : comprendre la machine, calculer, manipuler et prouver qu’on sait.',
+  tracks: ['IAR', 'MAR'],
+  ispits: ['s4-materiel'],
   lessons: [
     {
       id: 'gaz',
@@ -251,5 +212,3 @@ export const MACHINE_COURSE: Course = {
     },
   ],
 };
-
-export const COURSES: Course[] = [MACHINE_COURSE];

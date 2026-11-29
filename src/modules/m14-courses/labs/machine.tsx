@@ -1,29 +1,12 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, FlaskConical, XCircle } from 'lucide-react';
 import {
   DIAGNOSES, FAULT_FLOWS, faultCase, faultReading, LOW_FLOW_FIO2_GOAL, LOW_FLOW_LIMIT, lowFlowRun, ventilationCase, ventilationRun, VENTILATION_START,
   type Diagnosis, type Reading,
-} from '../../courses/labs';
-import { fmt } from '../../courses/exercises';
-import { rngFor } from '../../lesson/roomOfErrors';
-import { BTN, BTN_OFF, BTN_ON, PANE } from '../../revision/QuestionCard';
-import type { LabId } from '../../courses/machine';
-
-const seed = () => 1 + Math.floor(Math.random() * 1e6);
-
-function Stepper({ label, value, set, min, max, step, unit, digits = 0 }: { label: string; value: number; set: (v: number) => void; min: number; max: number; step: number; unit: string; digits?: number }) {
-  const clamp = (v: number) => Math.round(Math.min(max, Math.max(min, v)) / step) * step;
-  return (
-    <div className="flex items-center justify-between gap-2 text-sm">
-      <span className="text-slate-300">{label}</span>
-      <span className="inline-flex items-center gap-1">
-        <button type="button" aria-label={`Diminuer : ${label}`} className={`${BTN} ${BTN_OFF} min-w-11 min-h-11`} onClick={() => set(clamp(value - step))}>−</button>
-        <span className="font-mono text-white w-24 text-center">{fmt(value, digits)} {unit}</span>
-        <button type="button" aria-label={`Augmenter : ${label}`} className={`${BTN} ${BTN_OFF} min-w-11 min-h-11`} onClick={() => set(clamp(value + step))}>+</button>
-      </span>
-    </div>
-  );
-}
+} from '../../../courses/machine/labs';
+import { fmt } from '../../../courses/helpers';
+import { rngFor } from '../../../lesson/roomOfErrors';
+import { BTN, BTN_OFF, BTN_ON } from '../../../revision/QuestionCard';
+import { newSeed as seed, ReadingGrid, Stepper, Verdict, type LabProps } from './shared';
 
 function Readings({ r, show }: { r: Reading; show: (keyof Reading)[] }) {
   const all: Record<keyof Reading, [string, string]> = {
@@ -34,27 +17,10 @@ function Readings({ r, show }: { r: Reading; show: (keyof Reading)[] }) {
     fico2: ['CO₂ inspiré', `${fmt(r.fico2)} mmHg`],
     fio2: ['FiO₂ du circuit', `${fmt(r.fio2)} %`],
   };
-  return (
-    <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2" aria-live="polite">
-      {show.map((k) => (
-        <div key={k} className="bg-oa-raised border border-oa-hairline rounded px-2 py-1.5">
-          <dt className="text-[11px] text-slate-400">{all[k][0]}</dt>
-          <dd className="font-mono text-white">{all[k][1]}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <ReadingGrid items={show.map((k) => all[k])} />;
 }
 
-function Verdict({ ok, children }: { ok: boolean; children: React.ReactNode }) {
-  return (
-    <p className={`text-sm flex gap-1.5 ${ok ? 'text-emerald-300' : 'text-amber-200'}`} aria-live="polite">
-      {ok ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" /> : <XCircle className="w-4 h-4 mt-0.5 shrink-0" />} <span>{children}</span>
-    </p>
-  );
-}
-
-function VentilationLab({ onSuccess }: { onSuccess: () => void }) {
+export function VentilationLab({ onSuccess }: LabProps) {
   const [s, setS] = useState(seed);
   const c = useMemo(() => ventilationCase(rngFor(s)), [s]);
   const [vt, setVt] = useState(VENTILATION_START.vtMl);
@@ -84,7 +50,7 @@ function VentilationLab({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-function LowFlowLab({ onSuccess }: { onSuccess: () => void }) {
+export function LowFlowLab({ onSuccess }: LabProps) {
   const [o2, setO2] = useState(0.2);
   const [air, setAir] = useState(0.8);
   const [out, setOut] = useState<ReturnType<typeof lowFlowRun> | null>(null);
@@ -109,7 +75,7 @@ function LowFlowLab({ onSuccess }: { onSuccess: () => void }) {
 
 const ROUNDS_NEEDED = 3;
 
-function FaultLab({ onSuccess }: { onSuccess: () => void }) {
+export function FaultLab({ onSuccess }: LabProps) {
   const [s, setS] = useState(seed);
   const c = useMemo(() => faultCase(rngFor(s)), [s]);
   const [shown, setShown] = useState<number[]>([]);
@@ -156,19 +122,6 @@ function FaultLab({ onSuccess }: { onSuccess: () => void }) {
           <button type="button" className={`${BTN} ${BTN_ON} min-h-11`} onClick={() => { setS(seed()); setShown([]); setAnswer(null); }}>Cas suivant</button>
         </>
       )}
-    </div>
-  );
-}
-
-export function Lab({ id, done, onSuccess }: { id: LabId; done: boolean; onSuccess: () => void }) {
-  return (
-    <div className={`${PANE} p-4 space-y-3`}>
-      <h4 className="text-sm font-semibold text-white inline-flex items-center gap-1.5">
-        <FlaskConical className="w-4 h-4" /> Atelier sur la physique du circuit {done && <span className="text-emerald-300">· validé</span>}
-      </h4>
-      {id === 'ventilation' && <VentilationLab onSuccess={onSuccess} />}
-      {id === 'low-flow' && <LowFlowLab onSuccess={onSuccess} />}
-      {id === 'find-fault' && <FaultLab onSuccess={onSuccess} />}
     </div>
   );
 }
