@@ -14,6 +14,7 @@
 import { VOLATILS_ITEMS } from './banks/volatils';
 import { IV_ITEMS } from './banks/iv';
 import { DEROULEMENT_ITEMS } from './banks/deroulement';
+import { AIRWAY_ITEMS } from './banks/airway';
 
 export type Topic =
   | 'machine'
@@ -540,4 +541,4 @@ const ITEMS: Q[] = [
     answer: 0, why: 'Enfant : liquides clairs 1 h, lait maternel 3 h, lait infantile ou non humain 4 h.' },
 ];
 
-export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic] }));
+export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic] }));

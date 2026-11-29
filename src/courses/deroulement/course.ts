@@ -29,13 +29,13 @@ export const DEROULEMENT_COURSE: Course = {
           { text: 'Sans oxymètre de pouls fonctionnel avant l’induction, le chirurgien et l’anesthésiste évaluent le degré d’urgence et envisagent de reporter l’intervention. Cette exigence ne se lève qu’en cas d’urgence vitale ou de sauvetage d’un membre.', claimIds: ['dr-who-checklist-pulse-oximeter'] },
         ],
         clinique: [
-          { text: 'Si une intubation difficile ou un risque d’inhalation est prévu, l’induction ne commence qu’avec le matériel et l’aide présents au chevet. Si la perte sanguine peut dépasser 500 mL (7 mL/kg chez l’enfant), l’accès veineux doit être prêt avant l’induction.', claimIds: ['dr-who-checklist-airway-blood-loss'] },
+          { text: 'Si une intubation difficile ou un risque d’inhalation est prévu, l’induction ne commence qu’avec le matériel et l’aide présents au chevet. Si la perte sanguine peut dépasser 500 mL (7 mL/kg chez l’enfant), au moins deux voies veineuses de gros calibre ou un cathéter central sont fortement recommandés avant l’incision.', claimIds: ['dr-who-checklist-airway-blood-loss'] },
           { text: 'Avant l’incision, toute l’équipe confirme les noms et fonctions, le patient, l’intervention, le site d’incision, l’antibioprophylaxie, les événements critiques anticipés et l’affichage de l’imagerie essentielle.', claimIds: ['dr-who-checklist-before-incision'] },
           { text: 'Avant la sortie de salle : nom de l’intervention, compte des instruments, compresses et aiguilles, étiquetage des prélèvements lu à voix haute, problèmes de matériel, et préoccupations principales pour le réveil et la suite, partagées par le chirurgien, l’anesthésiste et l’infirmier.', claimIds: ['dr-who-checklist-before-leaving'] },
         ],
         preuves: [
           { text: 'Dans une étude avant-après de 8 hôpitaux (chirurgie non cardiaque, 16 ans et plus), l’introduction de la liste à 19 items a été associée à une baisse de la mortalité de 1,5 % à 0,8 % et des complications hospitalières de 11,0 % à 7,0 %.', claimIds: ['dr-who-checklist-outcomes-haynes'] },
-          { text: 'Ce plan est observationnel : il montre une association, pas une causalité. L’adaptation locale de la liste est encouragée, mais supprimer des étapes de sécurité est fortement déconseillé.', claimIds: ['dr-who-checklist-outcomes-haynes', 'dr-who-checklist-three-pauses'], derived: true },
+          { text: 'Cette étude est observationnelle : elle montre une association, pas une causalité. L’adaptation locale de la liste est encouragée, mais supprimer des étapes de sécurité est fortement déconseillé.', claimIds: ['dr-who-checklist-outcomes-haynes', 'dr-who-checklist-three-pauses'], derived: true },
         ],
       },
       worked: {
@@ -61,31 +61,31 @@ export const DEROULEMENT_COURSE: Course = {
       pretest: ['q-dr-mon-minimum', 'q-dr-mon-nmb', 'q-dr-mon-nibp'],
       levels: {
         essentiel: [
-          { text: 'Normes minimales de l’OMS et de la Fédération mondiale (très fortement recommandées) : présence continue d’un professionnel d’anesthésie formé et vigilant ; surveillance clinique et oxymétrie de pouls continues ; signal sonore de pouls et alarmes audibles ; pression artérielle non invasive en général au moins toutes les 5 minutes.', claimIds: ['dr-wfsa-anaesthetist-presence-oximetry-nibp'] },
+          { text: 'Normes minimales de l’OMS et de la Fédération mondiale des sociétés d’anesthésiologie (très fortement recommandées) : présence continue d’un professionnel d’anesthésie formé et vigilant ; surveillance clinique et oxymétrie de pouls continues ; signal sonore de pouls et alarmes audibles ; pression artérielle non invasive en général au moins toutes les 5 minutes.', claimIds: ['dr-wfsa-anaesthetist-presence-oximetry-nibp'] },
           { text: 'Association of Anaesthetists 2021 : l’anesthésie générale exige au minimum ECG, SpO₂, pression artérielle non invasive et capnographie, vérifiés et mis en route avant l’induction puis poursuivis pendant le transfert et le réveil.', claimIds: ['dr-aoa-minimum-monitoring-ga'] },
           { text: 'Si les normes très fortement recommandées ne sont pas respectées, l’OMS et la Fédération mondiale jugent une anesthésie pour chirurgie programmée dangereuse et inacceptable.', claimIds: ['dr-wfsa-minimum-not-met'] },
         ],
         clinique: [
           { text: 'Normes ASA 2025 : personnel qualifié en présence permanente ; analyseur d’O₂ avec alarme basse ; oxymétrie de pouls ; CO₂ expiré quantitatif en continu avec sonde trachéale ou dispositif supraglottique ; alarme de débranchement ; ECG continu ; pression artérielle et fréquence cardiaque au moins toutes les 5 minutes.', claimIds: ['dr-asa-basic-monitoring-2025'] },
-          { text: 'La température est mesurée avant l’anesthésie puis toutes les 30 minutes jusqu’à la fin de la chirurgie ; sous anesthésie générale, on ajoute l’oxygène inspiré et expiré ; en ventilation mécanique, les pressions des voies aériennes, le volume courant et la fréquence.', claimIds: ['dr-aoa-gas-temperature-ventilation'] },
-          { text: 'Un monitorage neuromusculaire quantitatif s’utilise dès qu’un curare est administré, jusqu’à la confirmation d’un rapport du train de quatre supérieur à 0,9, avant le réveil et l’extubation.', claimIds: ['dr-aoa-quantitative-nmb'] },
-          { text: 'L’EEG traité s’utilise quand l’anesthésie intraveineuse totale est associée à un curare, depuis avant l’induction jusqu’à la récupération complète du bloc, et s’envisage pour les autres techniques et les patients à haut risque.', claimIds: ['dr-aoa-processed-eeg'] },
-          { text: 'Sur une feuille manuelle, fréquence cardiaque, pression artérielle, SpO₂, EtCO₂ et EEG traité (si utilisé) sont notés au moins toutes les 5 minutes.', claimIds: ['dr-aoa-record-and-intraop-handover'] },
+          { text: 'Selon l’Association of Anaesthetists (2021), la température est mesurée avant l’anesthésie puis toutes les 30 minutes jusqu’à la fin de la chirurgie ; sous anesthésie générale, on ajoute l’oxygène inspiré et expiré ; en ventilation mécanique, les pressions des voies aériennes, le volume courant et la fréquence.', claimIds: ['dr-aoa-gas-temperature-ventilation'] },
+          { text: 'Selon l’Association of Anaesthetists, un monitorage neuromusculaire quantitatif s’utilise depuis avant l’injection du curare, jusqu’à la confirmation d’un rapport du train de quatre supérieur à 0,9, avant le réveil et l’extubation.', claimIds: ['dr-aoa-quantitative-nmb'] },
+          { text: 'Selon l’Association of Anaesthetists (norme du Royaume-Uni et d’Irlande ; l’OMS et la Fédération mondiale ne le classent que comme suggéré), l’EEG traité s’utilise quand l’anesthésie intraveineuse totale est associée à un curare, depuis avant l’induction jusqu’à la récupération complète du bloc, et s’envisage pour les autres techniques et les patients à haut risque.', claimIds: ['dr-aoa-processed-eeg'] },
+          { text: 'Selon l’Association of Anaesthetists, sur une feuille manuelle, fréquence cardiaque, pression artérielle, SpO₂, EtCO₂ et EEG traité (si utilisé) sont notés au moins toutes les 5 minutes.', claimIds: ['dr-aoa-record-and-intraop-handover'] },
         ],
         preuves: [
-          { text: 'Les sources divergent sur la capnographie : l’OMS et la Fédération mondiale (2018) rendent très fortement recommandée la détection du CO₂ pour confirmer la position de la sonde, mais seulement recommandée la capnographie continue avec courbe ; l’Association of Anaesthetists (2021) et le consensus PUMA (2022) exigent la courbe, et l’auscultation ne doit pas être la seule méthode de confirmation.', claimIds: ['dr-wfsa-capnography-level'] },
-          { text: 'Ces recommandations ne sont pas identiques d’un pays à l’autre : l’ASA (États-Unis) autorise d’omettre certains éléments en circonstances exceptionnelles ; le monitorage de la température en continu ou toutes les 15 minutes est demandé par la recommandation allemande. Appliquez le standard de votre établissement, sans descendre sous le minimum de l’OMS.', claimIds: ['dr-asa-basic-monitoring-2025', 'dr-aoa-gas-temperature-ventilation', 'dr-wfsa-minimum-not-met'], derived: true },
+          { text: 'Les sources divergent sur la capnographie : l’OMS et la Fédération mondiale (2018) rendent très fortement recommandée la détection du CO₂ pour confirmer la position de la sonde, mais seulement recommandée la capnographie continue avec courbe ; l’Association of Anaesthetists (2021) et le consensus PUMA (2022) exigent la courbe, et l’auscultation ne doit pas être la seule méthode de confirmation.', claimIds: ['dr-wfsa-capnography-level', 'dr-aoa-minimum-monitoring-ga', 'aw-puma-no-clinical-examination'] },
+          { text: 'Ces recommandations ne sont pas identiques d’un pays à l’autre : l’ASA (États-Unis) autorise d’omettre certains éléments en circonstances exceptionnelles ; le monitorage de la température en continu ou toutes les 15 minutes est demandé par la recommandation allemande. Appliquez le standard de votre établissement et de votre pays. L’Association of Anaesthetists (2021) exige ECG et capnographie avec courbe en anesthésie générale, et l’ASA un CO₂ expiré quantitatif en continu.', claimIds: ['dr-asa-basic-monitoring-2025', 'dr-aoa-gas-temperature-ventilation', 'dr-aoa-minimum-monitoring-ga'], derived: true },
         ],
       },
       worked: {
         title: 'Avant d’induire un patient en anesthésie générale',
         steps: [
-          'ECG, oxymètre de pouls et pression artérielle non invasive posés et vérifiés.',
-          'Capnographie en place et vérifiée avant l’induction, puis maintenue pendant le transfert et le réveil.',
-          'Analyseur d’O₂ avec alarme basse, alarme de débranchement et alarmes audibles actives.',
-          'Si un curare est prévu : monitorage neuromusculaire quantitatif avant l’injection.',
+          'ECG, oxymètre de pouls et pression artérielle non invasive posés et vérifiés (Association of Anaesthetists, 2021).',
+          'Capnographie en place et vérifiée avant l’induction, puis maintenue pendant le transfert et le réveil (Association of Anaesthetists, 2021).',
+          'Analyseur d’O₂ avec alarme basse et alarme de débranchement (ASA 2025) ; signal sonore de pouls et alarmes audibles actives (OMS et Fédération mondiale).',
+          'Si un curare est prévu : monitorage neuromusculaire quantitatif avant l’injection (Association of Anaesthetists).',
         ],
-        claimIds: ['dr-aoa-minimum-monitoring-ga', 'dr-asa-basic-monitoring-2025', 'dr-aoa-quantitative-nmb'],
+        claimIds: ['dr-aoa-minimum-monitoring-ga', 'dr-asa-basic-monitoring-2025', 'dr-aoa-quantitative-nmb', 'dr-wfsa-anaesthetist-presence-oximetry-nibp'],
       },
       exercises: [],
       task: { module: 'M1_M2', text: 'Sur la machine 3D, retirez la ligne de prélèvement du capnographe puis déconnectez le circuit : quelles alarmes et quelles courbes vous le disent ?' },
@@ -101,18 +101,18 @@ export const DEROULEMENT_COURSE: Course = {
       levels: {
         essentiel: [
           { text: 'Les critères d’une préoxygénation maximale sont une fraction télé-expiratoire en oxygène de 90 % ou une fraction télé-expiratoire en azote de 5 %.', claimIds: ['dr-preox-endpoints'] },
-          { text: 'Chez le patient à risque faible à modéré de désaturation : oxygène à 100 % pendant 3 minutes en ventilation courante, ou 8 inspirations à la capacité vitale en 60 secondes, ou jusqu’à une FeO₂ supérieure à 0,9, avec un masque bien étanche et un débit d’oxygène d’au moins 10 L/min.', claimIds: ['dr-preox-techniques-cafg'] },
+          { text: 'Selon le consensus canadien (2021), chez le patient à risque faible à modéré de désaturation : oxygène à 100 % pendant 3 minutes en ventilation courante, ou 8 inspirations à la capacité vitale en 60 secondes, ou jusqu’à une FeO₂ supérieure à 0,9, avec un masque bien étanche et un débit d’oxygène d’au moins 10 L/min.', claimIds: ['dr-preox-techniques-cafg'] },
           { text: 'DAS 2025 : tout patient est préoxygéné avant une anesthésie générale, en proclive et, si possible, avec une technique permettant une pression positive ; chez l’obèse, au moins 30° de proclive.', claimIds: ['dr-preox-position-positive-pressure'] },
         ],
         clinique: [
-          { text: 'Le risque d’inhalation est évalué avec les voies aériennes avant l’induction ; en cas de reflux symptomatique actif ou d’estomac plein, la stratégie est adaptée, par exemple par une induction en séquence rapide avec un aide pour la pression cricoïdienne.', claimIds: ['dr-rsi-aspiration-risk-who'] },
-          { text: 'Force cricoïdienne décrite par le groupe canadien : 10 N avant l’induction et 30 N après la perte de conscience, par une personne formée. Selon la DAS 2025, si la vision laryngoscopique est mauvaise, on relâche la force cricoïdienne.', claimIds: ['dr-rsi-cricoid-force-removal'] },
-          { text: 'L’antibioprophylaxie, lorsqu’elle est indiquée, est administrée avant l’incision, dans les 120 minutes qui la précèdent (OMS 2016), en tenant compte de la demi-vie de l’antibiotique, et n’est pas prolongée après l’intervention.', claimIds: ['dr-antibiotic-who-120min'] },
+          { text: 'Le risque d’inhalation est évalué avec les voies aériennes avant l’induction ; en cas de reflux symptomatique actif ou d’estomac plein, la stratégie est adaptée, par exemple par une induction en séquence rapide avec un aide pour la pression cricoïdienne, dont les preuves sont contestées (voir IRIS ci-dessous). Texte du manuel OMS de 2009.', claimIds: ['dr-rsi-aspiration-risk-who'] },
+          { text: 'Force cricoïdienne décrite par le groupe canadien : 10 N avant l’induction et 30 N après la perte de conscience, par une personne formée. Selon la DAS 2025, si la vision laryngoscopique est mauvaise, on relâche la force cricoïdienne : elle peut gêner l’intubation et l’insertion d’un dispositif supraglottique, et une force ou un moment inadaptés peuvent nuire.', claimIds: ['dr-rsi-cricoid-force-removal'] },
+          { text: 'L’antibioprophylaxie, lorsqu’elle est indiquée, est administrée avant l’incision, dans les 120 minutes qui la précèdent (OMS 2016), en tenant compte de la demi-vie de l’antibiotique, et n’est pas prolongée après l’intervention. Suivez aussi le protocole local.', claimIds: ['dr-antibiotic-who-120min'] },
         ],
         preuves: [
           { text: 'Essai randomisé IRIS (3 472 patients en séquence rapide) : inhalation de 0,6 % avec pression cricoïdienne et de 0,5 % avec une pression simulée ; la non-infériorité de la pression simulée n’a pas été démontrée. On ne l’enseigne pas comme preuve que la pression cricoïdienne est inutile.', claimIds: ['dr-rsi-iris-cricoid'] },
           { text: 'La liste de l’OMS (2009) demande si l’antibioprophylaxie a été faite dans les 60 dernières minutes ; la recommandation OMS de 2016 donne 120 minutes. Une réinjection dépend de la demi-vie du médicament : elle n’est pas automatique.', claimIds: ['dr-antibiotic-checklist-60min', 'dr-antibiotic-who-120min'] },
-          { text: 'Une préoxygénation mal conduite a des risques : retard de détection d’une intubation œsophagienne et atélectasies d’absorption.', claimIds: ['dr-preox-endpoints'] },
+          { text: 'La préoxygénation a aussi des risques (article de synthèse) : retard de détection d’une intubation œsophagienne et atélectasies d’absorption.', claimIds: ['dr-preox-endpoints'] },
         ],
       },
       worked: {
@@ -121,9 +121,9 @@ export const DEROULEMENT_COURSE: Course = {
           'Patient en proclive, masque étanche, oxygène à 100 % (au moins 10 L/min).',
           'Respiration courante pendant 3 minutes, ou 8 inspirations profondes en 60 secondes.',
           'On lit la FeO₂ sur le moniteur : l’objectif est 90 % ou plus.',
-          'Si elle reste plus basse, on cherche la fuite du masque avant d’induire.',
+          'Si elle reste plus basse, on cherche la fuite du masque ; la conduite à tenir si l’objectif n’est pas atteint relève du protocole local.',
         ],
-        claimIds: ['dr-preox-techniques-cafg', 'dr-preox-endpoints'],
+        claimIds: ['dr-preox-techniques-cafg', 'dr-preox-endpoints', 'dr-preox-position-positive-pressure'],
       },
       exercises: [],
       task: { module: 'M8', text: 'Dans la salle des voies aériennes, changez la ventilation et observez la PaO₂ et la PaCO₂ : que vous apprend la durée d’apnée tolérée ?' },
@@ -138,9 +138,9 @@ export const DEROULEMENT_COURSE: Course = {
       pretest: ['q-dr-ent-hypo', 'q-dr-ent-nap5', 'q-dr-ent-position'],
       levels: {
         essentiel: [
-          { text: 'L’hypothermie périopératoire non intentionnelle est une température centrale inférieure à 36 °C ; elle concerne 25 à 90 % des opérés programmés et s’associe à plus d’infections du site opératoire, de complications cardiaques et de transfusions.', claimIds: ['dr-hypothermia-definition-harm'] },
+          { text: 'Selon la recommandation allemande S3, l’hypothermie périopératoire non intentionnelle est une température centrale inférieure à 36 °C ; elle concerne 25 à 90 % des opérés programmés et s’associe à plus d’infections du site opératoire, de complications cardiaques et de transfusions.', claimIds: ['dr-hypothermia-definition-harm'] },
           { text: 'Deux tiers des mémorisations de l’audit NAP5 sont survenues à l’induction ou au réveil ; la curarisation résiduelle était une cause fréquente au réveil.', claimIds: ['dr-awareness-nap5-phases-risks'] },
-          { text: 'En décubitus dorsal, limitez si possible l’abduction du bras à 90° ; protégez le coude et la gouttière ulnaire ; évitez toute pression prolongée sur le nerf fibulaire commun à la tête de la fibula.', claimIds: ['dr-positioning-upper-limb', 'dr-positioning-lower-limb-padding'] },
+          { text: 'En décubitus dorsal, limitez si possible l’abduction du bras à 90° ; un appui-bras rembourré et une protection du coude peuvent être utilisés (une protection trop serrée est elle-même un risque) ; positionnez le membre pour réduire la pression sur la gouttière ulnaire ; évitez toute pression prolongée sur le nerf fibulaire commun à la tête de la fibula.', claimIds: ['dr-positioning-upper-limb', 'dr-positioning-lower-limb-padding'] },
         ],
         clinique: [
           { text: 'Recommandation allemande : mesurer la température centrale 1 à 2 heures avant l’anesthésie puis en continu ou toutes les 15 minutes ; préréchauffer activement 20 à 30 minutes ; salle d’opération à au moins 21 °C chez l’adulte et 24 °C chez l’enfant ; réchauffer les perfusions et produits sanguins au-delà de 500 mL/h.', claimIds: ['dr-hypothermia-measurement-prewarming', 'dr-hypothermia-environment-fluids'] },
@@ -156,9 +156,9 @@ export const DEROULEMENT_COURSE: Course = {
       worked: {
         title: 'Une alarme basse d’halogéné pour l’entretien',
         steps: [
-          'Patient de 60 ans, sévoflurane : CAM de la notice 1,7 %.',
+          'Patient de 60 ans, sévoflurane : CAM de la notice dans l’oxygène seul 1,7 % (elle est plus basse avec du protoxyde d’azote).',
           '0,7 CAM ajustée à l’âge : 0,7 × 1,7 = 1,19 %, soit environ 1,2 %.',
-          'On règle l’alarme basse de concentration télé-expiratoire un peu au-dessus de cette valeur.',
+          'On règle l’alarme basse de concentration télé-expiratoire sur cette valeur (exemple du consensus : sous 0,7 CAM ajustée à l’âge).',
           'Cette alarme protège l’entretien ; elle ne remplace pas la vigilance à l’induction et au réveil.',
         ],
         claimIds: ['dr-awareness-etac-alarm', 'vol-mac-sevoflurane-by-age'],
@@ -181,23 +181,23 @@ export const DEROULEMENT_COURSE: Course = {
           { text: 'Lors d’un transfert de soins, toutes les informations utiles (antécédents, état médical, situation anesthésique, plan) sont transmises ; le professionnel d’anesthésie accompagne le patient en salle de réveil et en garde la responsabilité globale.', claimIds: ['dr-handover-wfsa-transfer'] },
         ],
         clinique: [
-          { text: 'Consensus 2020 : l’adulte ayant au moins un facteur de risque reçoit une prophylaxie multimodale, avec deux antiémétiques de classes différentes pour 1 à 2 facteurs de risque.', claimIds: ['dr-ponv-multimodal-prophylaxis'] },
+          { text: 'Consensus 2020 (remplacé en 2026 par le 5ᵉ consensus, voir « Mathématiques et preuves ») : l’adulte ayant au moins un facteur de risque reçoit une prophylaxie multimodale, avec deux antiémétiques de classes différentes pour 1 à 2 facteurs de risque.', claimIds: ['dr-ponv-multimodal-prophylaxis'] },
           { text: 'Pour réduire le risque de base : limiter les opioïdes par une analgésie multimodale, préférer l’anesthésie locorégionale, préférer le propofol en perfusion comme agent principal, éviter les halogénés, hydrater suffisamment en ambulatoire.', claimIds: ['dr-ponv-baseline-risk'] },
           { text: 'En cas de NVPO malgré la prophylaxie, traiter avec un médicament d’une autre classe ; répéter la même classe dans les 6 heures n’apporte pas de bénéfice par rapport au placebo.', claimIds: ['dr-ponv-rescue'] },
-          { text: 'Extubation vigile : préoxygéner, aspirer, antagoniser la curarisation, obtenir une ventilation spontanée régulière, attendre l’ouverture des yeux ou l’obéissance, puis dégonfler le ballonnet et retirer la sonde en pression positive, et poursuivre l’oxygène à 100 %.', claimIds: ['dr-extubation-das-awake-sequence'] },
+          { text: 'Extubation vigile (séquence proposée par la DAS, 2011) : préoxygéner à 100 %, aspirer, placer un cale-dents, installer le patient, antagoniser la curarisation, obtenir une ventilation spontanée régulière et suffisante, limiter les mouvements de la tête et du cou, attendre l’ouverture des yeux ou l’obéissance aux ordres, appliquer une pression positive, dégonfler le ballonnet et retirer la sonde, administrer de l’O₂ à 100 %, vérifier la liberté des voies aériennes et la respiration, et poursuivre l’oxygène.', claimIds: ['dr-extubation-das-awake-sequence'] },
           { text: 'Extubation à risque : se demander s’il est sûr de retirer la sonde ; si oui, extubation vigile ou technique avancée nécessitant formation et expérience ; sinon, différer l’extubation ou réaliser une trachéotomie.', claimIds: ['dr-extubation-das-at-risk'] },
         ],
         preuves: [
           { text: 'Les doses de prophylaxie du consensus 2020 chez l’adulte : dexaméthasone 4 à 8 mg IV à l’induction, ondansétron 4 mg IV en fin d’intervention, dropéridol 0,625 mg IV en fin d’intervention. Une erreur de dose peut nuire : suivez le protocole du service et la notice du produit.', claimIds: ['dr-ponv-adult-doses'] },
           { text: 'Le 5ᵉ consensus (2026) remplace l’édition de 2020. Seul un résumé secondaire a été lu : il rapporte deux interventions prophylactiques chez tout adulte à risque, deux médicaments pour 1 à 2 facteurs et trois à quatre pour 3 facteurs ou plus, avec des preuves limitées pour un troisième. Le texte original reste à confirmer.', claimIds: ['dr-ponv-fifth-consensus-secondary'] },
           { text: 'Une revue systématique des transmissions au sortir du bloc soutient un processus standardisé, les tâches urgentes faites avant la transmission, des échanges centrés sur le patient, la présence de tous les membres concernés et la formation au travail d’équipe ; les preuves sont surtout transversales.', claimIds: ['dr-handover-structure-evidence'] },
-          { text: 'Normes ASA 2024 : le patient est accompagné en salle de réveil par un membre de l’équipe d’anesthésie qui connaît son état, surveillé pendant le transport, réévalué à l’arrivée, avec une transmission orale à l’infirmier responsable.', claimIds: ['dr-handover-asa-pacu'] },
+          { text: 'Normes ASA 2024 : le patient est accompagné en salle de réveil par un membre de l’équipe d’anesthésie qui connaît le patient, surveillé pendant le transport, réévalué à l’arrivée, avec une transmission orale au personnel infirmier responsable.', claimIds: ['dr-handover-asa-pacu'] },
         ],
       },
       worked: {
         title: 'Le risque de NVPO d’une femme non-fumeuse',
         steps: [
-          'Femme, non-fumeuse, sans antécédent de mal des transports ; opioïdes postopératoires prévus.',
+          'Femme, non-fumeuse, sans antécédent de NVPO ni de mal des transports ; opioïdes postopératoires prévus.',
           'Facteurs d’Apfel : sexe féminin, non-fumeur, opioïdes : 3 facteurs.',
           'Risque d’environ 60 %.',
           'Au moins un facteur : prophylaxie multimodale, avec des antiémétiques de classes différentes, selon le protocole du service.',
