@@ -11,6 +11,11 @@
  * No official ISPITS semester mapping has been found, so none is given.
  */
 
+import { VOLATILS_ITEMS } from './banks/volatils';
+import { IV_ITEMS } from './banks/iv';
+import { DEROULEMENT_ITEMS } from './banks/deroulement';
+import { AIRWAY_ITEMS } from './banks/airway';
+
 export type Topic =
   | 'machine'
   | 'ventilation'
@@ -22,7 +27,8 @@ export type Topic =
   | 'voies-aeriennes'
   | 'crises'
   | 'obstetrique'
-  | 'preop';
+  | 'preop'
+  | 'conduite';
 
 export type Audience = 'iar' | 'mar' | 'concours';
 
@@ -56,13 +62,14 @@ export const TOPIC_JALONS: Record<Topic, number[]> = {
   crises: [2, 9],
   obstetrique: [2, 9],
   preop: [1, 7],
+  conduite: [7, 8, 9],
 };
 
 export const TOPIC_LABEL: Record<Topic, string> = {
   machine: 'Appareil d’anesthésie',
   ventilation: 'Ventilation et capnographie',
   halogenes: 'Halogénés',
-  aivoc: 'AIVOC et EEG',
+  aivoc: 'Anesthésie intraveineuse, AIVOC et EEG',
   curares: 'Curares et monitorage',
   'echo-alr': 'Échographie et ALR',
   neuraxe: 'Rachis et péridurale',
@@ -70,6 +77,7 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   crises: 'Crises du bloc',
   obstetrique: 'Obstétrique',
   preop: 'Consultation préanesthésique',
+  conduite: 'Conduite de l’anesthésie',
 };
 
 export const AUDIENCE_LABEL: Record<Audience, string> = {
@@ -78,7 +86,7 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
   concours: 'Concours',
 };
 
-type Q = Omit<Question, 'jalons'> & { jalons?: number[] };
+export type Q = Omit<Question, 'jalons'> & { jalons?: number[] };
 const ALL: Audience[] = ['iar', 'mar', 'concours'];
 const IM: Audience[] = ['iar', 'mar'];
 const MC: Audience[] = ['mar', 'concours'];
@@ -533,4 +541,4 @@ const ITEMS: Q[] = [
     answer: 0, why: 'Enfant : liquides clairs 1 h, lait maternel 3 h, lait infantile ou non humain 4 h.' },
 ];
 
-export const QUESTIONS: Question[] = ITEMS.map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic] }));
+export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic] }));

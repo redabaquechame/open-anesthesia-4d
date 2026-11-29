@@ -3,19 +3,19 @@
  * (claimRegistry.ts): `sourced` only after the source was opened. They live apart so that the first
  * screen does not download them; allClaims.ts joins the two.
  */
-import type { ClinicalClaim } from '../claimRegistry';
+import type { CourseClaim, CourseClaimSet } from './types';
+import { VOLATILS_CLAIMS } from './volatils';
+import { IV_CLAIMS } from './iv';
+import { DEROULEMENT_CLAIMS } from './deroulement';
+import { AIRWAY_CLAIMS } from './airway';
 
-/** A course claim carries its French wording with it. */
-export interface CourseClaim extends ClinicalClaim {
-  fr: string;
-}
+export type { CourseClaim, CourseClaimSet };
 
-export interface CourseClaimSet {
-  course: string;
-  title: string;
-  claims: CourseClaim[];
-}
-
-export const COURSE_CLAIM_SETS: CourseClaimSet[] = [];
+export const COURSE_CLAIM_SETS: CourseClaimSet[] = [
+  { course: 'volatils', title: 'Les halogénés et le protoxyde d’azote', claims: VOLATILS_CLAIMS },
+  { course: 'iv', title: 'L’anesthésie intraveineuse', claims: IV_CLAIMS },
+  { course: 'deroulement', title: 'Conduire une anesthésie générale', claims: DEROULEMENT_CLAIMS },
+  { course: 'airway', title: 'Les voies aériennes de l’adulte', claims: AIRWAY_CLAIMS },
+];
 
 export const COURSE_CLAIMS: CourseClaim[] = COURSE_CLAIM_SETS.flatMap((s) => s.claims);
