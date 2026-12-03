@@ -6,6 +6,32 @@ const IM: Audience[] = ['iar', 'mar'];
 const M: Audience[] = ['mar'];
 
 export const CRISES_ITEMS: Q[] = [
+  // ── Textes français (SFAR) ───────────────────────────────────────────────
+  { id: 'q-cr-fr-acr-confirm', claimIds: ['cr-fr-ac-acr-confirm'], topic: 'crises', audience: ALL, level: 1, vital: true,
+    stem: 'Aide cognitive SFAR : lequel de ces signes suffit à confirmer un arrêt cardiaque au bloc et à débuter les compressions ?',
+    options: ['Une PAS brutalement inférieure à 50 mmHg qui résiste aux traitements', 'Une fréquence cardiaque à 55 par minute bien tolérée', 'Une SpO₂ à 93 % sous FiO₂ 50 %', 'Une EtCO₂ à 45 mmHg'],
+    answer: 0, why: 'L’aide cognitive confirme l’arrêt par l’absence de pouls, l’effondrement de la capnie ou une PAS brutalement inférieure à 50 mmHg et résistante aux traitements.' },
+  { id: 'q-cr-fr-hsi-grade3', claimIds: ['cr-fr-hsi-adrenaline', 'cr-fr-hsi-grading-etco2'], topic: 'crises', audience: ALL, level: 1, vital: true,
+    stem: 'Anaphylaxie de grade III chez un adulte monitoré avec une voie veineuse. Selon la RFE SFAR/SFA 2025 :',
+    options: ['Adrénaline IV titrée, 100 à 200 µg toutes les 2 minutes', 'Adrénaline 1 mg IV d’emblée, comme dans l’arrêt', 'Noradrénaline en première intention', 'Adrénaline IM seulement, 0,5 mg dans la cuisse'],
+    answer: 0, why: 'R4.3.5 : grade III, 100 à 200 µg IV toutes les 2 minutes chez l’adulte ; la voie IM est réservée à l’absence de monitorage ou de voie veineuse (R4.3.8) ; pas de noradrénaline en première intention (R4.3.2).' },
+  { id: 'q-cr-fr-hsi-fluids', claimIds: ['cr-fr-hsi-fluids'], topic: 'crises', audience: IM, level: 2,
+    stem: 'RFE SFAR/SFA 2025 : quel remplissage minimal dans les 30 premières minutes d’une anaphylaxie de grade III ?',
+    options: ['20 mL/kg de cristalloïde isotonique', '5 mL/kg de colloïde', 'Aucun remplissage tant que l’adrénaline agit', '10 mL/kg d’albumine à 20 %'],
+    answer: 0, why: 'R4.4.1 (grade 1) : remplissage rapide associé à l’adrénaline ; R4.4.2 : au moins 10 mL/kg au grade II et 20 mL/kg aux grades III-IV en 30 minutes ; cristalloïde isotonique d’abord (R4.4.4).' },
+  { id: 'q-cr-fr-hem-targets', claimIds: ['cr-fr-ac-hemorrhage'], topic: 'crises', audience: IM, level: 2,
+    stem: 'Aide cognitive SFAR « choc hémorragique per et/ou post-opératoire », sans traumatisme crânien : quel objectif de pression artérielle ?',
+    options: ['PAM de 60 à 65 mmHg ou PAS ≥ 80 mmHg', 'PAM supérieure à 90 mmHg', 'PAS normale pour l’âge avant tout remplissage', 'Pas d’objectif tant que le saignement n’est pas contrôlé'],
+    answer: 0, why: 'L’aide cognitive vise une PAM de 60 à 65 mmHg ou une PAS d’au moins 80 mmHg, avec noradrénaline si besoin ; la priorité reste d’arrêter le saignement.' },
+  { id: 'q-cr-fr-last-bolus', claimIds: ['cr-fr-ac-last'], topic: 'crises', audience: ALL, level: 1, vital: true,
+    stem: 'Toxicité des anesthésiques locaux chez un adulte de 80 kg. Selon l’aide cognitive SFAR, quel premier bolus d’émulsion lipidique à 20 % ?',
+    options: ['100 mL en 2 à 3 minutes', '10 mL en 10 minutes', '500 mL en 2 minutes', 'Aucun bolus : perfusion seule'],
+    answer: 0, why: 'Au-dessus de 70 kg : bolus de 100 mL en 2 à 3 minutes, puis 250 mL en 15 à 20 minutes ; bolus répété après 5 minutes si instable, 3 au plus.' },
+  { id: 'q-cr-fr-hm-agilus', claimIds: ['cr-fr-ac-hm'], topic: 'crises', audience: IM, level: 2, vital: true,
+    stem: 'Hyperthermie maligne : votre bloc dispose d’Agilus. Selon l’aide cognitive SFAR, la reconstitution et les réinjections sont :',
+    options: ['Flacon de 120 mg dans une seringue de 20 mL, réinjections de 2,5 mg/kg', 'Flacon de 20 mg dans 60 mL, réinjections de 1 mg/kg', 'Flacon de 120 mg dans 500 mL de glucosé, perfusion sur une heure', 'Comme le Dantrium : les deux sont interchangeables'],
+    answer: 0, why: 'Agilus : 120 mg dans 20 mL, réinjection de 2,5 mg/kg ; Dantrium : 20 mg dans 60 mL, réinjection de 1 mg/kg ; dose initiale 2,5 mg/kg, jusqu’à 10 mg/kg. Les deux ne sont pas interchangeables.' },
+
   // ── Arrêt cardiaque ──────────────────────────────────────────────────────
   { id: 'q-cr-arr-trigger', claimIds: ['cr-erc2025-periop-arrest-compression-trigger'], topic: 'crises', audience: ALL, level: 1, vital: true,
     stem: 'Selon l’ERC 2025, quand débuter les compressions au bloc ?',
