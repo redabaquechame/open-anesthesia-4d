@@ -28,73 +28,71 @@ export function LocalAnaestheticCalculator() {
   const tone = pct >= 100 ? 'bg-rose-500' : pct >= 75 ? 'bg-amber-400' : 'bg-emerald-500';
 
   return (
-    <section className="mt-4 bg-oa-surface border border-oa-hairline rounded p-4">
+    <section className="mt-4 bg-oa-surface border border-oa-hairline rounded p-3 sm:p-4">
       <h2 className="text-lg font-semibold text-white">Calculateur : dose maximale d’anesthésiques locaux (adulte)</h2>
       <p className="mt-1 text-[12px] text-oa-text-muted">
         Repères des RCP français pour l’adulte. Les effets toxiques des anesthésiques locaux s’additionnent (RCP bupivacaïne et ropivacaïne, § 4.5) : l’outil additionne la part de chaque repère utilisée. Méthode de l’outil, pas une formule publiée ; le RCP demande toujours d’adapter la dose au patient.
       </p>
       <label className="mt-3 block text-sm">
         <span className="text-oa-text-dim">Technique</span>
-        <select value={technique} onChange={(e) => setTechnique(e.target.value as Technique)} className="ms-2 min-h-9 rounded border border-oa-hairline bg-oa-raised px-2 text-sm">
+        <select value={technique} onChange={(e) => setTechnique(e.target.value as Technique)} className="mt-1 block w-full sm:w-auto min-h-11 rounded border border-oa-hairline bg-oa-raised px-2 text-sm text-white">
           {TECHNIQUES.map((t) => (
             <option key={t.id} value={t.id}>{t.label}</option>
           ))}
         </select>
       </label>
-      <table className="mt-3 w-full text-sm">
-        <thead>
-          <tr className="text-start text-[12px] text-oa-text-muted">
-            <th className="text-start font-normal pb-1">Produit</th>
-            <th className="text-start font-normal pb-1">Concentration</th>
-            <th className="text-start font-normal pb-1">Volume (ml)</th>
-            <th className="text-start font-normal pb-1">Dose</th>
-            <th className="text-start font-normal pb-1">Repère du RCP</th>
-          </tr>
-        </thead>
-        <tbody>
-          {parts.map((p) => {
-            const a = LA_LIMITS[p.id];
-            return (
-              <tr key={p.id} className="border-t border-oa-hairline align-top">
-                <td className="py-2 pe-2 font-medium text-white">{a.name}</td>
-                <td className="py-2 pe-2">
+      {/* One block per product (not a table): reads the same on a 360 px phone and on a desktop. */}
+      <ul className="mt-3 divide-y divide-oa-hairline border-y border-oa-hairline">
+        {parts.map((p) => {
+          const a = LA_LIMITS[p.id];
+          return (
+            <li key={p.id} className="py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-sm font-semibold text-white">{a.name}</span>
+                <span className="text-[12px] text-oa-text-dim">
+                  {p.limit ? (
+                    <>
+                      Repère du RCP : <span className="oa-num text-slate-200">{fmt(p.limit.mg)} mg</span> ({p.limit.kind})
+                    </>
+                  ) : (
+                    'Pas de repère pour cette technique dans le RCP lu'
+                  )}
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+                <label className="text-[12px] text-oa-text-muted">
+                  Concentration
                   <select
                     aria-label={`Concentration de ${a.name}`}
                     value={rows[p.id].conc}
                     onChange={(e) => setRows({ ...rows, [p.id]: { ...rows[p.id], conc: Number(e.target.value) } })}
-                    className="min-h-9 rounded border border-oa-hairline bg-oa-raised px-1 text-sm"
+                    className="mt-0.5 block w-full h-11 rounded border border-oa-hairline bg-oa-raised px-2 text-sm text-white"
                   >
                     {a.concentrations.map((c) => (
                       <option key={c} value={c}>{fmt(c)} mg/ml</option>
                     ))}
                   </select>
-                </td>
-                <td className="py-2 pe-2">
+                </label>
+                <label className="text-[12px] text-oa-text-muted">
+                  Volume (ml)
                   <input
                     aria-label={`Volume de ${a.name} en ml`}
                     inputMode="decimal"
                     value={rows[p.id].ml}
                     onChange={(e) => setRows({ ...rows, [p.id]: { ...rows[p.id], ml: e.target.value } })}
                     placeholder="0"
-                    className="w-20 min-h-9 rounded border border-oa-hairline bg-oa-raised px-2 text-sm oa-num"
+                    className="mt-0.5 block w-full h-11 rounded border border-oa-hairline bg-oa-raised px-2 text-base text-white oa-num"
                   />
-                </td>
-                <td className="py-2 pe-2 oa-num whitespace-nowrap">{fmt(p.mg)} mg</td>
-                <td className="py-2 text-[12px] text-oa-text-dim">
-                  {p.limit ? (
-                    <>
-                      <span className="oa-num text-slate-200">{fmt(p.limit.mg)} mg</span> ({p.limit.kind})
-                      {p.mg > 0 && <span className="block oa-num">{Math.round(p.fraction * 100)} % du repère</span>}
-                    </>
-                  ) : (
-                    'Pas de repère pour cette technique dans le RCP lu'
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                </label>
+                <div className="min-h-11 flex flex-col justify-center text-end">
+                  <span className="oa-num text-sm text-white whitespace-nowrap">{fmt(p.mg)} mg</span>
+                  {p.limit && p.mg > 0 && <span className="oa-num text-[11px] text-oa-text-dim whitespace-nowrap">{Math.round(p.fraction * 100)} % du repère</span>}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
       <div className="mt-3">
         <div className="flex items-baseline justify-between text-sm">
           <span className="font-semibold text-white">Total cumulé</span>

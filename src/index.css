@@ -76,6 +76,8 @@ body {
   font-family: var(--font-sans);
   background: var(--color-oa-canvas);
   overflow-x: hidden;
+  /* A long URL or product code wraps instead of widening the page on a phone. */
+  overflow-wrap: break-word;
   /* Numbers never jitter: every digit has the same width everywhere in the app. */
   font-variant-numeric: tabular-nums lining-nums;
 }

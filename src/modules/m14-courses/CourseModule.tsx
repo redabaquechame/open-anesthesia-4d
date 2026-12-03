@@ -9,6 +9,7 @@ import { gradeAnswer, loadDeck, saveDeck } from '../../revision/scheduler';
 import { BTN, BTN_OFF, PANE } from '../../revision/QuestionCard';
 import { Catalogue, masteredCount } from './Catalogue';
 import { isVital, LessonView, questionById } from './LessonView';
+import { useRouteItem } from '../../utils/hashRoute';
 
 const TRACK_KEY = 'oa4d.courses.track';
 
@@ -26,10 +27,8 @@ interface Route {
 }
 
 /** « #M14:volatils » opens a course, « #M14:ventilateurs » a lesson. */
-function routeFromHash(): Route {
-  const m = typeof window === 'undefined' ? null : window.location.hash.match(/^#M14:([a-z0-9-]+)$/i);
-  const id = m?.[1];
-  if (!id) return { course: null, lesson: null };
+function routeFromId(id: string | null): Route {
+  if (!id || !/^[a-z0-9-]+$/i.test(id)) return { course: null, lesson: null };
   const owner = courseOfLesson(id);
   if (owner) return { course: owner.id, lesson: id };
   return { course: courseById(id)?.id ?? null, lesson: null };
@@ -37,7 +36,8 @@ function routeFromHash(): Route {
 
 export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCode; onNavigate?: (m: AppModuleId) => void }) {
   const [progress, setProgress] = useState<CourseProgress>(() => loadProgress(storage()?.getItem(COURSE_KEY) ?? null));
-  const [route, setRoute] = useState<Route>(routeFromHash);
+  const [routeId, setRouteId] = useRouteItem('M14');
+  const route = routeFromId(routeId);
   const [track, setTrack] = useState<Track>(() => (storage()?.getItem(TRACK_KEY) === 'MAR' ? 'MAR' : 'IAR'));
   const topRef = useRef<HTMLDivElement | null>(null);
 
@@ -54,7 +54,7 @@ export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCo
   const lesson = course?.lessons.find((l) => l.id === route.lesson);
   const scrollTop = () => topRef.current?.scrollIntoView({ block: 'start' });
   const open = (next: Route) => {
-    setRoute(next);
+    setRouteId(next.lesson ?? next.course);
     scrollTop();
   };
   const update = (f: (p: LessonProgress) => LessonProgress) => {

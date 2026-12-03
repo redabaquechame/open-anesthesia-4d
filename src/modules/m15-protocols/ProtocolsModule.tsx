@@ -17,6 +17,7 @@ import { ROUTINE_GROUPS, ROUTINE_SHEETS, resolveLine, type RoutineSheet } from '
 import { formatDose } from '../m9-crisis/crisisEngine';
 import { ShortageList } from '../m9-crisis/ShortageList';
 import { requestCrisis } from '../../utils/practiceLog';
+import { useRouteItem } from '../../utils/hashRoute';
 
 const MY_KEY = (id: string) => `oa.myProtocol.${id}`;
 const REGION_ORDER: LocalNote['region'][] = ['ma', 'fr', 'eu', 'ca'];
@@ -32,7 +33,7 @@ function readMine(id: string): string {
 
 export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; onNavigate?: (m: AppModuleId) => void }) {
   void locale; // the interface is French only (owner's decision, 28 Nov 2026)
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useRouteItem('M15');
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const list = useMemo(

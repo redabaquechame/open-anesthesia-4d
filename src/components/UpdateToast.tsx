@@ -29,7 +29,7 @@ export function UpdateToast({ fr }: { fr: boolean }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed z-[100] bottom-3 inset-x-3 sm:inset-x-auto sm:end-4 sm:bottom-4 flex items-center gap-3 rounded border border-oa-border-strong bg-oa-raised px-3 py-2 shadow-lg text-sm text-slate-100"
+      className="fixed z-[100] bottom-[76px] md:bottom-4 inset-x-3 sm:inset-x-auto sm:end-4 flex items-center gap-3 rounded border border-oa-border-strong bg-oa-raised px-3 py-2 shadow-lg text-sm text-slate-100"
     >
       <RefreshCw className="w-4 h-4 shrink-0 text-slate-300" aria-hidden />
       <span className="flex-1">{fr ? 'Nouvelle version clinique prête' : 'Clinical update ready'}</span>

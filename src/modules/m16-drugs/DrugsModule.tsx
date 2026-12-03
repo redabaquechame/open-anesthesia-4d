@@ -3,7 +3,7 @@
  * local anaesthetic maximum doses. Moroccan lines first (AMMPS list, CHU sheets), then the French product
  * label (RCP) by section, each line with its source and the label text it was taken from.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Calculator, Dumbbell, Printer, Search } from 'lucide-react';
 import type { LocaleCode } from '../../standards/clinicalStandards';
 import type { AppModuleId } from '../../standards/programmeTypes';
@@ -11,6 +11,7 @@ import { ALL_CLAIM_FR } from '../../standards/allClaims';
 import { resolveLine } from '../../standards/sheetLine';
 import { DRUG_CARDS, DRUG_GROUPS, rcpLines, type DrugCard } from './drugCards';
 import { LocalAnaestheticCalculator } from './LocalAnaestheticCalculator';
+import { useRouteItem } from '../../utils/hashRoute';
 
 const URL_RE = /https?:\/\/[^\s)]+/;
 
@@ -36,8 +37,15 @@ function IsoStrip({ d }: { d: DrugCard }) {
 
 export function DrugsModule({ locale, onNavigate }: { locale: LocaleCode; onNavigate?: (m: AppModuleId) => void }) {
   void locale; // the interface is French only (owner's decision, 28 Nov 2026)
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [showCalc, setShowCalc] = useState(false);
+  const [openId, setOpenId] = useRouteItem('M16');
+  const [showCalc, setShowCalc] = useState(openId === 'calculateur');
+  const calcRef = useRef<HTMLDivElement | null>(null);
+  // « #M16:calculateur » (from the search) opens the calculator and brings it into view.
+  useEffect(() => {
+    if (openId !== 'calculateur') return;
+    setShowCalc(true);
+    requestAnimationFrame(() => calcRef.current?.scrollIntoView({ block: 'start' }));
+  }, [openId]);
   const [query, setQuery] = useState('');
   const index = useMemo(() => new Map(DRUG_CARDS.map((d) => [d.id, cardText(d)])), []);
   const q = query.trim().toLowerCase();
@@ -71,7 +79,7 @@ export function DrugsModule({ locale, onNavigate }: { locale: LocaleCode; onNavi
               <Calculator className="w-4 h-4" aria-hidden="true" /> Dose maximale d’anesthésiques locaux
             </button>
           </div>
-          {showCalc && <LocalAnaestheticCalculator />}
+          <div ref={calcRef} className="scroll-mt-14">{showCalc && <LocalAnaestheticCalculator />}</div>
           {DRUG_GROUPS.map((g) => {
             const cards = g.ids.map((id) => DRUG_CARDS.find((d) => d.id === id)!).filter((d) => !q || index.get(d.id)!.includes(q));
             if (cards.length === 0) return null;

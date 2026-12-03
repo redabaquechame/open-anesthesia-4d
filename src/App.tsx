@@ -1,5 +1,5 @@
 import { INTEGRATED_PATIENT } from './patient/patientState';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -16,6 +16,7 @@ import {
   Printer,
   QrCode,
   RotateCcw,
+  Search,
   Settings,
   ShieldAlert,
   X,
@@ -51,9 +52,13 @@ import { ModuleGuidePanel } from './components/ModuleGuidePanel';
 import { ClinicalStepper } from './components/ClinicalStepper';
 import { UpdateToast } from './components/UpdateToast';
 import { MobileDock } from './components/MobileDock';
+import { AppTabBar } from './components/AppTabBar';
+// The search index holds every drug, sheet and lesson title: loaded only when the search opens.
+const SearchDialog = lazy(() => import('./components/search/SearchDialog'));
 import { GROUPS, MODULE_GUIDES } from './standards/moduleGuides';
 import { openPrintableDebriefCard, queueOfflineXapiEvent } from './utils/lmsAndDebrief';
 import { recordModule } from './utils/practiceLog';
+import { onRouteChange, parseHash, pushRoute } from './utils/hashRoute';
 import type { AppModuleId } from './standards/programmeTypes';
 
 type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15' | 'M16';
@@ -182,6 +187,7 @@ export default function App() {
   const [showQrModal, setShowQrModal] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showModMenu, setShowModMenu] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [shareUrl, setShareUrl] = useState<string>('');
 
@@ -195,11 +201,40 @@ export default function App() {
   const fr = locale !== 'en-INT';
   const L = (f: string, e: string) => (fr ? f : e);
   const isM1 = activeModule === 'M1_M2';
-  const goTo = (m: ModuleId) => {
+  /** Open a room (and optionally an item in it); the URL follows, so the back button works. */
+  const goTo = (m: ModuleId, item: string | null = null) => {
+    pushRoute(m === 'HOME' ? null : m, item);
     setActiveModule(m);
     if (m !== 'HOME') recordModule(m as AppModuleId);
     window.scrollTo({ top: 0 });
   };
+  useEffect(
+    () =>
+      onRouteChange(() => {
+        if (window.location.hash.startsWith('#state=')) return;
+        const r = parseHash();
+        setActiveModule(r.module && (MODULE_IDS as readonly string[]).includes(r.module) ? (r.module as ModuleId) : 'HOME');
+      }),
+    []
+  );
+  // Fetch the search code once the page is idle, so the first tap on « Chercher » loses no keystroke.
+  useEffect(() => {
+    const id = window.setTimeout(() => void import('./components/search/SearchDialog'), 4000);
+    return () => window.clearTimeout(id);
+  }, []);
+  // Ctrl+K (or Cmd+K) anywhere, or « / » outside a text field, opens the search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const typing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+        e.preventDefault();
+        setShowSearch(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // Boot 50 Hz Physics Web Worker
   useEffect(() => {
@@ -336,7 +371,7 @@ export default function App() {
   const cylReserveLiters = cylSizeL * cylBar;
 
   return (
-    <div lang="fr" className="min-h-screen flex flex-col bg-oa-canvas text-slate-100">
+    <div lang="fr" className={`min-h-screen flex flex-col bg-oa-canvas text-slate-100 ${isM1 ? '' : 'pb-16 md:pb-0'}`}>
       <UpdateToast fr={fr} />
       {/* Persistent educational safety notice (project rule: keep the disclaimer) */}
       <div className="bg-oa-canvas border-b border-amber-500/20 px-3 h-6 text-[10.5px] text-amber-200/85 flex items-center justify-between gap-2">
@@ -444,6 +479,17 @@ export default function App() {
           )}
 
           <div className="flex-1" />
+
+          <button
+            onClick={() => { setShowSearch(true); setShowModMenu(false); setShowSettings(false); }}
+            className="h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
+            aria-label="Chercher (Ctrl + K)"
+            title="Chercher (Ctrl + K)"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Chercher</span>
+            <kbd className="hidden lg:inline text-[10px] text-slate-500 font-mono">Ctrl K</kbd>
+          </button>
 
           <button
             onClick={() => setShowEvidence(true)}
@@ -999,6 +1045,12 @@ export default function App() {
         </main>
       ) : (
         <ModuleRouter activeModule={activeModule} locale={locale} onNavigate={(m) => goTo(m)} />
+      )}
+      {!isM1 && <AppTabBar active={activeModule} onGo={(m) => goTo(m)} onSearch={() => setShowSearch(true)} />}
+      {showSearch && (
+        <Suspense fallback={null}>
+          <SearchDialog onClose={() => setShowSearch(false)} onOpen={(m, item) => goTo(m as ModuleId, item)} />
+        </Suspense>
       )}
 
       {/* SLIDE-OVER: SFAR FOSO / ASA / Mapleson Drawer */}
