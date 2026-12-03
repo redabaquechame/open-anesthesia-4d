@@ -73,6 +73,29 @@ export const GROUPS: { id: RoomId; title: Txt; tagline: Txt }[] = [
 
 export const MODULE_GUIDES: ModuleGuide[] = [
   {
+    id: 'M15',
+    group: 'learn',
+    title: { fr: 'Protocoles', en: 'Protocols' },
+    purpose: {
+      fr: 'Retrouver, pour chaque situation, la conduite à tenir écrite : texte marocain d’abord, puis la recommandation française, avec un exercice pour s’entraîner.',
+      en: 'Find, for each situation, the written course of action: Moroccan text first, then the French guideline, with a drill to practise.',
+    },
+    learn: [
+      { fr: 'Connaître la conduite à tenir étape par étape, avec les doses', en: 'Know the course of action step by step, with doses' },
+      { fr: 'Savoir ce qui diffère au Maroc (médicaments disponibles, fiches locales)', en: 'Know what differs in Morocco (available drugs, local sheets)' },
+      { fr: 'Comparer avec le protocole de son propre service', en: 'Compare with your own unit’s protocol' },
+    ],
+    steps: [
+      { fr: 'Cherchez une situation ou un signe, puis ouvrez la fiche.', en: 'Search for a situation or a sign, then open the sheet.' },
+      { fr: 'Lisez les notes marocaines, les étapes et les pièges.', en: 'Read the Moroccan notes, the stages and the pitfalls.' },
+      { fr: 'Cliquez « S’entraîner » pour jouer le scénario, puis notez le protocole de votre service.', en: 'Click “Practise” to play the scenario, then note your unit’s protocol.' },
+    ],
+    watch: [
+      { fr: 'Les gestes d’une même étape se font ensemble.', en: 'Steps of the same stage are done together.' },
+      { fr: 'Le protocole de votre établissement prime toujours.', en: 'Your hospital’s protocol always comes first.' },
+    ],
+  },
+  {
     id: 'M14',
     group: 'learn',
     title: { fr: 'Cours d’anesthésie-réanimation', en: 'Anesthesia and intensive care courses' },
@@ -81,7 +104,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       en: 'Learn step by step, from essentials to proofs, along your training path: predict, understand, compute, handle the simulator models and prove mastery.',
     },
     learn: [
-      { fr: 'Parcours infirmier(e) anesthésiste (modules ISPITS) ou résident(e) (jalons SMAAR)', en: 'Nurse-anaesthetist path (ISPITS modules) or resident path (SMAAR milestones)' },
+      { fr: 'Parcours étudiant(e) en anesthésie-réanimation (modules ISPITS) ou résident(e) (jalons SMAAR)', en: 'Anaesthesia student path (ISPITS modules) or resident path (SMAAR milestones)' },
       { fr: 'Des leçons sourcées à trois niveaux de profondeur', en: 'Sourced lessons at three depths' },
       { fr: 'Calculs, ateliers et épreuve de maîtrise', en: 'Calculations, labs and a mastery test' },
     ],
@@ -134,7 +157,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       { fr: 'Le rythme d’un concours : 90 secondes par question', en: 'Exam pace: 90 seconds per question' },
     ],
     steps: [
-      { fr: 'Choisissez votre public : infirmier(e) anesthésiste, résident(e) ou concours.', en: 'Choose your audience: nurse anaesthetist, resident or exam.' },
+      { fr: 'Choisissez votre public : étudiant(e) en anesthésie-réanimation, résident(e) ou concours.', en: 'Choose your audience: anaesthesia student, resident or exam.' },
       { fr: 'Faites la révision du jour : les questions à revoir, puis 10 nouvelles au plus.', en: 'Do today’s review: due questions, then at most 10 new ones.' },
       { fr: 'Après une bonne réponse, dites si c’était difficile, bien ou facile : la date de la prochaine révision en dépend.', en: 'After a right answer, say whether it was hard, good or easy: the next review date depends on it.' },
       { fr: 'Avant le concours, lancez un concours blanc de 20 questions et lisez la correction.', en: 'Before the exam, run a 20-question mock exam and read the corrections.' },

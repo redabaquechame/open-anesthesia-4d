@@ -71,12 +71,20 @@ export function requestCrisis(id: string) {
   }
 }
 
-export function takeRequestedCrisis(): string | null {
+/** Read the requested scenario without consuming it (safe in a state initialiser, which may run twice). */
+export function peekRequestedCrisis(): string | null {
   try {
-    const id = sessionStorage.getItem(OPEN_CRISIS_KEY);
-    sessionStorage.removeItem(OPEN_CRISIS_KEY);
-    return id;
+    return sessionStorage.getItem(OPEN_CRISIS_KEY);
   } catch {
     return null;
+  }
+}
+
+/** Forget the request once the crisis room has opened on it. */
+export function clearRequestedCrisis() {
+  try {
+    sessionStorage.removeItem(OPEN_CRISIS_KEY);
+  } catch {
+    /* ignore */
   }
 }
