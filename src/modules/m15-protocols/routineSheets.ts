@@ -1,0 +1,159 @@
+/**
+ * Routine protocols (« protocoles de service »): one sheet per everyday situation.
+ * No clinical text is written here: every line is either a sourced claim (its French text is shown)
+ * or a key point of an official resource, found by the start of its text. Moroccan lines come first.
+ * scripts/sanity checks that every line resolves to exactly one sourced text.
+ */
+import type { AppModuleId } from '../../standards/programmeTypes';
+import { ALL_CLAIM_FR, CLAIM_BY_ID } from '../../standards/allClaims';
+import { OFFICIAL_RESOURCES } from '../../standards/officialResources';
+
+export type SheetLine = { claim: string } | { resource: string; startsWith: string };
+
+export interface RoutineSheet {
+  id: string;
+  title: string;
+  /** When the sheet is used, in a few words. */
+  when: string;
+  sections: { title: string; lines: SheetLine[] }[];
+  /** Plain remark comparing two sourced lines; holds no number that is not in the lines. */
+  compare?: string;
+  /** Where to practise it in the platform. */
+  practice?: { module: AppModuleId; label: string };
+}
+
+export const ROUTINE_GROUPS: { title: string; ids: string[] }[] = [
+  { title: 'Avant l’intervention', ids: ['checklist', 'jeune', 'antibioprophylaxie'] },
+  { title: 'Pendant l’intervention', ids: ['bradycardie', 'tachycardie', 'sedation'] },
+  { title: 'Après l’intervention', ids: ['nvpo', 'respiratoire-postop', 'transport'] },
+];
+
+const FES = 'ma-fes-aides-cognitives';
+
+export const ROUTINE_SHEETS: RoutineSheet[] = [
+  {
+    id: 'checklist',
+    title: 'Check-list « Sécurité du patient au bloc »',
+    when: 'Chaque intervention, en trois temps, à voix haute et en équipe.',
+    sections: [
+      { title: 'Au Maroc', lines: [{ resource: FES, startsWith: 'Check-list du bloc A3' }] },
+      { title: 'Les trois temps', lines: [{ claim: 'dr-who-checklist-three-pauses' }, { claim: 'dr-has-checklist-structure' }] },
+      { title: 'Avant l’induction', lines: [{ claim: 'dr-who-checklist-before-induction' }, { claim: 'dr-who-checklist-airway-blood-loss' }] },
+      { title: 'Avant l’incision', lines: [{ claim: 'dr-who-checklist-before-incision' }, { claim: 'dr-has-checklist-go-after' }] },
+      { title: 'Avant la sortie de salle', lines: [{ claim: 'dr-who-checklist-before-leaving' }] },
+      { title: 'L’adapter à son bloc', lines: [{ claim: 'dr-has-checklist-local-adaptation' }] },
+    ],
+    practice: { module: 'M13', label: 'Chambre des erreurs : vérifier la machine avant l’induction' },
+  },
+  {
+    id: 'antibioprophylaxie',
+    title: 'Antibioprophylaxie chirurgicale',
+    when: 'Avant l’incision, selon le type de chirurgie.',
+    sections: [
+      {
+        title: 'Au Maroc (CHU Hassan II de Fès, bloc A3)',
+        lines: [
+          { resource: FES, startsWith: 'Antibioprophylaxie (p. 36–39)' },
+          { resource: FES, startsWith: 'Sans antibioprophylaxie' },
+          { resource: FES, startsWith: 'Proctologie' },
+          { resource: FES, startsWith: 'Allergie (p. 36–39)' },
+          { resource: 'ma-ammps-liste-medicaments', startsWith: 'Céphalosporines injectables' },
+        ],
+      },
+      { title: 'Quand l’injecter', lines: [{ claim: 'dr-sfar-abp-timing' }, { claim: 'dr-antibiotic-who-120min' }, { claim: 'dr-antibiotic-checklist-60min' }] },
+      { title: 'Réinjection et durée', lines: [{ claim: 'dr-sfar-abp-redose-duration' }] },
+    ],
+    compare:
+      'Les deux textes ne disent pas la même chose sur le moment : la fiche de Fès écrit « au plus tard 1 h avant l’incision », la SFAR/SPILF 2024 « au plus tôt 60 minutes avant et au plus tard avant l’incision ». Suivez le protocole écrit de votre bloc et sachez citer les deux à l’examen.',
+  },
+  {
+    id: 'jeune',
+    title: 'Jeûne préopératoire',
+    when: 'Consultation et visite préanesthésiques, chirurgie programmée.',
+    sections: [
+      { title: 'Adulte', lines: [{ claim: 'm10-fasting-adult-2026' }, { claim: 'm10-fasting-adult' }] },
+      { title: 'Enfant', lines: [{ claim: 'm10-fasting-child' }] },
+      { title: 'Agonistes du GLP-1', lines: [{ claim: 'm10-glp1' }] },
+    ],
+    practice: { module: 'M10', label: 'Consultation pré-anesthésique : cas et règles de jeûne' },
+  },
+  {
+    id: 'nvpo',
+    title: 'Nausées et vomissements postopératoires (NVPO)',
+    when: 'Prévention décidée en consultation, traitement en SSPI.',
+    sections: [
+      { title: 'Évaluer le risque', lines: [{ claim: 'dr-ponv-apfel-risk' }] },
+      { title: 'Réduire le risque de base', lines: [{ claim: 'dr-ponv-baseline-risk' }] },
+      { title: 'Prophylaxie', lines: [{ claim: 'dr-ponv-multimodal-prophylaxis' }, { claim: 'dr-ponv-adult-doses' }, { claim: 'dr-ponv-fifth-consensus-secondary' }] },
+      { title: 'Traitement de secours', lines: [{ claim: 'dr-ponv-rescue' }] },
+    ],
+    practice: { module: 'M10', label: 'Consultation pré-anesthésique : score d’Apfel' },
+  },
+  {
+    id: 'bradycardie',
+    title: 'Bradycardie peropératoire',
+    when: 'FC basse ou qui chute brutalement pendant l’anesthésie.',
+    sections: [{ title: 'Au Maroc (CHU Hassan II de Fès)', lines: [{ resource: FES, startsWith: 'Bradycardie au bloc' }] }],
+  },
+  {
+    id: 'tachycardie',
+    title: 'Tachycardie peropératoire',
+    when: 'FC élevée pendant l’anesthésie.',
+    sections: [{ title: 'Au Maroc (CHU Hassan II de Fès)', lines: [{ resource: FES, startsWith: 'Tachycardie au bloc' }] }],
+  },
+  {
+    id: 'sedation',
+    title: 'Sédation hors bloc',
+    when: 'Endoscopie, imagerie, gestes sous sédation en dehors du bloc.',
+    sections: [
+      { title: 'Au Maroc (SMAAR 2018)', lines: [{ resource: 'ma-smaar-sedation-2018', startsWith: 'Mêmes règles de sécurité' }, { resource: 'ma-smaar-sedation-2018', startsWith: 'Capnographie' }] },
+      { title: 'Oxygénation', lines: [{ claim: 'aw-fr-hfno-sedation' }] },
+      { title: 'Titrer le midazolam', lines: [{ claim: 'iv-midazolam-sedation-titration-us' }] },
+    ],
+  },
+  {
+    id: 'respiratoire-postop',
+    title: 'Prévention des complications respiratoires postopératoires',
+    when: 'Du choix de la ventilation jusqu’à l’extubation.',
+    sections: [
+      {
+        title: 'Au Maroc (affiche SMAAR 2019)',
+        lines: [
+          { resource: 'ma-smaar-ppc-2019', startsWith: 'Score ARISCAT' },
+          { resource: 'ma-smaar-ppc-2019', startsWith: 'Volume courant' },
+          { resource: 'ma-smaar-ppc-2019', startsWith: 'Rapport TOF' },
+        ],
+      },
+    ],
+    practice: { module: 'M5', label: 'Curares et TOF : atteindre un TOF ≥ 0,9' },
+  },
+  {
+    id: 'transport',
+    title: 'Transport du patient anesthésié',
+    when: 'Bloc → SSPI, réanimation ou imagerie.',
+    sections: [{ title: 'Au Maroc (CHU Hassan II de Fès)', lines: [{ resource: FES, startsWith: 'Transport du patient anesthésié' }] }],
+  },
+];
+
+export interface ResolvedLine {
+  text: string;
+  source: string;
+  url?: string;
+  /** False when the line's claim is not marked sourced; shown as « à vérifier ». */
+  sourced: boolean;
+}
+
+/** The text and source of one line, or null if it does not resolve to exactly one sourced text. */
+export function resolveLine(line: SheetLine): ResolvedLine | null {
+  if ('claim' in line) {
+    const c = CLAIM_BY_ID.get(line.claim);
+    const fr = ALL_CLAIM_FR[line.claim]?.claim;
+    if (!c || !fr) return null;
+    return { text: fr, source: c.source ?? '', sourced: c.status === 'sourced' };
+  }
+  const r = OFFICIAL_RESOURCES.find((x) => x.id === line.resource);
+  const hits = (r?.keyPoints ?? []).filter((k) => k.startsWith(line.startsWith));
+  if (!r || hits.length !== 1) return null;
+  const claim = CLAIM_BY_ID.get(`m11-${r.id}`);
+  return { text: hits[0], source: `${r.title}. ${r.body}`, url: r.url, sourced: claim?.status === 'sourced' };
+}

@@ -13,6 +13,7 @@ import { EVIDENCE_FR } from '../../evidence/evidenceFr';
 import { CRISES } from '../m9-crisis/crisisProtocols';
 import type { CrisisAction, CrisisProtocol, LocalNote } from '../m9-crisis/crisisTypes';
 import { protocolStages } from './protocolStages';
+import { ROUTINE_GROUPS, ROUTINE_SHEETS, resolveLine, type RoutineSheet } from './routineSheets';
 import { formatDose } from '../m9-crisis/crisisEngine';
 import { requestCrisis } from '../../utils/practiceLog';
 
@@ -32,15 +33,29 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
   void locale; // the interface is French only (owner's decision, 28 Nov 2026)
   const [openId, setOpenId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const list = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return CRISES.filter((c) => !q || c.title.fr.toLowerCase().includes(q) || c.recognition.some((r) => r.fr.toLowerCase().includes(q)));
-  }, [query]);
+  const q = query.trim().toLowerCase();
+  const list = useMemo(
+    () => CRISES.filter((c) => !q || c.title.fr.toLowerCase().includes(q) || c.recognition.some((r) => r.fr.toLowerCase().includes(q))),
+    [q]
+  );
+  const routine = useMemo(
+    () =>
+      ROUTINE_SHEETS.filter(
+        (s) =>
+          !q ||
+          `${s.title} ${s.when}`.toLowerCase().includes(q) ||
+          s.sections.some((sec) => sec.lines.some((l) => resolveLine(l)?.text.toLowerCase().includes(q)))
+      ),
+    [q]
+  );
   const open = CRISES.find((c) => c.id === openId);
+  const openRoutine = ROUTINE_SHEETS.find((s) => s.id === openId);
 
   return (
     <main className="flex-1 w-full max-w-[900px] mx-auto px-4 py-6 text-slate-200">
-      {!open ? (
+      {openRoutine ? (
+        <RoutineSheetView s={openRoutine} onBack={() => setOpenId(null)} onPractice={(m) => onNavigate?.(m)} />
+      ) : !open ? (
         <>
           <h1 className="text-2xl font-semibold text-white">Protocoles</h1>
           <p className="mt-2 text-sm text-oa-text-dim">
@@ -51,11 +66,36 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Chercher une situation ou un signe (ex. convulsions, hypotension)"
+              placeholder="Chercher une situation, un signe ou un médicament (ex. céfalotine, convulsions)"
               className="flex-1 bg-transparent text-sm text-white outline-none"
             />
           </label>
-          <h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-oa-text-muted">Urgences du bloc</h2>
+          {ROUTINE_GROUPS.map((g) => {
+            const sheets = routine.filter((s) => g.ids.includes(s.id));
+            if (sheets.length === 0) return null;
+            return (
+              <section key={g.title}>
+                <h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-oa-text-muted">Protocoles courants · {g.title}</h2>
+                <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                  {sheets.map((s) => (
+                    <li key={s.id}>
+                      <button
+                        onClick={() => setOpenId(s.id)}
+                        className="w-full min-h-11 text-start px-3 py-2 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong cursor-pointer"
+                      >
+                        <span className="block text-sm font-semibold text-white">{s.title}</span>
+                        <span className="block text-[12px] text-oa-text-dim">
+                          {s.sections.some((sec) => sec.title.startsWith('Au Maroc')) ? 'Texte marocain · ' : ''}
+                          {s.when}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          {list.length > 0 && <h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-oa-text-muted">Urgences du bloc</h2>}
           <ul className="mt-2 grid gap-2 sm:grid-cols-2">
             {list.map((c) => (
               <li key={c.id}>
@@ -72,9 +112,9 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
               </li>
             ))}
           </ul>
-          {list.length === 0 && <p className="mt-3 text-sm text-oa-text-dim">Aucune fiche ne correspond.</p>}
+          {list.length === 0 && routine.length === 0 && <p className="mt-3 text-sm text-oa-text-dim">Aucune fiche ne correspond.</p>}
           <p className="mt-6 text-[12px] text-oa-text-muted">
-            D’autres fiches arrivent : antibioprophylaxie, jeûne, nausées et vomissements, douleur postopératoire, transfusion, anticoagulants, sédation hors bloc.
+            D’autres fiches arrivent : douleur postopératoire, transfusion, anticoagulants, hémorragie du post-partum (SMAAR).
           </p>
         </>
       ) : (
@@ -84,19 +124,100 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
   );
 }
 
-function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; onDrill: () => void }) {
-  const [mine, setMine] = useState(() => readMine(p.id));
-  const ev = EVIDENCE_REGISTRY.find((e) => e.id === p.evidenceId);
-  const evFr = ev ? EVIDENCE_FR[ev.id] : undefined;
-  const notes = [...(p.localNotes ?? [])].sort((a, b) => REGION_ORDER.indexOf(a.region) - REGION_ORDER.indexOf(b.region));
+function MyUnitNote({ id }: { id: string }) {
+  const [mine, setMine] = useState(() => readMine(id));
   const save = (v: string) => {
     setMine(v);
     try {
-      localStorage.setItem(MY_KEY(p.id), v);
+      localStorage.setItem(MY_KEY(id), v);
     } catch {
       /* storage unavailable: the note stays for this visit only */
     }
   };
+  return (
+    <section className="mt-5">
+      <h2 className="text-lg font-semibold text-white">Dans mon service</h2>
+      <p className="text-[12px] text-oa-text-muted">Recopiez ici ce que dit le protocole de votre service (où est le matériel, qui appeler, ce qui diffère). Enregistré sur cet appareil seulement.</p>
+      <textarea
+        value={mine}
+        onChange={(e) => save(e.target.value)}
+        rows={4}
+        className="mt-2 w-full bg-oa-surface border border-oa-hairline rounded p-2 text-sm text-white"
+        placeholder="Ex. : chariot d’urgence en salle 3 ; appeler le 1234 ; notre fiche utilise…"
+      />
+    </section>
+  );
+}
+
+function RoutineSheetView({ s, onBack, onPractice }: { s: RoutineSheet; onBack: () => void; onPractice: (m: AppModuleId) => void }) {
+  const sources = new Map<string, string | undefined>();
+  return (
+    <article className="oa-protocol-sheet">
+      <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <button onClick={onBack} className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-sm flex items-center gap-1.5 cursor-pointer">
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Toutes les fiches
+        </button>
+        {s.practice && (
+          <button onClick={() => onPractice(s.practice!.module)} className="min-h-11 px-3 rounded bg-white hover:bg-slate-100 text-oa-canvas text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
+            <Dumbbell className="w-4 h-4" aria-hidden="true" /> {s.practice.label}
+          </button>
+        )}
+        <button onClick={() => window.print()} className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-sm flex items-center gap-1.5 cursor-pointer">
+          <Printer className="w-4 h-4" aria-hidden="true" /> Imprimer
+        </button>
+      </div>
+      <h1 className="mt-4 text-2xl font-semibold text-white">{s.title}</h1>
+      <p className="mt-1 text-sm text-oa-text-dim">{s.when}</p>
+      {s.sections.map((sec) => (
+        <section key={sec.title} className="mt-5">
+          <h2 className={`text-lg font-semibold ${sec.title.startsWith('Au Maroc') ? 'text-amber-200' : 'text-white'}`}>{sec.title}</h2>
+          <ul className="mt-2 space-y-2">
+            {sec.lines.map((l, i) => {
+              const r = resolveLine(l);
+              if (!r) return null;
+              sources.set(r.source, r.url);
+              return (
+                <li key={i} className={`text-sm ${sec.title.startsWith('Au Maroc') ? 'border-s-2 border-amber-400/70 ps-3' : 'border-s-2 border-oa-hairline ps-3'}`}>
+                  {r.text}
+                  {!r.sourced && <span className="ms-1 text-[11px] text-amber-300">(à vérifier)</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      {s.compare && (
+        <section className="mt-5 bg-oa-surface border border-oa-hairline rounded p-3 text-sm">
+          <h2 className="text-sm font-semibold text-white">À retenir pour l’examen</h2>
+          <p className="mt-1">{s.compare}</p>
+        </section>
+      )}
+      <MyUnitNote id={`routine-${s.id}`} />
+      <footer className="mt-5 text-[12px] text-oa-text-muted">
+        <span className="font-semibold text-slate-300">Sources : </span>
+        <ul className="mt-1 space-y-1">
+          {[...sources].map(([src, url]) => (
+            <li key={src}>
+              {src}
+              {url && (
+                <>
+                  {' '}
+                  <a href={url} target="_blank" rel="noreferrer" className="underline">Ouvrir</a>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+        <span className="block mt-1">Outil pédagogique : suivez toujours le protocole de votre établissement. Fiche non relue par un clinicien.</span>
+      </footer>
+    </article>
+  );
+}
+
+function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; onDrill: () => void }) {
+  const ev = EVIDENCE_REGISTRY.find((e) => e.id === p.evidenceId);
+  const evFr = ev ? EVIDENCE_FR[ev.id] : undefined;
+  const notes = [...(p.localNotes ?? [])].sort((a, b) => REGION_ORDER.indexOf(a.region) - REGION_ORDER.indexOf(b.region));
   return (
     <article className="oa-protocol-sheet">
       <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -171,17 +292,7 @@ function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; 
         </section>
       )}
 
-      <section className="mt-5">
-        <h2 className="text-lg font-semibold text-white">Dans mon service</h2>
-        <p className="text-[12px] text-oa-text-muted">Recopiez ici ce que dit le protocole de votre service (où est le kit, qui appeler, ce qui diffère). Enregistré sur cet appareil seulement.</p>
-        <textarea
-          value={mine}
-          onChange={(e) => save(e.target.value)}
-          rows={4}
-          className="mt-2 w-full bg-oa-surface border border-oa-hairline rounded p-2 text-sm text-white"
-          placeholder="Ex. : chariot d’urgence en salle 3 ; appeler le 1234 ; notre fiche utilise…"
-        />
-      </section>
+      <MyUnitNote id={p.id} />
 
       {ev && (
         <footer className="mt-5 text-[12px] text-oa-text-muted">

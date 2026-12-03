@@ -7,6 +7,7 @@ import { CLAIMS } from '../../src/standards/claimRegistry';
 import { EVIDENCE_REGISTRY } from '../../src/evidence/evidenceRegistry';
 import { CRISES } from '../../src/modules/m9-crisis/crisisProtocols';
 import { protocolStages } from '../../src/modules/m15-protocols/protocolStages';
+import { ROUTINE_GROUPS, ROUTINE_SHEETS, resolveLine } from '../../src/modules/m15-protocols/routineSheets';
 import { computeDose, doAction, modelSequence, orderAgreement, startRun, stepRun } from '../../src/modules/m9-crisis/crisisEngine';
 import { CASES, FASTING, SCORES } from '../../src/modules/m10-preop/preopScores';
 import { bandFor, scoreTotal } from '../../src/modules/m10-preop/preopMath';
@@ -76,6 +77,13 @@ export function runCrisisPreopChecks(check: Check) {
     const once = shown.length === p.actions.length && new Set(shown).size === p.actions.length;
     check(`M15 ${p.id}: the protocol sheet shows every step once`, once, `${shown.length}/${p.actions.length}`);
   }
+  for (const s of ROUTINE_SHEETS) {
+    const lines = s.sections.flatMap((sec) => sec.lines);
+    const bad = lines.filter((l) => { const r = resolveLine(l); return !r || !r.sourced; });
+    check(`M15 routine ${s.id}: every line is one sourced text`, lines.length > 0 && bad.length === 0, bad.length ? JSON.stringify(bad) : `${lines.length} lines`);
+  }
+  const grouped = ROUTINE_GROUPS.flatMap((g) => g.ids);
+  check('M15 routine: every sheet sits in exactly one group', grouped.length === ROUTINE_SHEETS.length && ROUTINE_SHEETS.every((s) => grouped.includes(s.id)), `${grouped.length}/${ROUTINE_SHEETS.length}`);
   // ── M9 order scoring: steps of one stage are unordered (the LAST error found on 2026-12-03:
   // airway + benzodiazepine before the lipid bolus must not be marked wrong); the guideline order scores 100 %.
   for (const p of CRISES) {
