@@ -42,7 +42,8 @@ const PROFILES: Profile[] = [
     body: 'Étudiant(e) ISPITS ou IAR en poste. Matériel et appareillage : vérifier l’appareil, comprendre le circuit, reconnaître une panne, puis gérer les crises du bloc.',
     Icon: Syringe,
     actions: [
-      { label: 'Mes cours (cursus complet)', target: 'M14' },
+      { label: 'Mes cours', target: 'M14' },
+      { label: 'Fiches et repères ISPITS', target: 'M11' },
       { label: 'Chambre des erreurs : vérifier la machine', target: 'M13' },
       { label: 'Explorer l’appareil d’anesthésie', target: 'M1_M2' },
       { label: 'Crises du bloc', target: 'M9' },
@@ -52,11 +53,11 @@ const PROFILES: Profile[] = [
   {
     id: 'mar',
     title: 'Résident(e) en anesthésie-réanimation',
-    body: 'Les 20 jalons SMAAR / MBACC 2023, chacun relié au simulateur qui le travaille. Votre progression reste sur votre appareil.',
+    body: 'Les 20 jalons SMAAR / MBACC 2023, avec des liens vers les exercices disponibles. Votre progression reste sur votre appareil.',
     Icon: Stethoscope,
     actions: [
-      { label: 'Mon parcours (jalons)', target: 'M11' },
-      { label: 'Mes cours (cursus complet)', target: 'M14' },
+      { label: 'Jalons et fiches de résidanat', target: 'M11' },
+      { label: 'Mes cours', target: 'M14' },
       { label: 'AIVOC et EEG', target: 'M4' },
       { label: 'Bloc échoguidé', target: 'M6' },
     ],
@@ -122,7 +123,6 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
     mods: MODULE_GUIDES.filter((g) => g.group === room.id).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id)),
   })).filter((r) => r.mods.length > 0);
   const [featured, ...others] = rooms;
-  const moroccan = PROGRAMMES.filter((p) => p.region === 'ma');
   const otherProgrammes = PROGRAMMES.filter((p) => p.region !== 'ma');
 
   const RoomCard = ({ room, mods, big = false }: (typeof rooms)[number] & { big?: boolean }) => (
@@ -290,19 +290,16 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
         {/* ── Official programmes ────────────────────────────────────── */}
         <section className="flex flex-col md:flex-row md:items-center gap-4 justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-white">{L('Relié à votre programme officiel', 'Linked to your official programme')}</h2>
-            <p className="mt-1 text-sm text-oa-text-dim">{L('Chaque compétence de votre maquette pointe vers le simulateur qui la travaille.', 'Each competency in your programme points to the simulator that trains it.')}</p>
+            <h2 className="text-lg font-semibold text-white">{L('Référence Maroc', 'Morocco reference')}</h2>
+            <p className="mt-1 text-sm text-oa-text-dim">{L('Repères ISPITS, jalons SMAAR / MBACC et fiches pédagogiques à télécharger.', 'ISPITS references, SMAAR / MBACC milestones and downloadable worksheets.')}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {moroccan.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => onOpen('M11')}
-                className="px-3 py-1.5 rounded border border-oa-hairline bg-oa-surface hover:bg-oa-hover hover:border-oa-border-strong text-sm text-slate-200 cursor-pointer"
-              >
-                {p.flag} {p.label}
-              </button>
-            ))}
+            <button
+              onClick={() => onOpen('M11')}
+              className="px-3 min-h-11 rounded border border-oa-hairline bg-oa-surface hover:bg-oa-hover hover:border-oa-border-strong text-sm text-slate-200 cursor-pointer"
+            >
+              {L('Ouvrir Référence Maroc', 'Open Morocco reference')}
+            </button>
             <button onClick={onOpenCurriculum} className="px-3 py-1.5 rounded text-sm text-oa-text-dim hover:text-white flex items-center gap-1.5 cursor-pointer">
               <GraduationCap className="w-4 h-4" /> {L('Ce qui est couvert', 'What is covered')}
             </button>

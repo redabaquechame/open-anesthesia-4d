@@ -8,6 +8,7 @@ import { VOLATILS_CLAIMS } from './volatils';
 import { IV_CLAIMS } from './iv';
 import { DEROULEMENT_CLAIMS } from './deroulement';
 import { AIRWAY_CLAIMS } from './airway';
+import { CRISES_CLAIMS } from './crises';
 
 export type { CourseClaim, CourseClaimSet };
 
@@ -16,6 +17,7 @@ export const COURSE_CLAIM_SETS: CourseClaimSet[] = [
   { course: 'iv', title: 'L’anesthésie intraveineuse', claims: IV_CLAIMS },
   { course: 'deroulement', title: 'Conduire une anesthésie générale', claims: DEROULEMENT_CLAIMS },
   { course: 'airway', title: 'Les voies aériennes de l’adulte', claims: AIRWAY_CLAIMS },
+  { course: 'crises', title: 'Les crises au bloc opératoire', claims: CRISES_CLAIMS },
 ];
 
 export const COURSE_CLAIMS: CourseClaim[] = COURSE_CLAIM_SETS.flatMap((s) => s.claims);

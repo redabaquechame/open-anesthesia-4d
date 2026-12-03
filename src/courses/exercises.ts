@@ -8,6 +8,7 @@ import { VOLATILS_EXERCISES } from './volatils/exercises';
 import { IV_EXERCISES } from './iv/exercises';
 import { DEROULEMENT_EXERCISES } from './deroulement/exercises';
 import { AIRWAY_EXERCISES } from './airway/exercises';
+import { CRISES_EXERCISES } from './crises/exercises';
 
 export const EXERCISES: Record<string, Exercise> = {
   ...MACHINE_EXERCISES,
@@ -15,6 +16,7 @@ export const EXERCISES: Record<string, Exercise> = {
   ...IV_EXERCISES,
   ...DEROULEMENT_EXERCISES,
   ...AIRWAY_EXERCISES,
+  ...CRISES_EXERCISES,
 };
 
 export { fmt, isRight, parseAnswer } from './helpers';
