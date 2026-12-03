@@ -150,7 +150,7 @@ export function PatientMonitor({ vitals, rr = 12, alarms = {}, limits, rhythmLab
 
   const v = vitals;
   const summary = fr
-    ? `FC ${Math.round(v.hr)}, PA ${Math.round(v.sbp)}/${Math.round(v.dbp)}, SpO₂ ${Math.round(v.spo2)} %, EtCO₂ ${Math.round(v.etco2)}, T ${v.tempC.toFixed(1)} °C`
+    ? `FC ${Math.round(v.hr)}, PA ${Math.round(v.sbp)}/${Math.round(v.dbp)}, SpO₂ ${['VF', 'PEA', 'asystole'].includes(v.rhythm) ? '--' : Math.round(v.spo2)} %, EtCO₂ ${Math.round(v.etco2)}, T ${v.tempC.toFixed(1)} °C`
     : `HR ${Math.round(v.hr)}, BP ${Math.round(v.sbp)}/${Math.round(v.dbp)}, SpO₂ ${Math.round(v.spo2)}%, EtCO₂ ${Math.round(v.etco2)}, T ${v.tempC.toFixed(1)} °C`;
 
   return (

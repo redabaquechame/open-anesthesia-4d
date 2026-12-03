@@ -118,16 +118,16 @@ const DRIVE_LABELS: Record<VentilatorDriveType, { fr: string; en: string; tagFr:
 };
 
 const FAULT_KEYS: { key: keyof MachineAndPatientParams['faults']; fr: string; en: string }[] = [
-  { key: 'stuckInspiratoryValve', fr: 'Valve inspiratoire bloquée (angle β)', en: 'Stuck Inspiratory Valve (beta angle)' },
-  { key: 'stuckExpiratoryValve', fr: 'Valve expiratoire bloquée (DGF inefficace)', en: 'Stuck Expiratory Valve (FGF fails)' },
-  { key: 'exhaustedSodaLime', fr: 'Chaux sodée épuisée (DGF corrige temp.)', en: 'Exhausted Soda Lime (high FGF clears)' },
-  { key: 'circuitDisconnect', fr: 'Déconnexion circuit patient', en: 'Circuit Disconnect' },
-  { key: 'bellowsLeak', fr: 'Fuite soufflet / bocal fêlé', en: 'Bellows / Cracked Canister Leak' },
-  { key: 'samplingLineLeak', fr: 'Fuite ligne EtCO2 (pic en clocher)', en: 'Sample-Line Leak (Steeple Peak)' },
-  { key: 'curareCleft', fr: 'Incisure de curare (reprise spont.)', en: 'Curare Cleft (Spontaneous Effort)' },
-  { key: 'scavengingObstruction', fr: 'Obstruction SEGA (auto-PEP cachée)', en: 'Scavenging Obstruction (Auto-PEEP)' },
-  { key: 'wallO2Failure', fr: 'Panne réseau mural O2', en: 'Wall O2 Pipeline Failure' },
-  { key: 'o2FlushActive', fr: 'Bypass / Flush O2 actif (45 L/min)', en: 'O2 Flush Active (45 L/min)' },
+  { key: 'stuckInspiratoryValve', fr: 'Valve inspiratoire bloquée', en: 'Stuck Inspiratory Valve (beta angle)' },
+  { key: 'stuckExpiratoryValve', fr: 'Valve expiratoire bloquée', en: 'Stuck Expiratory Valve (FGF fails)' },
+  { key: 'exhaustedSodaLime', fr: 'Chaux sodée épuisée', en: 'Exhausted Soda Lime (high FGF clears)' },
+  { key: 'circuitDisconnect', fr: 'Déconnexion du circuit patient', en: 'Circuit Disconnect' },
+  { key: 'bellowsLeak', fr: 'Fuite au niveau du soufflet', en: 'Bellows / Cracked Canister Leak' },
+  { key: 'samplingLineLeak', fr: 'Fuite de la ligne de prélèvement des gaz', en: 'Sample-Line Leak (Steeple Peak)' },
+  { key: 'curareCleft', fr: 'Effort respiratoire du patient', en: 'Curare Cleft (Spontaneous Effort)' },
+  { key: 'scavengingObstruction', fr: 'Obstruction de l’évacuation des gaz (SEGA)', en: 'Scavenging Obstruction (Auto-PEEP)' },
+  { key: 'wallO2Failure', fr: 'Panne du réseau mural d’O₂', en: 'Wall O2 Pipeline Failure' },
+  { key: 'o2FlushActive', fr: 'By-pass d’O₂ (flush) actif', en: 'O2 Flush Active (45 L/min)' },
 ];
 
 function decodeHashState(): Partial<MachineAndPatientParams> | null {
@@ -790,10 +790,14 @@ export default function App() {
                   <label className="text-[10px] text-slate-400 block mb-1">{L('Évaporateur (ISO 5360)', 'Vaporizer (ISO 5360)')}</label>
                   <select
                     value={agent}
-                    onChange={(e) => setAgent(e.target.value as VolatileAgentId)}
+                    onChange={(e) => {
+                      const next = e.target.value as VolatileAgentId;
+                      setAgent(next);
+                      setParams((p) => ({ ...p, vaporizerDialPct: Math.min(p.vaporizerDialPct, VOLATILE_AGENTS[next].dialMaxPct) }));
+                    }}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs"
                   >
-                    {(Object.keys(VOLATILE_AGENTS) as VolatileAgentId[]).map((a) => (
+                    {(Object.keys(VOLATILE_AGENTS) as VolatileAgentId[]).filter((a) => VOLATILE_AGENTS[a].onMachine || a === agent).map((a) => (
                       <option key={a} value={a}>
                         {VOLATILE_AGENTS[a].name}
                       </option>
@@ -834,8 +838,8 @@ export default function App() {
                   label={L('Réglage évaporateur', 'Vaporizer dial')}
                   value={params.vaporizerDialPct}
                   min={0}
-                  max={8}
-                  step={0.2}
+                  max={VOLATILE_AGENTS[agent].dialMaxPct}
+                  step={VOLATILE_AGENTS[agent].dialMaxPct > 8 ? 0.5 : 0.2}
                   decimals={1}
                   unit="%"
                   tone="text-yellow-300"
