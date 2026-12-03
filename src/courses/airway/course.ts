@@ -1,6 +1,8 @@
 /**
- * Course 6 — airway management in the adult (6 lessons, in French): assessment, oxygenation, the DAS 2025
- * plans, front-of-neck access, confirming tracheal placement, and extubation.
+ * Course 6 — airway management in the adult (6 lessons, in French): assessment, oxygenation, intubation (the
+ * HAS-labelled SFAR guideline of Sept 2026 first, then the DAS 2025 plans), front-of-neck access, confirming
+ * tracheal placement, and extubation. The French text does not cover predictors, preoxygenation or extubation;
+ * those lessons say so and keep their foreign sources.
  *
  * Every block cites claims with status « sourced » (src/standards/courseClaims/airway.ts, generated from the
  * dossier of opened sources). The DAS 2025 detail comes from the official DAS algorithms and slides: the
@@ -12,7 +14,7 @@ import type { Course } from '../types';
 export const AIRWAY_COURSE: Course = {
   id: 'airway',
   title: 'Les voies aériennes de l’adulte',
-  summary: 'Évaluer, oxygéner, intuber, ne pas se tromper de trachée, retirer la sonde : les plans de la DAS 2025 et ce que disent les audits.',
+  summary: 'Évaluer, oxygéner, intuber, ne pas se tromper de trachée, retirer la sonde : la recommandation HAS/SFAR 2026 d’abord, les plans de la DAS 2025 en complément, et ce que disent les audits.',
   tracks: ['IAR', 'MAR'],
   ispits: ['iar15', 'iar23'],
   lessons: [
@@ -24,11 +26,14 @@ export const AIRWAY_COURSE: Course = {
       pretest: ['q-aw-eval-tests', 'q-aw-eval-history', 'q-aw-eval-langeron'],
       levels: {
         essentiel: [
+          { text: 'En France, la recommandation HAS/SFAR de septembre 2026 sur les voies aériennes de l’adulte au bloc ne traite pas des critères prédictifs d’intubation difficile ni de ventilation au masque difficile : elle renvoie aux recommandations SFAR de 2017, que cette application n’a pas encore ouvertes. Elle demande que toute stratégie parte d’une évaluation du rapport bénéfice-risque : patient, contexte, compétences et moyens disponibles.', claimIds: ['aw-fr-2026-scope'] },
           { text: 'Une revue Cochrane de 133 études (844 206 adultes sans anomalie anatomique évidente) montre que les tests cliniques des voies aériennes ont une sensibilité faible et variable, et une spécificité plus élevée : ce ne sont pas de bons tests de dépistage de l’intubation difficile.', claimIds: ['aw-airway-tests-poor-screening'] },
           { text: 'Un antécédent de difficulté prédit mieux que l’examen. Le groupe canadien demande une stratégie documentée pour chaque patient, car une difficulté imprévue peut survenir même quand le dépistage est négatif.', claimIds: ['aw-airway-history-beats-exam'] },
           { text: 'Chez 1 502 adultes, la ventilation au masque difficile est survenue dans 5 % des cas, et l’anesthésiste l’avait anticipée dans 17 % seulement.', claimIds: ['aw-langeron-dmv-incidence'] },
         ],
         clinique: [
+          { text: 'Quand l’évaluation fait prévoir une difficulté, les experts français suggèrent un briefing avec tous les acteurs de l’intervention, et si possible le patient (R3.3), ainsi qu’une préparation mentale (R3.4).', claimIds: ['aw-fr-briefing'] },
+          { text: 'Échographie gastrique : le texte français de 2026 ne permet pas de conclure sur son intérêt pour décider d’une induction en séquence rapide (R1.4, absence de recommandation).', claimIds: ['aw-fr-gastric-us'] },
           { text: 'Cinq facteurs indépendants de ventilation au masque difficile (Langeron) : âge supérieur à 55 ans, IMC supérieur à 26 kg/m², barbe, édentation, antécédent de ronflement. Deux facteurs ou plus indiquent une forte probabilité (sensibilité 0,72, spécificité 0,73).', claimIds: ['aw-langeron-dmv-predictors'] },
           { text: 'Prédicteurs publiés selon le groupe canadien : âge de 46 ans ou plus, IMC de 35 ou plus, sexe masculin, ronflement, apnée du sommeil, pilosité faciale, radiothérapie cervicale, cou épais ou court, absence de dents, Mallampati 3-4, protrusion mandibulaire limitée, antécédent d’intubation difficile, absence de curarisation.', claimIds: ['aw-mask-ventilation-predictors-cafg'] },
           { text: 'L’audit NAP4 (Royaume-Uni, un an) rapporte 46 complications majeures des voies aériennes par million d’anesthésies générales (1 sur 22 000), dont 16 décès. L’inhalation du contenu gastrique était la première cause de décès (50 % des décès) et une mauvaise planification dominait.', claimIds: ['aw-nap4-incidence', 'aw-nap4-aspiration'] },
@@ -56,21 +61,25 @@ export const AIRWAY_COURSE: Course = {
     },
     {
       id: 'aw-oxygenation',
-      title: 'Peroxygénation et ventilation au masque',
-      objectives: ['Définir la peroxygénation', 'Choisir l’oxygénation apnéique selon la situation', 'Ventiler doucement au masque'],
+      title: 'Oxygéner : haut débit nasal, peroxygénation, masque',
+      objectives: ['Savoir quand le texte français de 2026 demande l’oxygène nasal à haut débit', 'Définir la peroxygénation', 'Choisir l’oxygénation apnéique selon la situation', 'Ventiler doucement au masque'],
       jalons: [10, 9],
-      pretest: ['q-aw-ox-def', 'q-aw-ox-nmb', 'q-aw-ox-pressure'],
+      pretest: ['q-aw-fr-hfno', 'q-aw-ox-def', 'q-aw-ox-nmb'],
       levels: {
         essentiel: [
+          { text: 'Intubation difficile prévue chez un patient a priori ventilable, y compris obèse ou à estomac plein : après une préoxygénation bien conduite, la recommandation HAS/SFAR 2026 demande une oxygénation nasale à haut débit pendant la laryngoscopie, pour prolonger le temps sans désaturation (R2.1.1). En obstétrique, les experts suggèrent de garder une oxygénation nasale, à bas ou à haut débit, pendant l’apnée (R2.1.2).', claimIds: ['aw-fr-hfno-difficult'] },
+          { text: 'Le texte français de 2026 ne traite pas de la préoxygénation elle-même : il renvoie aux recommandations SFAR de 2017. La DAS 2025 sert ici de complément.', claimIds: ['aw-fr-2026-scope'] },
           { text: 'La DAS 2025 définit la peroxygénation comme l’administration continue d’oxygène avant l’induction, pendant l’apnée et tout au long des tentatives sur les voies aériennes. Les curares sont utilisés systématiquement pour l’intubation, et la curarisation n’est pas retardée pour tester la ventilation au masque.', claimIds: ['aw-das-2025-peroxygenation-nmb'] },
           { text: 'DAS 2025 : la capnographie avec courbe est vérifiée avant l’induction et utilisée en continu pendant toutes les phases de la gestion des voies aériennes ; les tonalités de SpO₂ sont activées avant l’induction ; le monitorage neuromusculaire quantitatif confirme un bloc adéquat avant les tentatives, quand c’est possible.', claimIds: ['aw-das-2025-monitoring-capnography'] },
         ],
         clinique: [
+          { text: 'Sédation procédurale sans sonde ni dispositif supraglottique, à risque de désaturation : haut débit nasal plutôt que bas débit (R1.5, grade 2). En ventilation spontanée, capnographie pour dépister l’apnée, y compris sous haut débit (R1.7.1, grade 2). Sous haut débit en apnée, on écourte l’apnée même sans désaturation, à cause de l’hypercapnie (R1.7.2, avis d’experts).', claimIds: ['aw-fr-hfno-sedation'] },
           { text: 'L’oxygénation apnéique, par lunettes nasales à 5-15 L/min ou par oxygène nasal à haut débit à 40-70 L/min, peut prolonger le temps d’apnée sûr. Elle n’agit qu’avec des voies aériennes supérieures libres, et l’élimination du CO₂ est réduite. Elle est recommandée au minimum en cas d’intubation difficile ou prolongée prévue ou d’intolérance à l’apnée.', claimIds: ['aw-apnoeic-oxygenation-cafg'] },
           { text: 'Après l’induction, une ventilation douce au masque (pression inspiratoire inférieure à 20 cmH₂O) en attendant l’effet du curare est recommandée pour prolonger le temps d’apnée sûr avant la laryngoscopie. Des pressions plus élevées augmentent le risque d’insufflation gastrique.', claimIds: ['aw-gentle-mask-ventilation-cafg'] },
           { text: 'Une méta-analyse de 16 essais randomisés (1 148 patients) montre qu’une préoxygénation par oxygène nasal à haut débit donne une PaO₂ plus élevée et un temps d’apnée sûr plus long qu’au masque (différence moyenne de 131 s), sans différence de désaturation péri-intubation.', claimIds: ['aw-apnoeic-oxygenation-evidence'] },
         ],
         preuves: [
+          { text: 'R2.1.1 est classée « avis d’experts » alors que le texte écrit « il est recommandé » : sa force repose sur l’accord des experts, pas sur des essais concluants.', claimIds: ['aw-fr-hfno-difficult', 'aw-fr-2026-grades'], derived: true },
           { text: 'Un temps d’apnée sûr plus long ne prouve pas moins d’hypoxémie : les essais portent surtout sur la chirurgie programmée, et la méta-analyse chez l’obèse est de faible qualité.', claimIds: ['aw-apnoeic-oxygenation-evidence'] },
           { text: 'On évite l’oxygène à haut débit sous un masque très étanche (distension gastrique, barotraumatisme).', claimIds: ['aw-apnoeic-oxygenation-cafg'] },
           { text: 'La ventilation douce au masque est citée dans la section césarienne de la recommandation canadienne : on ne présume pas qu’elle vaille telle quelle dans d’autres situations.', claimIds: ['aw-gentle-mask-ventilation-cafg'], derived: true },
@@ -88,28 +97,34 @@ export const AIRWAY_COURSE: Course = {
       },
       exercises: [],
       task: { module: 'M8', text: 'Dans la salle des voies aériennes, comparez la PaO₂ avant et après une période d’apnée selon la FiO₂ : combien de temps gagnez-vous ?' },
-      mastery: ['q-aw-ox-def', 'q-aw-ox-nmb', 'q-aw-ox-pressure', 'q-aw-ox-flow', 'q-aw-ox-evidence', 'q-aw-ox-monitor'],
+      mastery: ['q-aw-fr-hfno', 'q-aw-ox-def', 'q-aw-ox-nmb', 'q-aw-ox-pressure', 'q-aw-ox-flow', 'q-aw-ox-evidence', 'q-aw-ox-monitor'],
       reflect: ['Disposez-vous d’oxygène nasal à haut débit au bloc ?', 'Qui curarise, et à quel moment, dans votre service ?'],
     },
     {
       id: 'aw-das',
-      title: 'Les plans A, B et C de la DAS 2025',
-      objectives: ['Dérouler le plan A avec trois tentatives plus une', 'Passer au plan B puis au plan C au bon moment', 'Savoir ce qu’on ne fait pas'],
+      title: 'Intuber : le texte français de 2026, puis les plans de la DAS',
+      objectives: ['Appliquer la recommandation HAS/SFAR 2026 : vidéolaryngoscope, curare, dispositif supraglottique de 2e génération', 'Dérouler le plan A avec trois tentatives plus une', 'Passer au plan B puis au plan C au bon moment', 'Savoir ce qu’on ne fait pas'],
       jalons: [10, 2, 9],
-      pretest: ['q-aw-das-planA', 'q-aw-das-planB', 'q-aw-das-blind'],
+      pretest: ['q-aw-fr-vl', 'q-aw-das-planA', 'q-aw-das-planB'],
       levels: {
         essentiel: [
-          { text: 'Les recommandations DAS 2025 sur l’intubation trachéale difficile imprévue de l’adulte sont celles en vigueur et remplacent celles de 2015. Elles gardent un algorithme linéaire : plan A (intubation), plan B (dispositif supraglottique), plan C (ventilation au masque), plan D (accès cervical antérieur d’urgence).', claimIds: ['aw-das-2025-in-force'] },
+          { text: 'En France, le texte de référence est la recommandation de bonne pratique SFAR labellisée par la HAS en septembre 2026. Chaque consigne porte un grade : 1 (forte), 2 (faible), AE (avis d’experts) ou ABS (pas de recommandation).', claimIds: ['aw-fr-2026-grades', 'aw-fr-2026-scope'] },
+          { text: 'Sans critère prédictif d’intubation difficile : vidéolaryngoscope en première intention plutôt que laryngoscope direct, pour réussir plus souvent du premier coup (R1.1.1, grade 1) et avoir moins de complications (R1.1.2, grade 2) ; avec un curare (R1.2, avis d’experts).', claimIds: ['aw-fr-vl-first'] },
+          { text: 'Anesthésie générale programmée sous ventilation mécanique, sans risque d’estomac plein, quand l’installation et la chirurgie le permettent : dispositif supraglottique de 2e génération plutôt qu’intubation, y compris en laparoscopie (R1.3.1 et R1.3.2, grade 2). Pas de dispositif supraglottique chez la femme enceinte après 16 semaines d’aménorrhée (R1.3.4, avis d’experts).', claimIds: ['aw-fr-sga2-scheduled'] },
+          { text: 'Au Royaume-Uni, les recommandations DAS 2025 sur l’intubation trachéale difficile imprévue de l’adulte sont celles en vigueur et remplacent celles de 2015. Elles gardent un algorithme linéaire : plan A (intubation), plan B (dispositif supraglottique), plan C (ventilation au masque), plan D (accès cervical antérieur d’urgence).', claimIds: ['aw-das-2025-in-force'] },
           { text: 'Plan A : vidéolaryngoscope, curarisation assurée, au plus trois tentatives plus une dernière par un collègue plus expérimenté (3+1), mandrin, bougie ou bronchoscope souple avec une lame hyperangulée ; double contrôle par capnographie avec courbe et confirmation visuelle ; puis on déclare l’échec de l’intubation.', claimIds: ['aw-das-2025-plan-a'] },
           { text: 'Plan B : après l’échec déclaré, un dispositif supraglottique de deuxième génération, au plus trois tentatives d’insertion, ventilation confirmée par capnographie avec courbe ; une fois le patient oxygéné, on s’arrête, on réfléchit et on communique.', claimIds: ['aw-das-2025-plan-b'] },
         ],
         clinique: [
+          { text: 'Intubation difficile et ventilation au masque difficile, y compris chez la femme enceinte : dispositif supraglottique de 2e génération en première intention, pas un dispositif de 1re génération ni un Fastrach (R2.3.1, grade 2) ; si l’intubation reste indispensable, on la guide au fibroscope à travers le dispositif, pas à l’aveugle (R2.3.2, grade 2).', claimIds: ['aw-fr-dmv-sga2'] },
+          { text: 'Patient a priori non ventilable, ventilation spontanée gardée : vidéolaryngoscope ou fibroscope, indifféremment, si l’ouverture de bouche le permet, si l’opérateur est expérimenté et si le fibroscope est immédiatement disponible (R2.2, grade 2).', claimIds: ['aw-fr-awake-vl-fibro'] },
           { text: 'En cas de difficulté, on poursuit l’oxygénation et l’anesthésie, et l’on envisage : mandrin ou bougie, manipulation laryngée externe, relâchement de la force cricoïdienne, optimisation de la position, de la lame, des adjuvants, de la sonde, de la curarisation, aspiration, ergonomie, ou changement d’opérateur.', claimIds: ['aw-das-2025-plan-a-optimise'] },
           { text: 'Après succès du plan B : réveiller le patient si la poursuite n’est pas indispensable ; poursuivre avec le dispositif si elle est indispensable et la ventilation satisfaisante ; si l’intubation est indispensable, une tentative à travers le dispositif avec un bronchoscope souple, ou un accès cervical antérieur. L’intubation à l’aveugle à travers un dispositif supraglottique n’est pas recommandée ; si la ventilation est difficile, on prépare l’accès cervical antérieur.', claimIds: ['aw-das-2025-plan-b-options'] },
           { text: 'Plan C : après échec de la ventilation par dispositif supraglottique, une dernière tentative au masque avec O₂ à 100 %, curarisation adéquate, position optimale, canules oro- et nasopharyngées, technique à deux personnes et profondeur d’anesthésie adéquate ; puis on s’arrête, on réfléchit et on envisage, avec l’avis d’un médecin expérimenté, l’antagonisation de la curarisation et le réveil, ou l’accès cervical antérieur.', claimIds: ['aw-das-2025-plan-c'] },
           { text: 'La DAS exige une stratégie couvrant la difficulté anticipée des plans A à D ; l’intubation vigile est envisagée si l’un d’eux est difficile. Le matériel des plans A à D doit être immédiatement disponible partout où les voies aériennes sont gérées.', claimIds: ['aw-das-2025-assessment-planning'] },
         ],
         preuves: [
+          { text: 'Les deux textes convergent : vidéolaryngoscope en première intention, curare, dispositif supraglottique de 2e génération en secours, fibroscope plutôt qu’intubation à l’aveugle à travers ce dispositif. Le texte français ne fixe pas de nombre de tentatives : le « 3+1 » vient de la DAS.', claimIds: ['aw-fr-vl-first', 'aw-fr-dmv-sga2', 'aw-das-2025-plan-a', 'aw-das-2025-plan-b-options'], derived: true },
           { text: 'Une revue Cochrane de 222 essais (26 149 adultes) conclut que la vidéolaryngoscopie réduit probablement les échecs d’intubation et augmente la réussite à la première tentative ; les lames hyperangulées réduisent probablement l’intubation œsophagienne et davantage les échecs en cas de voies aériennes difficiles connues ou prévues (RR 0,29). Les preuves sont de certitude faible à modérée, et l’appareil exige une formation.', claimIds: ['aw-videolaryngoscopy-cochrane'] },
           { text: 'Le détail du plan vient des diapositives et algorithmes officiels de la DAS : le texte intégral de la revue n’a pas pu être consulté. Le plan C vient de l’image de l’algorithme.', claimIds: ['aw-das-2025-in-force', 'aw-das-2025-plan-c'] },
         ],
@@ -126,17 +141,18 @@ export const AIRWAY_COURSE: Course = {
       },
       exercises: [],
       task: { module: 'M9', text: 'Dans la salle des crises, déroulez le scénario « voies aériennes difficiles » : à quelle tentative déclarez-vous l’échec, et que faites-vous ensuite ?' },
-      mastery: ['q-aw-das-planA', 'q-aw-das-planB', 'q-aw-das-blind', 'q-aw-das-plan-c', 'q-aw-das-inforce', 'q-aw-das-vl', 'q-aw-das-equipment'],
+      mastery: ['q-aw-fr-vl', 'q-aw-fr-sga-pregnancy', 'q-aw-das-planA', 'q-aw-das-planB', 'q-aw-das-blind', 'q-aw-das-plan-c', 'q-aw-das-inforce', 'q-aw-das-vl', 'q-aw-das-equipment'],
       reflect: ['Où sont rangés les matériels des plans A à D de votre bloc ?', 'Qui est le « collègue plus expérimenté » à appeler chez vous ?'],
     },
     {
       id: 'aw-fona',
-      title: 'Accès cervical antérieur : le plan D',
-      objectives: ['Reconnaître l’impossibilité d’intuber et d’oxygéner', 'Décrire la technique bistouri-bougie de la DAS', 'Citer pourquoi l’entraînement est indispensable'],
+      title: 'Accès cervical antérieur : la cricothyroïdotomie SMS',
+      objectives: ['Reconnaître l’impossibilité d’intuber et d’oxygéner', 'Décrire la technique SMS du texte français et la technique bistouri-bougie de la DAS', 'Citer pourquoi l’entraînement est indispensable'],
       jalons: [10, 2, 3],
-      pretest: ['q-aw-fona-material', 'q-aw-fona-incision', 'q-aw-fona-nap4'],
+      pretest: ['q-aw-fr-sms', 'q-aw-fona-material', 'q-aw-fona-incision'],
       levels: {
         essentiel: [
+          { text: 'Intubation impossible et ventilation impossible malgré un dispositif supraglottique de 2e génération, y compris chez la femme enceinte : la recommandation HAS/SFAR 2026 demande en première intention une cricothyroïdotomie par la technique SMS (Scalpel, Mandrin long béquillé, Sonde d’intubation), qui réussit plus souvent et plus vite que les autres abords sous-glottiques d’urgence (R2.4, grade 2).', claimIds: ['aw-fr-cico-sms'] },
           { text: 'Plan D (impossibilité d’intuber et d’oxygéner) : accès cervical antérieur d’urgence avec un bistouri n° 10, une bougie et une sonde à ballonnet de 6,0 mm, cou en extension maximale, curarisation complète et aspiration disponible, en poursuivant l’O₂ à 100 % par les voies aériennes supérieures ; ventilation confirmée par capnographie avec courbe.', claimIds: ['aw-das-2025-plan-d-equipment'] },
           { text: 'Si la membrane cricothyroïdienne est impalpable ou si sa palpabilité n’a pas été évaluée, on fait par défaut une incision cutanée verticale de 8 à 10 cm ; si elle a été jugée palpable (ou repérée par échographie), une incision transversale par ponction peut être utilisée.', claimIds: ['aw-das-2025-efona-incision'] },
         ],
@@ -145,6 +161,9 @@ export const AIRWAY_COURSE: Course = {
           { text: 'Le bistouri est tenu de la main dominante, et les incisions sont faites à distance de la main non dominante.', claimIds: ['aw-das-2025-efona-incision'] },
         ],
         preuves: [
+          { text: 'Le « mandrin long béquillé » de la technique SMS joue le rôle de la bougie de la DAS : les deux textes décrivent le même geste, bistouri puis guide puis sonde.', claimIds: ['aw-fr-cico-sms', 'aw-das-2025-efona-technique'], derived: true },
+          { text: 'Le texte français recommande un programme de simulation des voies aériennes pour les internes et les étudiants infirmiers anesthésistes, et en formation continue pour les médecins et les IADE (R3.1, grade 2), et suggère de pratiquer régulièrement ces gestes (R3.2).', claimIds: ['aw-fr-simulation'] },
+          { text: 'Après une gestion difficile compliquée d’un événement indésirable : « defusing » immédiat (R3.5), debriefing avec tous les acteurs (R3.6) et revue de morbidité et de mortalité (R3.7), selon les experts.', claimIds: ['aw-fr-after-event'] },
           { text: 'Dans NAP4, la cricothyroïdotomie d’urgence faite par des anesthésistes n’a réussi que dans 36 % des cas, avec des problèmes de technique, de formation et de matériel. C’était avant que la technique bistouri-bougie devienne la règle.', claimIds: ['aw-nap4-cricothyroidotomy-failure'] },
           { text: 'Ces étapes sont un aide-mémoire pédagogique, pas une dispense d’entraînement en simulation : la technique repose sur le toucher, car le sang masque le champ.', claimIds: ['aw-das-2025-efona-technique'], derived: true },
           { text: 'Cette consigne vient de la fiche d’action officielle de la DAS ; le texte de la revue n’a pas été consulté.', claimIds: ['aw-das-2025-efona-incision'], derived: true },
@@ -156,13 +175,13 @@ export const AIRWAY_COURSE: Course = {
           'Reconnaître et annoncer l’impossibilité d’intuber et d’oxygéner (plan D).',
           'Cou en extension maximale, curarisation complète, aspiration prête, O₂ à 100 % maintenu par les voies aériennes supérieures.',
           'Membrane cricothyroïdienne impalpable ou non évaluée : incision verticale de 8 à 10 cm ; sinon incision transversale par ponction.',
-          'Bistouri n° 10, bougie, sonde à ballonnet de 6,0 mm ; capnographie avec courbe pour confirmer.',
+          'Bistouri n° 10, bougie (le « mandrin long béquillé » de la technique SMS), sonde à ballonnet de 6,0 mm ; capnographie avec courbe pour confirmer.',
         ],
-        claimIds: ['aw-das-2025-plan-d-equipment', 'aw-das-2025-efona-incision'],
+        claimIds: ['aw-fr-cico-sms', 'aw-das-2025-plan-d-equipment', 'aw-das-2025-efona-incision'],
       },
       exercises: [],
       task: { module: 'M9', text: 'Refaites le scénario des voies aériennes difficiles jusqu’au plan D : quelle est la première chose que vous annoncez à voix haute ?' },
-      mastery: ['q-aw-fona-material', 'q-aw-fona-incision', 'q-aw-fona-nap4', 'q-aw-fona-bougie', 'q-aw-fona-co2', 'q-aw-fona-oxygen'],
+      mastery: ['q-aw-fr-sms', 'q-aw-fona-material', 'q-aw-fona-incision', 'q-aw-fona-nap4', 'q-aw-fona-bougie', 'q-aw-fona-co2', 'q-aw-fona-oxygen'],
       reflect: ['Quand avez-vous pratiqué ce geste pour la dernière fois, même sur mannequin ?', 'Où est le kit d’accès cervical dans votre bloc ?'],
     },
     {
@@ -183,6 +202,7 @@ export const AIRWAY_COURSE: Course = {
           { text: 'Dans NAP4, l’absence de capnographie était impliquée dans 82 % des événements survenus en réanimation et ayant causé un décès ou une lésion cérébrale, et la lecture d’un tracé plat comme un arrêt cardiaque a conduit à une réanimation inefficace. Les patients d’IMC supérieur à 30 avaient un risque au moins doublé de complications graves.', claimIds: ['aw-nap4-obesity-capnography'] },
         ],
         preuves: [
+          { text: 'La recommandation française de 2026 ne traite pas de la confirmation de la sonde. Elle demande la capnographie pendant la sédation procédurale en ventilation spontanée (R1.7.1) ; les critères de CO₂ soutenu de cette leçon viennent de PUMA 2022.', claimIds: ['aw-fr-hfno-sedation', 'aw-puma-sustained-co2-criteria'], derived: true },
           { text: 'Le minimum de l’OMS et de la Fédération mondiale (2018) s’appuie sur l’auscultation, ce que PUMA 2022 déconseille pour exclure une intubation œsophagienne : l’enseignement ancien et le consensus récent divergent.', claimIds: ['aw-puma-no-clinical-examination'], derived: true },
           { text: 'On ne diffère le retrait de la sonde que si le retrait est jugé plus dangereux, avec exclusion active d’une intubation œsophagienne. L’absence des critères ne prouve pas un placement œsophagien, mais le risque est jugé inacceptable.', claimIds: ['aw-puma-default-tube-removal', 'aw-puma-sustained-co2-criteria'] },
         ],
@@ -210,6 +230,7 @@ export const AIRWAY_COURSE: Course = {
       pretest: ['q-aw-ext-depth', 'q-aw-ext-cuff', 'q-aw-ext-aec'],
       levels: {
         essentiel: [
+          { text: 'En France, la recommandation HAS/SFAR de 2026 ne traite pas de l’extubation : elle renvoie aux recommandations SFAR de 2017, que cette application n’a pas encore ouvertes. Ce qui suit vient de textes canadien, britannique et italien et d’essais publiés.', claimIds: ['aw-fr-2026-scope'] },
           { text: 'Dans un essai de 160 adultes (ASA I-II, 19 à 75 ans), la profondeur moyenne correcte d’insertion était de 21 cm aux dents chez la femme et de 23 cm chez l’homme, mais l’extrémité se trouvait à moins de 2,5 cm de la carène chez 20 % des femmes et 18 % des hommes ; les auteurs proposent 20-21 cm chez la femme et 22-23 cm chez l’homme.', claimIds: ['aw-tube-depth-adults'] },
           { text: 'L’Association of Anaesthetists (2021) demande de surveiller la pression des ballonnets avec un manomètre, de ne pas dépasser le maximum du fabricant et de gonfler les sondes trachéales avec le volume d’air minimal évitant la fuite (pour les dispositifs supraglottiques sans maximum indiqué, éviter plus de 60 cmH₂O) ; le protoxyde d’azote diffuse dans le ballonnet et augmente la pression.', claimIds: ['aw-cuff-manometry-aoa'] },
           { text: 'Pour l’extubation à risque, le groupe canadien propose d’évaluer la tolérance au retrait du support ventilatoire et la difficulté d’une réintubation, et d’envisager : sugammadex, extubation vigile plutôt que profonde, position proclive, passage précoce à la CPAP, la ventilation non invasive ou l’oxygène nasal à haut débit, extubation sur guide échangeur creux, ou report.', claimIds: ['aw-extubation-cafg-at-risk'] },
