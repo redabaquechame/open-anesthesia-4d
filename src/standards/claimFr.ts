@@ -39,6 +39,9 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
     claim: 'Espace mort anatomique d’environ 150 mL chez l’adulte sain (près de 30 % d’un volume courant de 500 mL).',
     note: 'StatPearls est sous licence CC BY-NC-ND : texte paraphrasé.',
   },
+  'm1-ma-fabius': {
+    claim: 'Maroc : un appareil Dräger Fabius était utilisé au bloc de l’Institut National d’Oncologie de Rabat (CHU Ibn Sina). Le Fabius GS a un ventilateur électrique à piston avec découplage du gaz frais.',
+  },
   'm1-piston-nprv': {
     claim: 'Un ventilateur à piston possède une valve de sécurité de dépression : quand la pression dans le piston descend à −8 cmH2O, elle s’ouvre et l’air ambiant entre. Avec trop peu de gaz frais, le piston garde son volume mais le mélange est dilué par l’air ; un soufflet ascendant n’a pas cette valve et ne se remplit plus, donc le volume courant chute.',
     note: 'Le simulateur compense exactement le déficit de volume par de l’air ambiant (modèle du simulateur) ; sans aucun gaz frais, l’O2 est consommé et le mélange devient hypoxique.',
