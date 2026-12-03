@@ -18,17 +18,23 @@ export const DEROULEMENT_COURSE: Course = {
   lessons: [
     {
       id: 'dr-securite',
-      title: 'La liste de vérification de la sécurité chirurgicale',
-      objectives: ['Citer les trois temps de la liste de l’OMS', 'Dire ce qu’on vérifie avant l’induction', 'Savoir que faire sans oxymètre de pouls'],
+      title: 'Ce que la loi impose, et la check-list HAS',
+      objectives: ['Citer les étapes que la loi française impose à toute anesthésie', 'Citer les trois temps de la check-list HAS et le GO / NO GO', 'Dire ce qu’on vérifie avant l’induction', 'Savoir que faire sans oxymètre de pouls'],
       jalons: [7, 9, 16],
-      pretest: ['q-dr-sec-three', 'q-dr-sec-oximeter', 'q-dr-sec-before-induction'],
+      pretest: ['q-dr-loi-consultation', 'q-dr-sec-three', 'q-dr-sec-before-induction'],
       levels: {
         essentiel: [
-          { text: 'La liste de vérification de la sécurité chirurgicale de l’OMS comporte trois temps de vérification orale en équipe : avant l’induction, avant l’incision cutanée et avant la sortie du patient de la salle.', claimIds: ['dr-who-checklist-three-pauses'] },
-          { text: 'Avant l’induction (au minimum infirmier et anesthésiste) : identité, site, intervention et consentement ; site marqué ; appareil d’anesthésie et médicaments vérifiés ; oxymètre de pouls en place et fonctionnel ; allergie connue ; intubation difficile ou risque d’inhalation ; risque de perte sanguine supérieure à 500 mL.', claimIds: ['dr-who-checklist-before-induction'] },
+          { text: 'En France, la loi impose quatre garanties à toute anesthésie générale ou locorégionale : une consultation préanesthésique pour l’intervention programmée, les moyens de réaliser l’anesthésie, une surveillance continue après l’intervention et une organisation capable de traiter une complication à tout moment.', claimIds: ['dr-fr-csp-four-guarantees'] },
+          { text: 'La consultation préanesthésique a lieu plusieurs jours avant, par un anesthésiste-réanimateur, et elle est écrite dans le dossier ; elle ne remplace pas la visite préanesthésique des 24 heures précédentes. L’anesthésie suit ensuite une stratégie écrite.', claimIds: ['dr-fr-csp-consultation-visit'] },
+          { text: 'La check-list HAS « Sécurité du patient au bloc opératoire » (version 2018) compte 11 items en trois temps : avant l’induction anesthésique, avant l’incision (time-out) et avant la sortie de salle. On vérifie ensemble, à voix haute ; toute réponse « non » marquée d’un astérisque impose une décision d’équipe motivée.', claimIds: ['dr-has-checklist-structure'] },
+          { text: 'Avant l’induction : identité, intervention et site, documents, installation, préparation cutanée, matériel chirurgical et anesthésique vérifié et adapté au poids et à la taille ; puis trois risques à annoncer : allergie, inhalation ou intubation et ventilation au masque difficiles, saignement important.', claimIds: ['dr-has-checklist-before-induction'] },
+          { text: 'Avant l’incision, l’équipe décide : GO, l’incision est autorisée ; NO GO, pas d’incision (retard ou annulation), une décision d’équipe tracée sur la check-list.', claimIds: ['dr-has-checklist-go-after'] },
           { text: 'Sans oxymètre de pouls fonctionnel avant l’induction, le chirurgien et l’anesthésiste évaluent le degré d’urgence et envisagent de reporter l’intervention. Cette exigence ne se lève qu’en cas d’urgence vitale ou de sauvetage d’un membre.', claimIds: ['dr-who-checklist-pulse-oximeter'] },
         ],
         clinique: [
+          { text: 'Le mode d’emploi HAS précise : la vérification de sécurité de l’appareil d’anesthésie se fait selon la réglementation ; si le saignement peut dépasser 500 mL (7 mL/kg chez l’enfant), on confirme la carte de groupe, les RAI, les accès veineux et les produits de transfusion ; on vérifie le protocole des anticoagulants et antiagrégants.', claimIds: ['dr-has-checklist-before-induction', 'dr-fr-csp-records-check'] },
+          { text: 'Avant la sortie de salle : intervention enregistrée, compte final juste, prélèvements étiquetés, événements indésirables déclarés, prescriptions et seuils d’alerte postopératoires écrits ensemble par chirurgiens et anesthésistes.', claimIds: ['dr-has-checklist-go-after'] },
+          { text: 'La HAS encourage chaque équipe à adapter la check-list générique : la version affichée dans votre bloc est celle que vous appliquez. La liste de l’OMS (2009), dont elle dérive, compte aussi trois temps.', claimIds: ['dr-has-checklist-local-adaptation', 'dr-who-checklist-three-pauses'] },
           { text: 'Si une intubation difficile ou un risque d’inhalation est prévu, l’induction ne commence qu’avec le matériel et l’aide présents au chevet. Si la perte sanguine peut dépasser 500 mL (7 mL/kg chez l’enfant), au moins deux voies veineuses de gros calibre ou un cathéter central sont fortement recommandés avant l’incision.', claimIds: ['dr-who-checklist-airway-blood-loss'] },
           { text: 'Avant l’incision, toute l’équipe confirme les noms et fonctions, le patient, l’intervention, le site d’incision, l’antibioprophylaxie, les événements critiques anticipés et l’affichage de l’imagerie essentielle.', claimIds: ['dr-who-checklist-before-incision'] },
           { text: 'Avant la sortie de salle : nom de l’intervention, compte des instruments, compresses et aiguilles, étiquetage des prélèvements lu à voix haute, problèmes de matériel, et préoccupations principales pour le réveil et la suite, partagées par le chirurgien, l’anesthésiste et l’infirmier.', claimIds: ['dr-who-checklist-before-leaving'] },
@@ -50,7 +56,7 @@ export const DEROULEMENT_COURSE: Course = {
       },
       exercises: [],
       task: { module: 'M13', text: 'Dans la chambre des erreurs, faites le tour de la salle avec la liste en tête : quelles anomalies empêcheraient de passer la première pause ?' },
-      mastery: ['q-dr-sec-three', 'q-dr-sec-oximeter', 'q-dr-sec-before-induction', 'q-dr-sec-airway', 'q-dr-sec-incision', 'q-dr-sec-haynes'],
+      mastery: ['q-dr-loi-consultation', 'q-dr-has-nogo', 'q-dr-sec-three', 'q-dr-sec-oximeter', 'q-dr-sec-before-induction', 'q-dr-sec-airway', 'q-dr-sec-incision', 'q-dr-sec-haynes'],
       reflect: ['Qui dirige la liste dans votre bloc, et que se passe-t-il quand quelqu’un hésite à parler ?', 'Quel point est le plus souvent sauté chez vous ?'],
     },
     {
@@ -61,6 +67,7 @@ export const DEROULEMENT_COURSE: Course = {
       pretest: ['q-dr-mon-minimum', 'q-dr-mon-nmb', 'q-dr-mon-nibp'],
       levels: {
         essentiel: [
+          { text: 'En France, la loi exige des moyens de surveillance continue de la fréquence cardiaque et de l’ECG, de la pression artérielle, de l’oxygène délivré, de la saturation en oxygène, des pressions et volumes ventilatoires et, chez le patient intubé, du CO₂ expiré ; ainsi que de quoi intuber et ventiler.', claimIds: ['dr-fr-csp-monitoring'] },
           { text: 'Normes minimales de l’OMS et de la Fédération mondiale des sociétés d’anesthésiologie (très fortement recommandées) : présence continue d’un professionnel d’anesthésie formé et vigilant ; surveillance clinique et oxymétrie de pouls continues ; signal sonore de pouls et alarmes audibles ; pression artérielle non invasive en général au moins toutes les 5 minutes.', claimIds: ['dr-wfsa-anaesthetist-presence-oximetry-nibp'] },
           { text: 'Association of Anaesthetists 2021 : l’anesthésie générale exige au minimum ECG, SpO₂, pression artérielle non invasive et capnographie, vérifiés et mis en route avant l’induction puis poursuivis pendant le transfert et le réveil.', claimIds: ['dr-aoa-minimum-monitoring-ga'] },
           { text: 'Si les normes très fortement recommandées ne sont pas respectées, l’OMS et la Fédération mondiale jugent une anesthésie pour chirurgie programmée dangereuse et inacceptable.', claimIds: ['dr-wfsa-minimum-not-met'] },
@@ -107,11 +114,12 @@ export const DEROULEMENT_COURSE: Course = {
         clinique: [
           { text: 'Le risque d’inhalation est évalué avec les voies aériennes avant l’induction ; en cas de reflux symptomatique actif ou d’estomac plein, la stratégie est adaptée, par exemple par une induction en séquence rapide avec un aide pour la pression cricoïdienne, dont les preuves sont contestées (voir IRIS ci-dessous). Texte du manuel OMS de 2009.', claimIds: ['dr-rsi-aspiration-risk-who'] },
           { text: 'Force cricoïdienne décrite par le groupe canadien : 10 N avant l’induction et 30 N après la perte de conscience, par une personne formée. Selon la DAS 2025, si la vision laryngoscopique est mauvaise, on relâche la force cricoïdienne : elle peut gêner l’intubation et l’insertion d’un dispositif supraglottique, et une force ou un moment inadaptés peuvent nuire.', claimIds: ['dr-rsi-cricoid-force-removal'] },
-          { text: 'L’antibioprophylaxie, lorsqu’elle est indiquée, est administrée avant l’incision, dans les 120 minutes qui la précèdent (OMS 2016), en tenant compte de la demi-vie de l’antibiotique, et n’est pas prolongée après l’intervention. Suivez aussi le protocole local.', claimIds: ['dr-antibiotic-who-120min'] },
+          { text: 'Antibioprophylaxie (SFAR/SPILF 2024) : la céphalosporine se donne au plus tôt 60 minutes avant l’incision et au plus tard avant l’incision ; la vancomycine se perfuse sur 60 minutes, à débuter entre 60 et 30 minutes avant. Le choix de la molécule suit le tableau de la chirurgie et le protocole de votre établissement.', claimIds: ['dr-sfar-abp-timing'] },
+          { text: 'Céfazoline 2 g IV chez l’adulte ; si l’intervention se prolonge, 1 g toutes les 4 heures. On ne prolonge pas l’antibioprophylaxie après la fin de l’intervention, sauf exceptions des tableaux.', claimIds: ['dr-sfar-abp-redose-duration'] },
         ],
         preuves: [
           { text: 'Essai randomisé IRIS (3 472 patients en séquence rapide) : inhalation de 0,6 % avec pression cricoïdienne et de 0,5 % avec une pression simulée ; la non-infériorité de la pression simulée n’a pas été démontrée. On ne l’enseigne pas comme preuve que la pression cricoïdienne est inutile.', claimIds: ['dr-rsi-iris-cricoid'] },
-          { text: 'La liste de l’OMS (2009) demande si l’antibioprophylaxie a été faite dans les 60 dernières minutes ; la recommandation OMS de 2016 donne 120 minutes. Une réinjection dépend de la demi-vie du médicament : elle n’est pas automatique.', claimIds: ['dr-antibiotic-checklist-60min', 'dr-antibiotic-who-120min'] },
+          { text: 'Les textes divergent sur le délai : 60 minutes au plus pour la SFAR/SPILF 2024 (GRADE 1) et la liste de l’OMS (2009), 120 minutes pour la recommandation OMS de 2016. En France, appliquez la SFAR/SPILF ; la réinjection se fait toutes les deux demi-vies, à moitié dose.', claimIds: ['dr-sfar-abp-timing', 'dr-sfar-abp-redose-duration', 'dr-antibiotic-checklist-60min', 'dr-antibiotic-who-120min'] },
           { text: 'La préoxygénation a aussi des risques (article de synthèse) : retard de détection d’une intubation œsophagienne et atélectasies d’absorption.', claimIds: ['dr-preox-endpoints'] },
         ],
       },
@@ -128,7 +136,7 @@ export const DEROULEMENT_COURSE: Course = {
       exercises: [],
       task: { module: 'M8', text: 'Dans la salle des voies aériennes, changez la ventilation et observez la PaO₂ et la PaCO₂ : que vous apprend la durée d’apnée tolérée ?' },
       mastery: ['q-dr-ind-preox-target', 'q-dr-ind-preox-tech', 'q-dr-ind-abx', 'q-dr-ind-iris', 'q-dr-ind-cricoid-view', 'q-dr-ind-head-up'],
-      reflect: ['Disposez-vous de la FeO₂ avant l’induction ?', 'Quelle est la règle de votre bloc pour l’antibioprophylaxie ?'],
+      reflect: ['Disposez-vous de la FeO₂ avant l’induction ?', 'Le protocole d’antibioprophylaxie de votre bloc suit-il la SFAR/SPILF 2024, et qui vérifie l’heure de l’injection ?'],
     },
     {
       id: 'dr-entretien',
@@ -176,6 +184,9 @@ export const DEROULEMENT_COURSE: Course = {
       pretest: ['q-dr-rev-apfel', 'q-dr-rev-extubation', 'q-dr-rev-handover'],
       levels: {
         essentiel: [
+          { text: 'En France, la surveillance continue commence en salle, se poursuit pendant le transfert et dure jusqu’au retour d’une respiration, d’une circulation et d’un état neurologique stables, en salle de surveillance postinterventionnelle (SSPI). La sortie de SSPI est décidée par un anesthésiste-réanimateur.', claimIds: ['dr-fr-csp-postop-sspi'] },
+          { text: 'Chaque poste de SSPI dispose de fluides et d’aspiration, d’un ECG et d’une oxymétrie avec alarmes, de la pression artérielle et du réchauffement ; défibrillateur et monitorage de la curarisation sont à portée. Au moins un infirmier formé est présent en permanence, deux soignants dès 6 postes occupés.', claimIds: ['dr-fr-csp-postop-sspi'] },
+          { text: 'La stratégie anesthésique et toutes les données de l’intervention et de la SSPI sont tracées dans le dossier ; les consignes au service qui reçoit le patient sont transmises par écrit.', claimIds: ['dr-fr-csp-records-check'] },
           { text: 'Le score d’Apfel simplifié de l’adulte compte quatre facteurs : sexe féminin, antécédent de NVPO ou de mal des transports, non-fumeur, opioïdes postopératoires. De 0 à 4 facteurs, le risque est d’environ 10, 20, 40, 60 et 80 %.', claimIds: ['dr-ponv-apfel-risk'] },
           { text: 'La stratégie d’extubation de la DAS comporte quatre étapes : planifier, préparer, réaliser, surveiller après l’extubation. Un patient à bas risque est à jeun, sans particularité des voies aériennes ni facteur de risque général.', claimIds: ['dr-extubation-das-four-steps'] },
           { text: 'Lors d’un transfert de soins, toutes les informations utiles (antécédents, état médical, situation anesthésique, plan) sont transmises ; le professionnel d’anesthésie accompagne le patient en salle de réveil et en garde la responsabilité globale.', claimIds: ['dr-handover-wfsa-transfer'] },
