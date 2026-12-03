@@ -28,7 +28,7 @@ Generated 2026-12-03. One checklist per module; each takes about an hour.
 | [Cours — L’anesthésie intraveineuse](cours-iv.md) | 48 | 48 | 0 | 0 |
 | [Cours — Conduire une anesthésie générale](cours-deroulement.md) | 56 | 56 | 0 | 0 |
 | [Cours — Les voies aériennes de l’adulte](cours-airway.md) | 53 | 53 | 0 | 0 |
-| [Cours — Les crises au bloc opératoire](cours-crises.md) | 47 | 47 | 0 | 0 |
+| [Cours — Les crises au bloc opératoire](cours-crises.md) | 63 | 63 | 0 | 0 |
 
 ## How corrections flow back
 
