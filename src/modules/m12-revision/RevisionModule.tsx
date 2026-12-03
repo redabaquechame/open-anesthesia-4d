@@ -1,3 +1,4 @@
+import { ISPITS_MODULES, ispitsModule, type IspitsId } from '../../courses/curriculum';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, CheckCircle2, Clock, GraduationCap, RotateCcw, Timer, XCircle } from 'lucide-react';
 import type { LocaleCode } from '../../standards/clinicalStandards';
@@ -66,6 +67,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
   const startReview = () => startSession('review', '', todayQueue);
   const byLevel = (items: Question[]) => [...items].sort((a, b) => a.level - b.level);
   const startTopic = (t: Topic) => startSession('theme', TOPIC_LABEL[t], byLevel(pool.filter((q) => q.topic === t)));
+  const startModule = (id: IspitsId) => startSession('theme', `${ispitsModule(id).semester} · ${ispitsModule(id).title}`, byLevel(pool.filter((q) => q.ispits.includes(id))));
   const startJalon = (n: number) => startSession('theme', JALON_TITLE.get(n) ?? `Jalon ${n}`, byLevel(pool.filter((q) => q.jalons.includes(n))));
   const startConcours = () => {
     const st: ConcoursState = { asked: [], correct: 0, level: 2 };
@@ -203,7 +205,20 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
                       </option>
                     ))}
                 </select>
-                <p className="text-[10px] text-slate-500">Rattachement aux jalons proposé par l’application, non officiel.</p>
+                <select
+                  aria-label="Choisir un module ISPITS"
+                  className="w-full bg-oa-raised border border-oa-hairline rounded px-2 py-2 text-sm text-slate-200"
+                  value=""
+                  onChange={(e) => e.target.value && startModule(e.target.value as IspitsId)}
+                >
+                  <option value="">Ou un module ISPITS (IAR, par semestre)…</option>
+                  {ISPITS_MODULES.filter((m) => pool.some((q) => q.ispits.includes(m.id))).map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.semester} · {m.title} ({pool.filter((q) => q.ispits.includes(m.id)).length})
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[10px] text-slate-500">Rattachement aux jalons SMAAR et aux modules ISPITS (Agadir 2017, version actuelle non vérifiée) proposé par l’application, non officiel.</p>
               </div>
               <div className={`${PANE} p-4 space-y-2`}>
                 <h3 className="text-sm font-semibold text-white inline-flex items-center gap-1.5"><Timer className="w-4 h-4" /> Concours blanc</h3>

@@ -14,7 +14,7 @@ export const DEROULEMENT_COURSE: Course = {
   title: 'Conduire une anesthésie générale',
   summary: 'De la liste de vérification au réveil : sécurité, monitorage, induction, entretien, extubation et transmission.',
   tracks: ['IAR', 'MAR'],
-  ispits: ['s3-deroulement', 's3-techniques', 's5-hygiene'],
+  ispits: ['iar15', 'iar22', 'iar23'],
   lessons: [
     {
       id: 'dr-securite',

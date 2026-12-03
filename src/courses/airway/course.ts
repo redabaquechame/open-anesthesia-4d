@@ -14,7 +14,7 @@ export const AIRWAY_COURSE: Course = {
   title: 'Les voies aériennes de l’adulte',
   summary: 'Évaluer, oxygéner, intuber, ne pas se tromper de trachée, retirer la sonde : les plans de la DAS 2025 et ce que disent les audits.',
   tracks: ['IAR', 'MAR'],
-  ispits: ['s3-techniques', 's5-specialisee', 's5-secourisme'],
+  ispits: ['iar15', 'iar23'],
   lessons: [
     {
       id: 'aw-evaluation',

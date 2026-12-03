@@ -12,7 +12,7 @@ export const MACHINE_COURSE: Course = {
   title: 'L’appareil d’anesthésie et la ventilation',
   summary: 'De la bouteille d’oxygène au capnogramme : comprendre la machine, calculer, manipuler et prouver qu’on sait.',
   tracks: ['IAR', 'MAR'],
-  ispits: ['s4-materiel'],
+  ispits: ['iar21'],
   lessons: [
     {
       id: 'gaz',

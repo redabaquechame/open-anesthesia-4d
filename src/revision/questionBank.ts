@@ -8,9 +8,10 @@
  *
  * `jalons` links an item to the SMAAR / MBACC 2023 milestones (src/standards/programmes/ma.ts).
  * This mapping is the application's proposal, not an official one, and the screen says so.
- * No official ISPITS semester mapping has been found, so none is given.
+ * `ispits` links it to the ISPITS Agadir 2017 teaching modules (S1–S6), derived from the topic (TOPIC_ISPITS).
  */
 
+import type { IspitsId } from '../courses/curriculum';
 import { VOLATILS_ITEMS } from './banks/volatils';
 import { IV_ITEMS } from './banks/iv';
 import { DEROULEMENT_ITEMS } from './banks/deroulement';
@@ -48,6 +49,8 @@ export interface Question {
   why: string;
   /** SMAAR milestone numbers (1–20), proposed by the application. */
   jalons: number[];
+  /** ISPITS Agadir 2017 modules (IAR path), derived from the topic. */
+  ispits: IspitsId[];
 }
 
 /** Default milestones by topic: only milestones whose official domain matches the topic. */
@@ -64,6 +67,22 @@ export const TOPIC_JALONS: Record<Topic, number[]> = {
   obstetrique: [2, 9],
   preop: [1, 7],
   conduite: [7, 8, 9],
+};
+
+/** ISPITS Agadir 2017 teaching modules per topic (application's proposal, see src/courses/curriculum.ts). */
+export const TOPIC_ISPITS: Record<Topic, IspitsId[]> = {
+  machine: ['iar21'],
+  ventilation: ['iar21', 'iar24'],
+  halogenes: ['iar18'],
+  aivoc: ['iar18'],
+  curares: ['iar18'],
+  'echo-alr': ['iar23', 'iar28'],
+  neuraxe: ['iar23'],
+  'voies-aeriennes': ['iar15'],
+  crises: ['iar34', 'iar27'],
+  obstetrique: ['iar23'],
+  preop: ['iar15', 'iar22'],
+  conduite: ['iar15'],
 };
 
 export const TOPIC_LABEL: Record<Topic, string> = {
@@ -87,7 +106,7 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
   concours: 'Concours',
 };
 
-export type Q = Omit<Question, 'jalons'> & { jalons?: number[] };
+export type Q = Omit<Question, 'jalons' | 'ispits'> & { jalons?: number[] };
 const ALL: Audience[] = ['iar', 'mar', 'concours'];
 const IM: Audience[] = ['iar', 'mar'];
 const MC: Audience[] = ['mar', 'concours'];
@@ -542,4 +561,4 @@ const ITEMS: Q[] = [
     answer: 0, why: 'Enfant : liquides clairs 1 h, lait maternel 3 h, lait infantile ou non humain 4 h.' },
 ];
 
-export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS, ...CRISES_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic] }));
+export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS, ...CRISES_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic], ispits: TOPIC_ISPITS[q.topic] }));
