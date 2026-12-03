@@ -40,7 +40,10 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
     note: 'StatPearls est sous licence CC BY-NC-ND : texte paraphrasé.',
   },
   'm1-ma-fabius': {
-    claim: 'Maroc : un appareil Dräger Fabius était utilisé au bloc de l’Institut National d’Oncologie de Rabat (CHU Ibn Sina). Le Fabius GS a un ventilateur électrique à piston avec découplage du gaz frais.',
+    claim: 'Maroc : un appareil Dräger Fabius était utilisé au bloc de l’Institut National d’Oncologie de Rabat (CHU Ibn Sina, 2013) ; un Dräger Fabius Plus est installé au bloc de l’hôpital Ben M’sick, Casablanca (commande de batteries, 2026). Le Fabius GS a un ventilateur électrique à piston avec découplage du gaz frais.',
+  },
+  'm1-ma-bellows': {
+    claim: 'Maroc : des appareils à soufflet sont installés dans les hôpitaux publics : GE Datex-Ohmeda Avance CS2 (hôpital Essalam, El Kelaa des Sraghna) et Mindray WATO EX-65 / EX-35 / EX-55 (CHP de Sidi Ifni, CHP de Jerada, hôpital Ben M’sick à Casablanca), cités dans des commandes de maintenance et de pièces de 2026. Le soufflet de l’Avance est ascendant (son test d’étanchéité échoue quand le soufflet descend sous le haut du repère). La liste de pièces du WATO EX comprend un soufflet (néoprène, 8 plis) sous un dôme ; son sens n’a pas été trouvé dans une source ouverte.',
   },
   'm1-piston-nprv': {
     claim: 'Un ventilateur à piston possède une valve de sécurité de dépression : quand la pression dans le piston descend à −8 cmH2O, elle s’ouvre et l’air ambiant entre. Avec trop peu de gaz frais, le piston garde son volume mais le mélange est dilué par l’air ; un soufflet ascendant n’a pas cette valve et ne se remplit plus, donc le volume courant chute.',
