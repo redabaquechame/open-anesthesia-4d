@@ -42,6 +42,15 @@ export function runCircuitV2Checks(check: Check) {
     check('M1 v2: inspired fractions add up to 100 % (5 regimes)', bad.length === 0, worst.map(([n, v]) => `${n} ${v.toFixed(3)}`).join('; '));
   }
 
+  // ── Fresh-gas compensation on bellows (claim m1-fgf-compensation): newer machines correct it within a few breaths
+  {
+    const hi = { fgfO2Lpm: 3, fgfAirLpm: 3, vtMl: 500 };
+    const early = run(P({ ...hi }), 10).s.deliveredVtMl;
+    const comp = run(P({ ...hi }), 60).s.deliveredVtMl;
+    const old = run(P({ ...hi, freshGasCompensation: false }), 60).s.deliveredVtMl;
+    const low = run(P({ fgfO2Lpm: 0.5, fgfAirLpm: 0.5, vtMl: 500, freshGasCompensation: false }), 60).s.deliveredVtMl;
+    check('M1: bellows fresh-gas compensation brings Vt back to the setting in a few breaths; without it, fresh gas adds', Math.abs(comp - 500) < 40 && early > comp && old - low > 100, `6 L/min: first breaths ${early} mL, after 1 min ${comp} mL; uncompensated ${old} mL vs ${low} mL at 1 L/min`);
+  }
   // ── Vaporizer: the outlet concentration equals the dial (carrier × d/(1−d))
   {
     const s = run(P({ fgfO2Lpm: 10, fgfAirLpm: 0, vaporizerDialPct: 2 }), 1).s;

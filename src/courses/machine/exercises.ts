@@ -52,7 +52,7 @@ export const MACHINE_EXERCISES: Record<string, Exercise> = {
       const fgf = int(r, 1, 8);
       const ti = 60 / rr / 3;
       const v = vt + (fgf * 1000 * ti) / 60;
-      return { question: `Soufflet sans découplage : Vt réglé ${vt} mL, fréquence ${rr}/min, rapport I:E 1:2, gaz frais ${fgf} L/min. Volume délivré au patient (sans fuite), en mL ?`, answer: v, unit: 'mL', tolerance: 5, formula: 'Volume délivré = Vt réglé + débit de gaz frais × temps inspiratoire', solution: `Ti = 60 ÷ ${rr} ÷ 3 = ${fmt(ti, 2)} s ; gaz frais pendant Ti = ${fmt((fgf * 1000 * ti) / 60)} mL ; total ${fmt(v)} mL.` };
+      return { question: `Soufflet ancien, sans découplage ni compensation du gaz frais : Vt réglé ${vt} mL, fréquence ${rr}/min, rapport I:E 1:2, gaz frais ${fgf} L/min. Volume délivré au patient (sans fuite), en mL ?`, answer: v, unit: 'mL', tolerance: 5, formula: 'Volume délivré = Vt réglé + débit de gaz frais × temps inspiratoire', solution: `Ti = 60 ÷ ${rr} ÷ 3 = ${fmt(ti, 2)} s ; gaz frais pendant Ti = ${fmt((fgf * 1000 * ti) / 60)} mL ; total ${fmt(v)} mL.` };
     },
   },
   paw: {
