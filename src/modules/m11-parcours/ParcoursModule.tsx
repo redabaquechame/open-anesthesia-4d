@@ -5,6 +5,7 @@ import type { AppModuleId, OfficialResource, Programme, ProgrammeItem, RegionId,
 import { PROGRAMMES } from '../../standards/programmes';
 import { OFFICIAL_RESOURCES } from '../../standards/officialResources';
 import { DOMAINS } from '../../standards/curriculum';
+import { MoroccoReference } from './MoroccoReference';
 
 const STORAGE_KEY = 'oa4d.parcours.v1';
 
@@ -125,7 +126,7 @@ function ResourceCard({ r, onNavigate }: { r: OfficialResource; onNavigate?: (m:
 }
 
 export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onNavigate?: (m: AppModuleId) => void }) {
-  const [view, setView] = useState<'programme' | 'library'>('programme');
+  const [view, setView] = useState<'morocco' | 'programme' | 'library'>(locale === 'fr-FR' ? 'morocco' : 'programme');
   const [region, setRegion] = useState<RegionId>(DEFAULT_REGION[locale] ?? 'fr');
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [q, setQ] = useState('');
@@ -202,21 +203,32 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
       <section className="bg-oa-surface border border-oa-hairline rounded p-3 flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold text-slate-100 flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-slate-400" /> Parcours officiel de l’interne en anesthésie-réanimation
+            <GraduationCap className="w-5 h-5 text-slate-400" /> Références en anesthésie-réanimation
           </h2>
-          <div className="flex gap-1.5 text-xs">
-            <button onClick={() => setView('programme')} className={chipCls(view === 'programme')}>
+          <div className="flex flex-wrap gap-1.5 text-xs" role="group" aria-label="Vues des références">
+            <button onClick={() => setView('morocco')} className={chipCls(view === 'morocco')} aria-pressed={view === 'morocco'}>
+              Référence Maroc
+            </button>
+            <button onClick={() => setView('programme')} className={chipCls(view === 'programme')} aria-pressed={view === 'programme'}>
               <BookMarked className="w-3.5 h-3.5" /> Programmes
             </button>
-            <button onClick={() => setView('library')} className={chipCls(view === 'library')}>
+            <button onClick={() => setView('library')} className={chipCls(view === 'library')} aria-pressed={view === 'library'}>
               <Library className="w-3.5 h-3.5" /> Bibliothèque officielle (<span className="oa-num">{OFFICIAL_RESOURCES.length}</span>)
             </button>
           </div>
         </div>
-        <p className="text-[11px] text-slate-400">
-          Les programmes officiels de formation, reformulés en français et reliés aux simulations de la plateforme. Chaque document indique comment il a été lu (texte intégral, résumé). Cochez les compétences travaillées : votre progression reste sur votre appareil (hors ligne, sans compte).
-        </p>
       </section>
+
+      {view === 'morocco' && (
+        <MoroccoReference
+          onNavigate={onNavigate}
+          onOpenMilestones={() => {
+            setRegion('ma');
+            setPid(PROGRAMMES.find((p) => p.region === 'ma')?.id);
+            setView('programme');
+          }}
+        />
+      )}
 
       {view === 'programme' && (
         <>

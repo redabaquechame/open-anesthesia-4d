@@ -75,7 +75,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   {
     id: 'M14',
     group: 'learn',
-    title: { fr: 'Cours : le cursus complet', en: 'Courses: the full curriculum' },
+    title: { fr: 'Cours d’anesthésie-réanimation', en: 'Anesthesia and intensive care courses' },
     purpose: {
       fr: 'Apprendre pas à pas, de l’essentiel aux preuves, selon votre parcours : prédire, comprendre, calculer, manipuler les modèles du simulateur et prouver qu’on sait.',
       en: 'Learn step by step, from essentials to proofs, along your training path: predict, understand, compute, handle the simulator models and prove mastery.',
@@ -149,10 +149,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   {
     id: 'M11',
     group: 'learn',
-    title: { fr: 'Programmes officiels et bibliothèque', en: 'Official programmes and library' },
+    title: { fr: 'Référence Maroc et programmes', en: 'Morocco reference and programmes' },
     purpose: {
-      fr: 'Retrouver votre programme de formation officiel (Maroc, France, Canada/Québec, Europe), étape par étape, relié aux simulateurs et aux textes de référence.',
-      en: 'Find your official training programme (Morocco, France, Canada/Québec, Europe), stage by stage, linked to the simulators and the reference texts.',
+      fr: 'Retrouver les fiches marocaines, les repères de formation et les textes de référence (Maroc, France, Canada/Québec, Europe).',
+      en: 'Find Moroccan worksheets, training frameworks and reference texts (Morocco, France, Canada/Quebec, Europe).',
     },
     learn: [
       { fr: 'Ce que votre programme attend à chaque étape (jalons, phases, compétences)', en: 'What your programme expects at each stage (milestones, phases, competencies)' },
@@ -160,9 +160,9 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       { fr: 'Où trouver le texte officiel et les recommandations nationales', en: 'Where to find the official text and the national guidelines' },
     ],
     steps: [
-      { fr: 'Choisissez votre pays et votre programme.', en: 'Choose your country and programme.' },
+      { fr: 'Ouvrez une fiche dans Référence Maroc ou choisissez un parcours dans Programmes.', en: 'Open a worksheet in Morocco reference or choose a training pathway in Programmes.' },
       { fr: 'Ouvrez votre étape (année, jalon ou phase).', en: 'Open your stage (year, milestone or phase).' },
-      { fr: 'Pour chaque compétence, ouvrez le simulateur proposé, puis cochez-la quand vous la maîtrisez. La progression reste sur cet appareil.', en: 'For each competency, open the suggested simulator, then tick it when you master it. Progress stays on this device.' },
+      { fr: 'Cochez les compétences que vous avez travaillées. La progression reste sur cet appareil.', en: 'Mark the competencies you have practised. Progress stays on this device.' },
       { fr: 'Dans la bibliothèque, filtrez par pays ou par domaine pour lire les textes de référence.', en: 'In the library, filter by country or domain to read the reference texts.' },
     ],
     watch: [
