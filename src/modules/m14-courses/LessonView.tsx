@@ -8,9 +8,11 @@ import { DEPTH_LABEL, type Block, type Depth, type Lesson } from '../../courses/
 import { EXERCISES, fmt, isRight, parseAnswer, type Drawn } from '../../courses/exercises';
 import { EXERCISES_NEEDED, gain, lessonState, MASTERY_SHARE, recordExercise, testResult, UNAIDED_NEEDED, type LessonProgress } from '../../courses/progress';
 import { QUESTIONS } from '../../revision/questionBank';
-import { BTN, BTN_OFF, BTN_ON, JALON_TITLE, PANE, QuestionCard, sourcesOf } from '../../revision/QuestionCard';
+import { BTN, BTN_OFF, BTN_ON, JALON_TITLE, PANE, QuestionCard } from '../../revision/QuestionCard';
 import { rngFor } from '../../lesson/roomOfErrors';
 import { Lab } from './labs';
+import { SourceList } from '../../components/SourceList';
+import { ORIGIN_LABEL, originOf } from '../../standards/provenance';
 
 export type Step = 'predict' | 'learn' | 'example' | 'compute' | 'practice' | 'prove' | 'debrief';
 const STEP_LABEL: Record<Step, string> = { predict: 'Prédire', learn: 'Comprendre', example: 'Exemple', compute: 'Calculer', practice: 'Manipuler', prove: 'Prouver', debrief: 'Bilan' };
@@ -22,17 +24,19 @@ function Blocks({ blocks }: { blocks: Block[] }) {
   return (
     <ul className="space-y-3">
       {blocks.map((b) => {
-        const sources = sourcesOf(b);
+        const claims = b.claimIds.map((id) => CLAIM_BY_ID.get(id));
+        const origins = [...new Set(claims.filter((c) => !!c).map((c) => ORIGIN_LABEL[originOf(c!)]))];
         return (
           <li key={b.text} className="border-s-2 border-oa-border-strong ps-3">
             <p className="text-sm text-slate-100 leading-relaxed">{b.text}</p>
             <details className="mt-1">
               <summary className="text-[11px] text-slate-500 cursor-pointer inline-flex items-center gap-1 min-h-8">
                 <BookOpen className="w-3 h-3" /> {b.derived ? 'Raisonnement à partir des sources' : 'Source'}
+                {origins.length > 0 && <span className="text-slate-400"> · {origins.join(', ')}</span>}
               </summary>
               <div className="text-[11px] text-slate-500 space-y-0.5 break-words">
-                {sources.map((s) => <p key={s}>{s}</p>)}
-                {b.claimIds.some((id) => CLAIM_BY_ID.get(id)?.note) && <p>Réserves détaillées dans le panneau « Sources ».</p>}
+                <SourceList claims={claims} />
+                {claims.some((c) => c?.note) && <p>Réserves détaillées dans le panneau « Sources ».</p>}
               </div>
             </details>
           </li>
@@ -187,7 +191,7 @@ export function LessonView({ lesson, progress: lp, update, onTestDone, onNextLes
           <div className={`${PANE} p-4 space-y-2`}>
             <h3 className="text-sm font-semibold text-white">{lesson.worked.title}</h3>
             <ol className="space-y-1.5 list-decimal ps-5 text-sm text-slate-100">{lesson.worked.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <div className="text-[11px] text-slate-500 break-words">{sourcesOf(lesson.worked).map((s) => <p key={s}>{s}</p>)}</div>
+            <div className="text-[11px] text-slate-500 break-words"><SourceList claims={lesson.worked.claimIds.map((id) => CLAIM_BY_ID.get(id))} /></div>
           </div>
           <Continue from="example" />
         </div>

@@ -10,6 +10,8 @@ import { GROUPS, MODULE_GUIDES, type RoomId } from '../standards/moduleGuides';
 const HomeHero3D = lazy(() => import('./HomeHero3D').then((m) => ({ default: m.HomeHero3D })));
 // Results table of `npm run benchmark`, loaded only when the learner opens it.
 const BenchmarkPanel = lazy(() => import('./BenchmarkPanel').then((m) => ({ default: m.BenchmarkPanel })));
+// Who wrote it, who reviewed it, where the texts come from: pulls every claim, so loaded on demand.
+const TransparencyPanel = lazy(() => import('./TransparencyPanel').then((m) => ({ default: m.TransparencyPanel })));
 
 interface Props {
   locale: LocaleCode;
@@ -102,6 +104,7 @@ const ROOM_FOCUS: Partial<Record<RoomId, string>> = { procedures: 'object-left',
  */
 export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onTeacher }: Props) {
   const [bench, setBench] = useState(false);
+  const [transparency, setTransparency] = useState(false);
   const fr = locale !== 'en-INT';
   const L = (f: string, e: string) => (fr ? f : e);
   const T = (x: { fr: string; en: string }) => (fr ? x.fr : x.en);
@@ -317,6 +320,19 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
                 {p.flag} {p.label}
               </button>
             ))}
+          </div>
+        </details>
+
+        <details className="border border-oa-hairline rounded bg-oa-surface" onToggle={(e) => (e.currentTarget.open ? setTransparency(true) : undefined)}>
+          <summary className="min-h-11 px-4 py-2 flex items-center text-sm text-oa-text-dim hover:text-white cursor-pointer">
+            Qui a écrit, qui a relu, d’où viennent les textes
+          </summary>
+          <div className="px-4 pb-4">
+            {transparency && (
+              <Suspense fallback={<p className="text-xs text-slate-500">Chargement…</p>}>
+                <TransparencyPanel />
+              </Suspense>
+            )}
           </div>
         </details>
 

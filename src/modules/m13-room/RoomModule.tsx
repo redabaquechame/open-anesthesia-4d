@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, BookOpen, CheckCircle2, Copy, Printer, RotateCcw, SearchCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Copy, Printer, RotateCcw, SearchCheck, XCircle } from 'lucide-react';
 import type { LocaleCode } from '../../standards/clinicalStandards';
 import { CLAIMS } from '../../standards/claimRegistry';
-import { buildScenario, CHECKS, grade, PASS_SHARE, STATIONS, type Check, type Decisions, type StationId } from '../../lesson/roomOfErrors';
+import { SourceList } from '../../components/SourceList';
+import { buildScenario, CHECKS, grade, PASS_SHARE, STATIONS, type Decisions, type StationId } from '../../lesson/roomOfErrors';
 
 const PANE = 'bg-oa-surface border border-oa-hairline rounded';
 const BTN = 'px-3 py-2 rounded border text-sm transition-colors min-h-11 disabled:opacity-40';
@@ -22,10 +23,6 @@ function seedFromHash(): number | null {
   return m ? Number(m[1]) : null;
 }
 const randomSeed = () => 1 + Math.floor(Math.random() * 9999);
-
-function sourcesOf(c: Check): string[] {
-  return [...new Set(c.claimIds.map((id) => CLAIMS.find((x) => x.id === id)?.source).filter((s): s is string => !!s && !/as above/i.test(s)))];
-}
 
 export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
   const [seed, setSeed] = useState<number>(() => seedFromHash() ?? randomSeed());
@@ -235,9 +232,7 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
                     <p className="text-slate-100">{scenario.observations[id].text}</p>
                     <p className="text-slate-300">Attendu : {c.criterion}</p>
                     <p className="text-amber-200">{c.consequence}</p>
-                    {sourcesOf(c).map((s) => (
-                      <p key={s} className="text-slate-500 flex gap-1"><BookOpen className="w-3 h-3 shrink-0 mt-0.5" /> {s}</p>
-                    ))}
+                    <SourceList claims={c.claimIds.map((cid) => CLAIMS.find((x) => x.id === cid))} />
                   </li>
                 );
               })}

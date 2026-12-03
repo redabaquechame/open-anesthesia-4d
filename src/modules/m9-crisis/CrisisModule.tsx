@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, CheckCircle2, Clock, EyeOff, Minus, Pause, Play, Plus, RotateCcw, XCircle } from 'lucide-react';
+import { SourceList } from '../../components/SourceList';
 import type { LocaleCode } from '../../standards/clinicalStandards';
 import { CLAIMS } from '../../standards/claimRegistry';
 import { CLAIM_FR } from '../../standards/claimFr';
@@ -382,7 +383,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
                         <span>
                           <span className="font-mono text-slate-400">{fmtTime(ti.tSec)} · </span>
                           <span className="text-slate-100">{T(ti.text)}</span>
-                          {src && <span className="block text-[10px] text-slate-500">{src.status === 'sourced' ? '✓ ' : '⚠ '}{src.source ?? src.note}</span>}
+                          {src && <div className="mt-0.5"><SourceList claims={[src]} /></div>}
                         </span>
                       </li>
                     );
@@ -404,7 +405,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
                         {d && <span className="font-mono text-slate-400"> @ {fmtTime(d.tSec)}{d.late ? L(' (tardif)', ' (late)') : ''}</span>}
                         {a.detail && <span className="block text-slate-400">{T(a.detail)}</span>}
                         {formatDose(a.dose, weightKg, T) && <span className="block font-mono text-amber-300/90">{formatDose(a.dose, weightKg, T)}</span>}
-                        {src && <span className="block text-[10px] text-slate-500">{src.status === 'sourced' ? '✓ ' : '⚠ '}{src.source ?? src.note}</span>}
+                        {src && <div className="mt-0.5"><SourceList claims={[src]} /></div>}
                       </span>
                     </li>
                   );
