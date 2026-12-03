@@ -19,13 +19,15 @@ export interface RoutineSheet {
   /** Plain remark comparing two sourced lines; holds no number that is not in the lines. */
   compare?: string;
   /** Where to practise it in the platform. */
-  practice?: { module: AppModuleId; label: string };
+  practice?: { module: AppModuleId; label: string; /** Crisis scenario to open when module is M9. */ crisis?: string };
 }
 
 export const ROUTINE_GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Avant l’intervention', ids: ['checklist', 'jeune', 'antibioprophylaxie'] },
   { title: 'Pendant l’intervention', ids: ['bradycardie', 'tachycardie', 'sedation'] },
-  { title: 'Après l’intervention', ids: ['nvpo', 'respiratoire-postop', 'transport'] },
+  { title: 'Après l’intervention', ids: ['douleur-postop', 'nvpo', 'respiratoire-postop', 'transport'] },
+  { title: 'Sang et anticoagulants', ids: ['pbm', 'transfusion-massive', 'anticoagulants'] },
+  { title: 'Obstétrique', ids: ['preeclampsie', 'intubation-obstetrique'] },
 ];
 
 const FES = 'ma-fes-aides-cognitives';
@@ -126,6 +128,109 @@ export const ROUTINE_SHEETS: RoutineSheet[] = [
       },
     ],
     practice: { module: 'M5', label: 'Curares et TOF : atteindre un TOF ≥ 0,9' },
+  },
+  {
+    id: 'douleur-postop',
+    title: 'Douleur postopératoire',
+    when: 'De la consultation à l’ordonnance de sortie (référentiel marocain d’orthopédie).',
+    sections: [
+      {
+        title: 'Au Maroc (SMAR–SMACOT 2018)',
+        lines: [
+          { resource: 'ma-smaar-dpo-ortho-2018', startsWith: 'Évaluer la douleur' },
+          { resource: 'ma-smaar-dpo-ortho-2018', startsWith: 'Doses maximales' },
+          { resource: 'ma-smaar-dpo-ortho-2018', startsWith: 'Au bloc, en plus de l’ALR' },
+          { resource: 'ma-smaar-dpo-ortho-2018', startsWith: 'ALR selon la chirurgie' },
+          { resource: 'ma-smaar-dpo-ortho-2018', startsWith: 'Ordonnance de sortie' },
+        ],
+      },
+    ],
+    practice: { module: 'M6', label: 'Échographie : s’entraîner aux blocs' },
+  },
+  {
+    id: 'pbm',
+    title: 'Épargne sanguine (Patient Blood Management)',
+    when: 'Chirurgie hémorragique programmée : avant, pendant et après.',
+    sections: [
+      {
+        title: 'Au Maroc (référentiel PBM SMAAR, orthopédie)',
+        lines: [
+          { resource: 'ma-smaar-pbm-ortho', startsWith: 'Anémie préopératoire' },
+          { resource: 'ma-smaar-pbm-ortho', startsWith: 'Acide tranexamique' },
+          { resource: 'ma-smaar-pbm-ortho', startsWith: 'Stratégie transfusionnelle' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'transfusion-massive',
+    title: 'Transfusion massive (traumatisme grave)',
+    when: 'Choc hémorragique du polytraumatisé.',
+    sections: [
+      {
+        title: 'Au Maroc (protocole SMAAR)',
+        lines: [
+          { resource: 'ma-smaar-transfusion-massive', startsWith: 'Déclenchement' },
+          { resource: 'ma-smaar-transfusion-massive', startsWith: 'T30' },
+          { resource: 'ma-smaar-transfusion-massive', startsWith: 'Cibles' },
+        ],
+      },
+      { title: 'Objectifs transfusionnels (QRH)', lines: [{ claim: 'cr-qrh-3-2-transfusion-goals' }] },
+    ],
+    practice: { module: 'M9', label: 'Salle de crise : choc hémorragique', crisis: 'bleeding' },
+  },
+  {
+    id: 'anticoagulants',
+    title: 'Hémorragie et réversion sous anticoagulants',
+    when: 'Saignement grave ou chirurgie urgente sous AVK, héparine ou AOD.',
+    sections: [
+      {
+        title: 'Au Maroc (SMAAR 2019)',
+        lines: [
+          { resource: 'ma-smaar-anticoag-2019', startsWith: 'Hémorragie majeure' },
+          { resource: 'ma-smaar-anticoag-2019', startsWith: 'Mesures générales' },
+          { resource: 'ma-smaar-anticoag-2019', startsWith: 'AVK et hémorragie grave' },
+          { resource: 'ma-smaar-anticoag-2019', startsWith: 'AVK, surdosage' },
+          { resource: 'ma-smaar-anticoag-2019', startsWith: 'Héparines' },
+          { resource: 'ma-smaar-anticoag-2019', startsWith: 'AOD :' },
+          { resource: 'ma-smaar-anticoag-2019', startsWith: 'Chirurgie urgente sous AOD' },
+          { resource: 'ma-smaar-anticoag-2019', startsWith: 'Reprise de l’anticoagulant' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'preeclampsie',
+    title: 'Pré-éclampsie sévère',
+    when: 'Hypertension de la grossesse avec signes de gravité.',
+    sections: [
+      {
+        title: 'Au Maroc',
+        lines: [
+          { resource: 'ma-preeclampsie', startsWith: '2e cause de mortalité' },
+          { resource: 'ma-preeclampsie', startsWith: 'Forme sévère' },
+          { resource: 'ma-preeclampsie', startsWith: 'Sulfate de magnésium' },
+        ],
+      },
+    ],
+    practice: { module: 'M9', label: 'Salle de crise : éclampsie', crisis: 'eclampsia' },
+  },
+  {
+    id: 'intubation-obstetrique',
+    title: 'Intubation en obstétrique (césarienne sous AG)',
+    when: 'Anesthésie générale de la femme enceinte.',
+    sections: [
+      {
+        title: 'Au Maroc (SMAAR 2018)',
+        lines: [
+          { resource: 'ma-smaar-id-obst-2018', startsWith: 'Rocuronium' },
+          { resource: 'ma-smaar-id-obst-2018', startsWith: 'Proclive' },
+          { resource: 'ma-smaar-id-obst-2018', startsWith: 'Vidéolaryngoscope' },
+          { resource: 'ma-smaar-id-obst-2018', startsWith: 'Impossible d’intuber' },
+        ],
+      },
+    ],
+    practice: { module: 'M9', label: 'Salle de crise : intubation impossible (CICO)', crisis: 'cico' },
   },
   {
     id: 'transport',

@@ -54,7 +54,14 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
   return (
     <main className="flex-1 w-full max-w-[900px] mx-auto px-4 py-6 text-slate-200">
       {openRoutine ? (
-        <RoutineSheetView s={openRoutine} onBack={() => setOpenId(null)} onPractice={(m) => onNavigate?.(m)} />
+        <RoutineSheetView
+          s={openRoutine}
+          onBack={() => setOpenId(null)}
+          onPractice={(m) => {
+            if (openRoutine.practice?.crisis) requestCrisis(openRoutine.practice.crisis);
+            onNavigate?.(m);
+          }}
+        />
       ) : !open ? (
         <>
           <h1 className="text-2xl font-semibold text-white">Protocoles</h1>
@@ -114,7 +121,7 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
           </ul>
           {list.length === 0 && routine.length === 0 && <p className="mt-3 text-sm text-oa-text-dim">Aucune fiche ne correspond.</p>}
           <p className="mt-6 text-[12px] text-oa-text-muted">
-            D’autres fiches arrivent : douleur postopératoire, transfusion, anticoagulants, hémorragie du post-partum (SMAAR).
+            Les fiches suivent les textes marocains ouverts (SMAAR, CHU Hassan II de Fès, AMMPS), puis français et internationaux. Une fiche manque ? Notez le protocole de votre service dans « Dans mon service ».
           </p>
         </>
       ) : (

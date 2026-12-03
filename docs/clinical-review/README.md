@@ -23,7 +23,7 @@ Generated 2026-12-03. One checklist per module; each takes about an hour.
 | [M8 — Bronchoscopy & double-lumen tube](M8.md) | 17 | 10 | 0 | 7 |
 | [M9 — Crisis management](M9.md) | 38 | 31 | 0 | 7 |
 | [M10 — Pre-operative assessment](M10.md) | 11 | 10 | 0 | 1 |
-| [M11 — Official curriculum & library](M11.md) | 72 | 72 | 0 | 0 |
+| [M11 — Official curriculum & library](M11.md) | 75 | 75 | 0 | 0 |
 | [Cours — Les halogénés et le protoxyde d’azote](cours-volatils.md) | 55 | 55 | 0 | 0 |
 | [Cours — L’anesthésie intraveineuse](cours-iv.md) | 48 | 48 | 0 | 0 |
 | [Cours — Conduire une anesthésie générale](cours-deroulement.md) | 56 | 56 | 0 | 0 |
