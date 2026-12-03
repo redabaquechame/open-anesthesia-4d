@@ -44,7 +44,7 @@ export interface Lesson {
 
 export type Track = 'IAR' | 'MAR';
 export const TRACK_LABEL: Record<Track, string> = {
-  IAR: 'Infirmier(e) anesthésiste',
+  IAR: 'Étudiant(e) en anesthésie-réanimation',
   MAR: 'Résident(e) en anesthésie-réanimation',
 };
 

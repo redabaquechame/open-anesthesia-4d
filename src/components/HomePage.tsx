@@ -41,8 +41,8 @@ interface Profile {
 const PROFILES: Profile[] = [
   {
     id: 'iar',
-    title: 'Infirmier(e) anesthésiste',
-    body: 'Étudiant(e) ISPITS ou IAR en poste. Commencez par vérifier la salle et l’appareil avant l’induction, puis comprenez le circuit et entraînez-vous aux crises du bloc.',
+    title: 'Étudiant(e) en anesthésie-réanimation',
+    body: 'ISPITS, option anesthésie-réanimation. Commencez par vérifier la salle et l’appareil avant l’induction, puis comprenez le circuit et entraînez-vous aux crises du bloc.',
     Icon: Syringe,
     actions: [
       { label: 'Chambre des erreurs : vérifier la salle et la machine', target: 'M13' },

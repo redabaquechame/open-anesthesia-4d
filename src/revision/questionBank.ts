@@ -101,7 +101,7 @@ export const TOPIC_LABEL: Record<Topic, string> = {
 };
 
 export const AUDIENCE_LABEL: Record<Audience, string> = {
-  iar: 'Infirmier(e) anesthésiste',
+  iar: 'Étudiant(e) en anesthésie',
   mar: 'Résident(e)',
   concours: 'Concours',
 };
