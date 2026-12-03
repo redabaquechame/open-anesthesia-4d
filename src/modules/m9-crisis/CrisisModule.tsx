@@ -220,6 +220,12 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
         {/* Monitor (always sweeping, so the screen is never dead before Start) */}
         <div className="bg-black border border-oa-hairline rounded p-1.5">
           <PatientMonitor vitals={v} running={running} alarms={alarm} limits={LIMITS} rhythmLabel={rhythmText[v.rhythm]} fr={fr} />
+          <p className="mt-1.5 px-1 text-[10px] leading-snug text-amber-200/90" data-testid="m9-guided-label">
+            {L(
+              'Scénario guidé : les constantes suivent un script (elles glissent vers des valeurs cibles fixées par le scénario selon vos actions). Ce n’est pas un modèle physiologique du patient.',
+              'Guided scenario: vital signs follow a script (they move towards targets set by the scenario according to your actions). This is not a physiological model of the patient.',
+            )}
+          </p>
           <div className="grid grid-cols-4 gap-1.5 mt-1.5">
             {[
               { k: 'hr', label: L('Tendance FC', 'HR trend'), color: '#00e676', series: trend.map((x) => x.hr), min: 0, max: 200 },

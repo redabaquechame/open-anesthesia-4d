@@ -21,7 +21,7 @@ export const CRISES_EXERCISES: Record<string, Exercise> = {
       }
       const v = 12 * w;
       return {
-        question: `Même patient de ${w} kg. Fiche QRH 3-10 : dose cumulée maximale d’émulsion lipidique de 12 mL/kg. Volume maximal cumulé, en mL ?`,
+        question: `Patient de ${w} kg. Fiche QRH 3-10 : dose cumulée maximale d’émulsion lipidique de 12 mL/kg. Volume maximal cumulé, en mL ?`,
         answer: v, unit: 'mL', tolerance: 5,
         formula: 'Dose cumulée maximale (mL) = 12 mL/kg × poids (kg)',
         solution: `12 × ${w} = ${fmt(v)} mL (840 mL pour 70 kg).`,
@@ -40,7 +40,7 @@ export const CRISES_EXERCISES: Record<string, Exercise> = {
         question: `Notice américaine de la lidocaïne, adulte sain de ${w} kg, ${adr ? 'avec' : 'sans'} épinéphrine : dose individuelle maximale de ${fmt(perKg, adr ? 0 : 1)} mg/kg et, en général, pas plus de ${cap} mg. Dose maximale à retenir, en mg ?`,
         answer: v, unit: 'mg', tolerance: 5,
         formula: `Dose maximale = ${fmt(perKg, adr ? 0 : 1)} mg/kg × poids, plafonnée à ${cap} mg`,
-        solution: `${fmt(perKg, adr ? 0 : 1)} × ${w} = ${fmt(perKg * w)} mg ; le plafond de ${cap} mg ${perKg * w > cap ? 'est plus bas : on retient ' + cap : 'n’est pas atteint'} → ${fmt(v)} mg. À 1 % (10 mg/mL), cela fait ${fmt(v / 10, 1)} mL.`,
+        solution: `${fmt(perKg, adr ? 0 : 1)} × ${w} = ${fmt(perKg * w)} mg ; le plafond de ${cap} mg ${perKg * w > cap ? 'est plus bas : on retient ' + cap : 'n’est pas atteint'} → ${fmt(v)} mg. À 1 % (10 mg/mL), cela fait ${fmt(v / 10, 1)} mL. Ce sont les valeurs de la notice américaine : les notices française et marocaine fixent des limites par technique, et c’est la notice du produit utilisé qui s’applique.`,
       };
     },
   },
