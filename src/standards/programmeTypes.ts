@@ -14,7 +14,7 @@ export type RegionId = 'ma' | 'fr' | 'ca' | 'eu' | 'int';
 
 export type Reading = 'texte intégral' | 'résumé' | 'synthèse' | 'non ouvert';
 
-export type AppModuleId = 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14';
+export type AppModuleId = 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15';
 
 export interface ProgrammeItem {
   id: string;

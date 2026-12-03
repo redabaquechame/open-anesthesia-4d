@@ -6,6 +6,7 @@
 import { CLAIMS } from '../../src/standards/claimRegistry';
 import { EVIDENCE_REGISTRY } from '../../src/evidence/evidenceRegistry';
 import { CRISES } from '../../src/modules/m9-crisis/crisisProtocols';
+import { protocolStages } from '../../src/modules/m15-protocols/protocolStages';
 import { computeDose, doAction, modelSequence, orderAgreement, startRun, stepRun } from '../../src/modules/m9-crisis/crisisEngine';
 import { CASES, FASTING, SCORES } from '../../src/modules/m10-preop/preopScores';
 import { bandFor, scoreTotal } from '../../src/modules/m10-preop/preopMath';
@@ -70,6 +71,11 @@ export function runCrisisPreopChecks(check: Check) {
 
   // The home page « Votre entraînement » says « sur 8 »: keep it in step with the crisis list.
   check('M9: 8 crisis scenarios (HomePage « sur 8 » text)', CRISES.length === 8, `${CRISES.length}`);
+  for (const p of CRISES) {
+    const shown = protocolStages(p).flatMap((s) => s.actions.map((a) => a.id));
+    const once = shown.length === p.actions.length && new Set(shown).size === p.actions.length;
+    check(`M15 ${p.id}: the protocol sheet shows every step once`, once, `${shown.length}/${p.actions.length}`);
+  }
   // ── M9 order scoring: steps of one stage are unordered (the LAST error found on 2026-12-03:
   // airway + benzodiazepine before the lipid bolus must not be marked wrong); the guideline order scores 100 %.
   for (const p of CRISES) {

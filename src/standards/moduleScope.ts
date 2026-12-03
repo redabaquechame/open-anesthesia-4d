@@ -78,6 +78,13 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
       en: 'Scores on fictional cases; fasting limited to adults having elective surgery.',
     },
   },
+  M15: {
+    status: 'prototype',
+    notModelled: {
+      fr: 'Fiches tirées des aides cognitives SFAR et des textes marocains déjà vérifiés pour la salle de crise ; non relues par un clinicien. Les protocoles courants (antibioprophylaxie, jeûne, douleur…) arrivent.',
+      en: 'Sheets drawn from the SFAR cognitive aids and Moroccan texts already checked for the crisis room; not reviewed by a clinician. Routine protocols (antibiotic prophylaxis, fasting, pain…) are coming.',
+    },
+  },
   M14: {
     status: 'prototype',
     notModelled: {

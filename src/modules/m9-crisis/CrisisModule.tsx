@@ -6,7 +6,7 @@ import { CLAIMS } from '../../standards/claimRegistry';
 import { CLAIM_FR } from '../../standards/claimFr';
 import { EVIDENCE_REGISTRY } from '../../evidence/evidenceRegistry';
 import type { CrisisProtocol, Txt, Vitals } from './crisisTypes';
-import { recordCrisis, takeRequestedCrisis } from '../../utils/practiceLog';
+import { clearRequestedCrisis, peekRequestedCrisis, recordCrisis } from '../../utils/practiceLog';
 import { buildDebrief, doAction, formatDose, guidelinePhases, startRun, stepRun, type CrisisRun } from './crisisEngine';
 import { CRISES } from './crisisProtocols';
 import { PatientMonitor } from '../../components/PatientMonitor';
@@ -53,7 +53,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
 
   const [mode, setMode] = useState<Mode>('guided');
   const [crisisId, setCrisisId] = useState(() => {
-    const asked = takeRequestedCrisis();
+    const asked = peekRequestedCrisis();
     return CRISES.some((c) => c.id === asked) ? (asked as string) : CRISES[0].id;
   });
   const [weightKg, setWeightKg] = useState(() => (CRISES.find((c) => c.id === crisisId) ?? CRISES[0]).caseWeightKg);
@@ -67,6 +67,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
   const [run, setRun] = useState<CrisisRun>(() => startRun(protocol));
   const [trend, setTrend] = useState<Vitals[]>([]);
   const runRef = useRef(run);
+  useEffect(() => clearRequestedCrisis(), []);
   runRef.current = run;
 
   const reset = (nextId = crisisId, nextMode = mode) => {
