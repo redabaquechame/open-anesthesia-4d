@@ -14,7 +14,7 @@ Generated 2026-12-03. One checklist per module; each takes about an hour.
 
 | Checklist | Claims | Sourced | To verify | Illustrative |
 |---|---|---|---|---|
-| [M1 + M2 — Anaesthesia workstation, ventilation & capnography](M1-M2.md) | 27 | 17 | 2 | 8 |
+| [M1 + M2 — Anaesthesia workstation, ventilation & capnography](M1-M2.md) | 28 | 18 | 2 | 8 |
 | [M3 — Volatile agents, low flow & climate](M3.md) | 16 | 10 | 1 | 5 |
 | [M4 — Propofol / remifentanil TCI, EEG & BIS](M4.md) | 14 | 6 | 4 | 4 |
 | [M5 — Neuromuscular monitoring & reversal](M5.md) | 11 | 9 | 0 | 2 |
@@ -23,7 +23,7 @@ Generated 2026-12-03. One checklist per module; each takes about an hour.
 | [M8 — Bronchoscopy & double-lumen tube](M8.md) | 17 | 10 | 0 | 7 |
 | [M9 — Crisis management](M9.md) | 38 | 31 | 0 | 7 |
 | [M10 — Pre-operative assessment](M10.md) | 11 | 10 | 0 | 1 |
-| [M11 — Official curriculum & library](M11.md) | 68 | 68 | 0 | 0 |
+| [M11 — Official curriculum & library](M11.md) | 69 | 69 | 0 | 0 |
 | [Cours — Les halogénés et le protoxyde d’azote](cours-volatils.md) | 55 | 55 | 0 | 0 |
 | [Cours — L’anesthésie intraveineuse](cours-iv.md) | 48 | 48 | 0 | 0 |
 | [Cours — Conduire une anesthésie générale](cours-deroulement.md) | 56 | 56 | 0 | 0 |
