@@ -9,6 +9,7 @@ export const ALARM_LABELS: Record<string, { fr: string; en: string }> = {
   HIGH_AIRWAY_PRESSURE: { fr: 'Pression haute', en: 'High airway pressure' },
   HIGH_EtCO2: { fr: 'EtCO₂ haute', en: 'High EtCO₂' },
   LOW_EtCO2: { fr: 'EtCO₂ basse', en: 'Low EtCO₂' },
+  LOW_MINUTE_VOLUME: { fr: 'Volume minute bas', en: 'Low minute volume' },
   HIGH_FiCO2: { fr: 'CO₂ inspiré', en: 'Inspired CO₂' },
   LOW_FiO2: { fr: 'FiO₂ basse', en: 'Low FiO₂' },
   RESERVOIR_EMPTY: { fr: 'Soufflet / ballon vide', en: 'Bellows / bag empty' },

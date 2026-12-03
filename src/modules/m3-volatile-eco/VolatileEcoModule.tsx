@@ -421,7 +421,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
                 }}
                 className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5"
               >
-                {(Object.keys(VOLATILE_AGENTS) as VolatileAgentId[]).map((a) => (
+                {(Object.keys(VOLATILE_AGENTS) as VolatileAgentId[]).filter((a) => VOLATILE_AGENTS[a].onMachine).map((a) => (
                   <option key={a} value={a}>{agentName(a)}</option>
                 ))}
               </select>

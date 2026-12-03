@@ -9,6 +9,14 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
     claim: 'Poumons modélisés en deux compartiments parallèles (C/2 chacun ; résistance du second augmentée par l’hétérogénéité du bronchospasme).',
     note: 'Structure du modèle du simulateur, pas un jeu de paramètres publié.',
   },
+  'm1-vaporizer-dial-max': {
+    claim: 'Graduation maximale de l’évaporateur : sévoflurane 8 %, desflurane 18 % (évaporateur électronique chauffé), isoflurane et halothane 5 %. L’enflurane n’est plus proposé sur l’appareil.',
+    note: 'De mémoire : à vérifier dans les manuels Dräger Vapor 2000/3000, D-Vapor et GE Tec 7/Tec 6.',
+  },
+  'm1-mv-alarm': {
+    claim: 'Alarme de volume minute bas quand le volume minute expiré tombe sous la moitié du volume minute réglé.',
+    note: 'Modèle du simulateur : sur un vrai poste, la limite basse du VM est réglée par l’utilisateur (ou par l’appareil d’après les réglages).',
+  },
   'm1-bellows-fgf': {
     claim: 'Avec les ventilateurs à soufflet, le gaz frais s’ajoute au volume courant délivré ; ce n’est pas le cas d’un piston avec découplage du gaz frais.',
   },

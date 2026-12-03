@@ -180,39 +180,49 @@ export function BedsideMonitorCanvas({ snapshot, showEquationZones, projectorMod
       {/* Live Vitals Strip */}
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 p-2.5 bg-oa-surface2 border-b border-slate-800 font-mono">
         <div className="bg-slate-900/90 rounded-lg p-1.5 border border-amber-500/20">
-          <div className="text-[10px] text-amber-400">Paw</div>
+          <div className="text-[10px] text-amber-400">{fr ? 'Pcrête / PEP' : 'Ppeak / PEEP'}</div>
           <div className={`${big} text-amber-300`}>
-            {snapshot ? snapshot.pawCmH2O.toFixed(1) : '--'}
-            <span className="text-[10px] font-normal text-slate-400 ml-0.5">cmH2O</span>
+            {snapshot ? Math.round(snapshot.peakPawCmH2O) : '--'}
+            <span className="text-xs text-amber-200/80">/{snapshot ? Math.round(snapshot.peepBaseCmH2O) : '--'}</span>
+            <span className="text-[10px] font-normal text-slate-400 ml-0.5">cmH₂O</span>
           </div>
         </div>
         <div className="bg-slate-900/90 rounded-lg p-1.5 border border-cyan-500/20">
-          <div className="text-[10px] text-cyan-400">{fr ? 'Vt délivré' : 'Vt delivered'}</div>
+          <div className="text-[10px] text-cyan-400">{fr ? 'Vte / VM' : 'VTe / MV'}</div>
           <div className={`${big} text-cyan-300`}>
             {snapshot ? snapshot.deliveredVtMl : '--'}
-            <span className="text-[10px] font-normal text-slate-400 ml-0.5">mL</span>
+            <span className="text-xs text-cyan-200/80">/{snapshot ? snapshot.minuteVolumeLpm.toFixed(1) : '--'}</span>
+            <span className="text-[10px] font-normal text-slate-400 ml-0.5">mL / L·min⁻¹</span>
           </div>
         </div>
         <div className="bg-slate-900/90 rounded-lg p-1.5 border border-slate-700">
-          <div className="text-[10px] text-slate-300">EtCO2 / FiCO2</div>
+          <div className="text-[10px] text-slate-300">EtCO₂ / FiCO₂</div>
           <div className={`${big} text-white`}>
             {snapshot ? Math.round(snapshot.etco2MmHg) : '--'}
             <span className="text-rose-400 text-xs ml-1">/{snapshot ? Math.round(snapshot.fico2MmHg) : 0}</span>
           </div>
         </div>
         <div className="bg-slate-900/90 rounded-lg p-1.5 border border-sky-500/20">
-          <div className="text-[10px] text-sky-400">FiO2</div>
+          <div className="text-[10px] text-sky-400">FiO₂</div>
           <div className={`${big} text-sky-300`}>{snapshot ? Math.round(snapshot.circuitFiO2Pct) : '--'}%</div>
         </div>
         <div className="bg-slate-900/90 rounded-lg p-1.5 border border-yellow-500/20">
-          <div className="text-[10px] text-yellow-400">Agent</div>
+          <div className="text-[10px] text-yellow-400">{fr ? 'Fi agent' : 'Fi agent'}</div>
           <div className={`${big} text-yellow-300`}>{snapshot ? snapshot.circuitAgentPct.toFixed(1) : '--'}%</div>
         </div>
         <div className="bg-slate-900/90 rounded-lg p-1.5 border border-purple-500/20">
-          <div className="text-[10px] text-purple-400">Argon</div>
-          <div className={`${big} text-purple-300`}>{snapshot ? snapshot.circuitArgonPct.toFixed(1) : '0.0'}%</div>
+          <div className="text-[10px] text-slate-300">N₂O</div>
+          <div className={`${big} text-slate-200`}>{snapshot ? Math.round(snapshot.circuitN2OPct) : '--'}%</div>
         </div>
       </div>
+
+      {snapshot && snapshot.circuitArgonPct >= 1 && (
+        <div className="px-3 py-1 text-[10px] text-purple-300 bg-oa-surface2 border-b border-slate-800">
+          {fr
+            ? `Argon dans le circuit (calculé par le simulateur ; un moniteur de gaz standard ne l’affiche pas) : ${snapshot.circuitArgonPct.toFixed(1)} %`
+            : `Argon in the circuit (computed by the simulator; a standard gas monitor does not show it): ${snapshot.circuitArgonPct.toFixed(1)}%`}
+        </div>
+      )}
 
       {/* Active Alarms Ribbon */}
       {snapshot && snapshot.alarms.length > 0 && (

@@ -102,6 +102,10 @@ export interface VolatileAgentSpec {
   name: string;
   /** ISO 5360 agent-specific vaporizer / filler colour */
   iso5360ColorHex: string;
+  /** Highest mark on the agent's vaporiser dial, vol % (claim m1-vaporizer-dial-max, from memory: VERIFY against the manufacturers' manuals). */
+  dialMaxPct: number;
+  /** Still marketed and offered on the machine (enflurane is kept for reference data only). */
+  onMachine: boolean;
   /** MAC in O2, adult ~40–45 years, vol % — US labels (checked 2026-11-27, claim m3-mac) */
   macPct: number;
   /** Blood:gas at 37 °C — US labels (claim m3-blood-gas) */
@@ -126,31 +130,31 @@ export const VOLATILE_AGENT_DATA_UNVERIFIED = true;
 
 export const VOLATILE_AGENTS: Record<VolatileAgentId, VolatileAgentSpec> = {
   sevoflurane: {
-    id: 'sevoflurane', name: 'Sevoflurane', iso5360ColorHex: '#facc15', macPct: 2.1, bloodGasPartition: 0.65,
+    id: 'sevoflurane', name: 'Sevoflurane', iso5360ColorHex: '#facc15', dialMaxPct: 8, onMachine: true, macPct: 2.1, bloodGasPartition: 0.65,
     brainBloodPartition: 1.7, muscleBloodPartition: 3.1, fatBloodPartition: 48,
     svpMmHgAt20C: 157, vaporMlPerLiquidMl: 183, liquidDensityGPerMl: 1.52,
     gwp100: { IPCC_AR6: 195, SULBAEK_ANDERSEN_2012: 130 },
   },
   desflurane: {
-    id: 'desflurane', name: 'Desflurane', iso5360ColorHex: '#2563eb', macPct: 6.0, bloodGasPartition: 0.424,
+    id: 'desflurane', name: 'Desflurane', iso5360ColorHex: '#2563eb', dialMaxPct: 18, onMachine: true, macPct: 6.0, bloodGasPartition: 0.424,
     brainBloodPartition: 1.29, muscleBloodPartition: 2.0, fatBloodPartition: 27,
     svpMmHgAt20C: 669, vaporMlPerLiquidMl: 210, liquidDensityGPerMl: 1.465,
     gwp100: { IPCC_AR6: 2590, SULBAEK_ANDERSEN_2012: 2540 },
   },
   isoflurane: {
-    id: 'isoflurane', name: 'Isoflurane', iso5360ColorHex: '#9333ea', macPct: 1.15, bloodGasPartition: 1.43,
+    id: 'isoflurane', name: 'Isoflurane', iso5360ColorHex: '#9333ea', dialMaxPct: 5, onMachine: true, macPct: 1.15, bloodGasPartition: 1.43,
     brainBloodPartition: 1.57, muscleBloodPartition: 4.0, fatBloodPartition: 45,
     svpMmHgAt20C: 238, vaporMlPerLiquidMl: 195, liquidDensityGPerMl: 1.5,
     gwp100: { IPCC_AR6: 539, SULBAEK_ANDERSEN_2012: 510 },
   },
   halothane: {
-    id: 'halothane', name: 'Halothane', iso5360ColorHex: '#dc2626', macPct: 0.76, bloodGasPartition: 2.5,
+    id: 'halothane', name: 'Halothane', iso5360ColorHex: '#dc2626', dialMaxPct: 5, onMachine: true, macPct: 0.76, bloodGasPartition: 2.5,
     brainBloodPartition: 1.94, muscleBloodPartition: 3.5, fatBloodPartition: 60,
     svpMmHgAt20C: 243, vaporMlPerLiquidMl: 228, liquidDensityGPerMl: 1.875,
     gwp100: { IPCC_AR6: null, SULBAEK_ANDERSEN_2012: null },
   },
   enflurane: {
-    id: 'enflurane', name: 'Enflurane', iso5360ColorHex: '#f97316', macPct: 1.68, bloodGasPartition: 1.91,
+    id: 'enflurane', name: 'Enflurane', iso5360ColorHex: '#f97316', dialMaxPct: 5, onMachine: false, macPct: 1.68, bloodGasPartition: 1.91,
     brainBloodPartition: 1.4, muscleBloodPartition: 1.7, fatBloodPartition: 36,
     svpMmHgAt20C: 175, vaporMlPerLiquidMl: 198, liquidDensityGPerMl: 1.52,
     gwp100: { IPCC_AR6: 654, SULBAEK_ANDERSEN_2012: null },

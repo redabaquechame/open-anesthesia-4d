@@ -97,6 +97,10 @@ export interface SimulationSnapshot {
   elasticPressureCmH2O: number;
   lungVolumeMl: number;
   deliveredVtMl: number;
+  /** Peak airway pressure of the last breath (cmH2O). */
+  peakPawCmH2O: number;
+  /** Expired minute volume of the last breath × set rate (L/min). */
+  minuteVolumeLpm: number;
   capnoMmHg: number;
   etco2MmHg: number;
   fico2MmHg: number;
@@ -580,6 +584,8 @@ export class CircuitLungKernel {
       if (this.lastPeakPaw > 35) alarms.push('HIGH_AIRWAY_PRESSURE');
       if (this.lastEtco2 > 50) alarms.push('HIGH_EtCO2');
       if (this.lastEtco2 < 20 && this.lastDeliveredVt >= 100) alarms.push('LOW_EtCO2');
+      // Simulator model (claim m1-mv-alarm): low minute-volume alarm below half the set minute volume.
+      if (!spont && (this.lastDeliveredVt * clamp(p.rrBpm, 4, 60)) < 0.5 * p.vtMl * clamp(p.rrBpm, 4, 60)) alarms.push('LOW_MINUTE_VOLUME');
     }
     if (fico2 > HIGH_FICO2_ALARM_MMHG) alarms.push('HIGH_FiCO2');
     if (frac.o2 * 100 < LOW_FIO2_ALARM_PCT) alarms.push('LOW_FiO2');
@@ -602,6 +608,8 @@ export class CircuitLungKernel {
       elasticPressureCmH2O: palv - (spont ? 0 : peepEff),
       lungVolumeMl: lungVol,
       deliveredVtMl: Math.round(this.lastDeliveredVt),
+      peakPawCmH2O: this.lastPeakPaw,
+      minuteVolumeLpm: (this.lastDeliveredVt * clamp(p.rrBpm, 4, 60)) / 1000,
       capnoMmHg: Math.max(0, this.capno),
       etco2MmHg: Math.max(0, this.lastEtco2),
       fico2MmHg: fico2,
