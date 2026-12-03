@@ -59,6 +59,24 @@ export const AIRWAY_ITEMS: Q[] = [
     options: ['Avant l’induction, puis en continu pendant toute la gestion des voies aériennes', 'Seulement après l’intubation, une fois la sonde fixée', 'Seulement en cas de doute sur la position de la sonde', 'Seulement pendant l’extubation, quelle que soit la technique'],
     answer: 0, why: 'La capnographie avec courbe est vérifiée avant l’induction et utilisée sans interruption pendant toutes les phases.' },
 
+  // ── Texte français 2026 (HAS/SFAR) ──────────────────────────────────────
+  { id: 'q-aw-fr-vl', claimIds: ['aw-fr-vl-first'], topic: 'voies-aeriennes', audience: ALL, level: 1,
+    stem: 'Recommandation HAS/SFAR 2026 : adulte sans critère prédictif d’intubation difficile. Quel laryngoscope en première intention ?',
+    options: ['Un vidéolaryngoscope, avec un curare', 'Un laryngoscope direct ; le vidéolaryngoscope est réservé aux difficultés', 'Un vidéolaryngoscope, sans curare puisque la vue est meilleure', 'Un fibroscope chez le patient endormi'],
+    answer: 0, why: 'R1.1.1 (grade 1) : vidéolaryngoscope plutôt que laryngoscope direct, pour augmenter le succès à la première tentative ; R1.2 (avis d’experts) : curare suggéré.' },
+  { id: 'q-aw-fr-sga-pregnancy', claimIds: ['aw-fr-sga2-scheduled'], topic: 'voies-aeriennes', audience: IM, level: 2,
+    stem: 'Femme enceinte de 20 semaines d’aménorrhée, anesthésie générale programmée sous ventilation mécanique. Selon le texte français de 2026 :',
+    options: ['Intubation trachéale plutôt qu’un dispositif supraglottique', 'Dispositif supraglottique de 2e génération, comme chez tout adulte', 'Dispositif supraglottique de 1re génération', 'Ventilation au masque facial pendant toute l’intervention'],
+    answer: 0, why: 'R1.3.4 (avis d’experts) : après 16 semaines d’aménorrhée, pas de dispositif supraglottique ; avant 16 semaines, les règles de l’adulte s’appliquent (R1.3.5).' },
+  { id: 'q-aw-fr-hfno', claimIds: ['aw-fr-hfno-difficult'], topic: 'voies-aeriennes', audience: IM, level: 2,
+    stem: 'Intubation difficile prévue chez un patient obèse a priori ventilable. Que demande le texte français de 2026 pendant la laryngoscopie ?',
+    options: ['Une oxygénation nasale à haut débit, après une préoxygénation bien conduite', 'Aucun apport d’oxygène pendant l’apnée', 'Une ventilation au masque à forte pression entre chaque tentative', 'Garder obligatoirement la ventilation spontanée sous sédation'],
+    answer: 0, why: 'R2.1.1 (avis d’experts) : haut débit nasal pendant la laryngoscopie, y compris chez l’obèse ou l’estomac plein, pour prolonger le temps sans désaturation.' },
+  { id: 'q-aw-fr-sms', claimIds: ['aw-fr-cico-sms'], topic: 'voies-aeriennes', audience: ALL, level: 1, vital: true,
+    stem: 'Impossible d’intuber, impossible d’oxygéner malgré un dispositif supraglottique de 2e génération. Que recommande le texte français de 2026 en première intention ?',
+    options: ['Une cricothyroïdotomie par la technique SMS : scalpel, mandrin long béquillé, sonde', 'Une ponction à l’aiguille avec ventilation en jet', 'Une trachéotomie percutanée par dilatation', 'De nouvelles tentatives de laryngoscopie directe'],
+    answer: 0, why: 'R2.4 (grade 2), y compris chez la femme enceinte : technique SMS plutôt que les autres abords sous-glottiques d’urgence, pour augmenter le succès et raccourcir le geste.' },
+
   // ── Plans de la DAS ──────────────────────────────────────────────────────
   { id: 'q-aw-das-planA', claimIds: ['aw-das-2025-plan-a'], topic: 'voies-aeriennes', audience: ALL, level: 1, vital: true,
     stem: 'Plan A de la DAS 2025 : combien de tentatives d’intubation ?',

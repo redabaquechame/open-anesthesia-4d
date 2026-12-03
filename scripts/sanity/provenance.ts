@@ -10,10 +10,10 @@ import { courseProvenance } from '../../src/standards/provenanceStats';
 type Check = (name: string, ok: boolean, detail: string) => void;
 
 /**
- * Blocks with a French or Moroccan source, per course (added 3 Dec 2026; déroulement raised to 15 the same day).
+ * Blocks with a French or Moroccan source, per course (added 3 Dec 2026; déroulement raised to 15 and airway to 19 the same day).
  * Raise a number when a course is re-based on French texts; never lower it.
  */
-const FLOOR: Record<string, number> = { machine: 11, volatils: 16, iv: 12, deroulement: 15, airway: 0, crises: 0 };
+const FLOOR: Record<string, number> = { machine: 11, volatils: 16, iv: 12, deroulement: 15, airway: 19, crises: 0 };
 
 export function runProvenanceChecks(check: Check) {
   const courses = courseProvenance();
