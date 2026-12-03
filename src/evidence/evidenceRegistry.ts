@@ -162,6 +162,76 @@ export const EVIDENCE_REGISTRY: EvidenceEntry[] = [
     sourceUrl: 'https://www.asra.com/guidelines-articles/guidelines/guideline-item/guidelines/2020/11/01/checklist-for-treatment-of-local-anesthetic-systemic-toxicity',
   },
   {
+    id: 'sfar-ac-last',
+    moduleIds: ['M9'],
+    title: 'SFAR cognitive aid: local anaesthetic toxicity in adults (2016, revision 2026)',
+    keyFinding:
+      'Call for help, stop the injection. In every case as soon as suspected: stop surgery, FiO2 1, 20% lipid emulsion bolus 100 mL over 2–3 min if > 70 kg (1.5 mL/kg if < 70 kg), repeat after 5 min if unstable (max 3), infusion 250 mL over 15–20 min if > 70 kg (0.25 mL/kg/min if < 70 kg), max 12 mL/kg. Prolonged seizures: benzodiazepines, avoid propofol. Arrest: adrenaline titrated from 50 µg, amiodarone only, consider ECMO.',
+    clinicalTakeaway: 'Oxygen and lipid start together as soon as toxicity is suspected; adrenaline in small titrated doses.',
+    sourceCitation: 'SFAR, Comité d’analyse et de maîtrise du risque (CAMR). Aide cognitive « Intoxication aux anesthésiques locaux chez l’adulte », 2016, révision 2026.',
+    sourceUrl: 'https://sfar.org/download/intoxication-aux-anesthesiques-locaux/',
+  },
+  {
+    id: 'sfar-ac-acr-fv',
+    moduleIds: ['M9'],
+    title: 'SFAR cognitive aid: VF/VT cardiac arrest in theatre (2016, updated 2022 and 2026)',
+    keyFinding:
+      'Confirm (no pulse, EtCO2 collapse, sudden SBP < 50 mmHg), compressions and call for help, defibrillator. Shock 200 J as soon as possible, rhythm check every 2 min. After the 3rd shock: adrenaline 1 mg every 3–5 min and amiodarone 300 mg (150 mg after the 5th). Efficacy: DBP > 30, EtCO2 > 25 mmHg. Refractory: VA-ECMO from 15 min.',
+    clinicalTakeaway: 'Defibrillation first, drugs after the third shock, and look for a perioperative cause throughout.',
+    sourceCitation: 'SFAR, Comité d’analyse et de maîtrise du risque (CAMR). Aide cognitive « Arrêt cardiaque sur TV ou FV au bloc opératoire », 2016, mises à jour 2022 et 2026 (référence ERC 2025).',
+    sourceUrl: 'https://sfar.org/download/acr-sur-tv-ou-fv-au-bloc-operatoire/',
+  },
+  {
+    id: 'sfar-ac-choc-hemo',
+    moduleIds: ['M9'],
+    title: 'SFAR cognitive aid: peri/post-operative haemorrhagic shock (2019, updated 2024)',
+    keyFinding:
+      'Priority: stop the bleeding. Two large lines, samples, activate massive transfusion. Fluids with a warmer, noradrenaline for MAP 60–65 or SBP ≥ 80 mmHg. RBC then early FFP:RBC 1:1 to 1:2, platelets and fibrinogen 3 g. Hb 7–9 g/dL, fibrinogen ≥ 1.5–2 g/L. Tranexamic acid 1 g + 1 g over 8 h. Ionised Ca 1.1–1.3 mmol/L. No PCC outside anticoagulant reversal.',
+    clinicalTakeaway: 'Stopping the bleeding comes first; transfusion and coagulation support buy the time to do it.',
+    sourceCitation: 'SFAR, CAMR. Aide cognitive « Choc hémorragique per et/ou post-opératoire », 2019, mise à jour 2024.',
+    sourceUrl: 'https://sfar.org/download/choc-hemorragique-per-et-ou-post-operatoire/',
+  },
+  {
+    id: 'sfar-ac-hm',
+    moduleIds: ['M9'],
+    title: 'SFAR cognitive aid: malignant hyperthermia (2016, updated 2023 and 2025) and SFAR 2019 RPP',
+    keyFinding:
+      'Stop volatiles, switch to propofol, FiO2 100% with high fresh gas flow and hyperventilation. Dantrolene 2.5 mg/kg IV (Dantrium ≠ Agilus), repeat 1 mg/kg (Dantrium) up to 10 mg/kg. Cool to 38 °C. Hyperkalaemia: insulin 30 IU + 300 mL glucose 30%. Acidosis: bicarbonate 1 mEq/kg. Emergency stock 18 × 20 mg vials.',
+    clinicalTakeaway: 'Stopping the trigger and giving dantrolene go together; exclude CO2 insufflation and light anaesthesia first.',
+    sourceCitation: 'SFAR, CAMR. Aide cognitive « Hyperthermie maligne », 2016, mises à jour 2023 et 2025 ; RPP SFAR « Prise en charge de l’hyperthermie maligne » 2019.',
+    sourceUrl: 'https://sfar.org/download/hyperthermie-maligne-per-anesthesique/',
+  },
+  {
+    id: 'sfar-hsi-2025',
+    moduleIds: ['M9'],
+    title: 'SFAR/SFA 2025 guideline: perioperative immediate hypersensitivity (and SFAR cognitive aid 2022)',
+    keyFinding:
+      'Adrenaline without delay, titrated IV: grade II 10–20 µg, grade III 100–200 µg every 2 min; infusion 0.05–0.1 µg/kg/min after three doses. At least 20 mL/kg crystalloid within 30 min for grades III–IV. Refractory: noradrenaline, methylene blue or argipressin. No sugammadex for treatment. Tryptase 30 min–2 h and ≥ 24 h. Monitor ≥ 24 h after grade III–IV.',
+    clinicalTakeaway: 'Adrenaline and fluids together, at once; steroids and antihistamines are not the treatment of the shock.',
+    sourceCitation: 'SFAR / SFA. Diagnostic et prise en charge des réactions d’hypersensibilité immédiate périopératoires, RFE 2025. Anaesth Crit Care Pain Med 2026;45:101867. PMID 42335666.',
+    sourceUrl: 'https://sfar.org/diagnostic-et-prise-en-charge-des-reactions-dhypersensibilite-immediate-perioperatoires/',
+  },
+  {
+    id: 'smaar-sfar-hpp',
+    moduleIds: ['M9'],
+    title: 'Postpartum haemorrhage: SMAAR checklist (Morocco), SFAR cognitive aid and CNGOF 2014 (France)',
+    keyFinding:
+      'Morocco, stage 1 (500–1000 mL): oxytocin 40 IU over 30 min; no response at 15 min: methylergometrine 0.2 mg IM, misoprostol, tranexamic acid 1 g, calcium 1 g. France: oxytocin 5–10 IU slow IV, sulprostone within 30 min, misoprostol not second line. Both: Hb > 8 g/dL, fibrinogen ≥ 2 g/L, platelets > 50 G/L.',
+    clinicalTakeaway: 'Call everyone at once, empty the uterus and massage it, give oxytocin, and escalate within 15–30 minutes if bleeding continues.',
+    sourceCitation: 'SMAAR. Protocole / check-list HPP après accouchement par voie basse. SFAR, CAMR. Aide cognitive « Hémorragie du post-partum », 2016, revalidée 2019. CNGOF. Les hémorragies du post-partum, RPC 2014.',
+    sourceUrl: 'https://smaar.ma/wp-content/uploads/2023/05/Protocole-HPP-1.pdf',
+  },
+  {
+    id: 'ma-sfar-eclampsie',
+    moduleIds: ['M9'],
+    title: 'Eclampsia: Moroccan national document (2014) and SFAR-CNGOF 2020 guideline on severe pre-eclampsia',
+    keyFinding:
+      'Morocco: magnesium sulfate 4.5 g over 20–30 min, nifedipine 10 mg or nicardipine 1–6 mg/h, DBP 90–100 mmHg, betamethasone if < 34–36 weeks, birth within 12 h of eclampsia. France: IV labetalol first line, target < 160/110 mmHg, magnesium at once in eclampsia, stabilise before deciding on birth.',
+    clinicalTakeaway: 'Protect the airway, load magnesium, lower the blood pressure slowly, then plan the birth.',
+    sourceCitation: 'Ministère de la Santé du Maroc. Pré-éclampsie / éclampsie : prévention, dépistage et prise en charge, 2014. SFAR-CNGOF. Prise en charge de la patiente avec une pré-éclampsie sévère, RFE 2020.',
+    sourceUrl: 'https://sfar.org/download/rfe-prise-en-charge-de-la-patiente-avec-une-pre-eclampsie-severe-2/',
+  },
+  {
     id: 'brodsky-dlt-depth',
     moduleIds: ['M8'],
     title: 'Depth of placement of left double-lumen tubes',

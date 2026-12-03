@@ -113,13 +113,35 @@ export interface Debrief {
   finalVitals: Vitals;
 }
 
-/** Position of each critical action in the guideline: first appearance in the model sequence. */
-function guidelineRank(p: CrisisProtocol): Map<string, number> {
+/**
+ * Position of each critical action in the guideline. When the protocol gives phases, the phase is the
+ * rank, so steps the source asks to do together are never scored against each other. Otherwise the
+ * first appearance in the model sequence.
+ */
+export function guidelineRank(p: CrisisProtocol): Map<string, number> {
   const rank = new Map<string, number>();
+  if (p.actions.some((a) => a.phase !== undefined)) {
+    for (const a of p.actions) if (a.phase !== undefined) rank.set(a.id, a.phase);
+    return rank;
+  }
   modelSequence(p).forEach((id, i) => {
     if (!rank.has(id)) rank.set(id, i);
   });
   return rank;
+}
+
+/** The guideline as ordered groups of steps done together (for the debrief's reference answer). */
+export function guidelinePhases(p: CrisisProtocol): string[][] {
+  const rank = guidelineRank(p);
+  const groups = new Map<number, string[]>();
+  for (const id of modelSequence(p)) {
+    const r = rank.get(id);
+    if (r === undefined) continue;
+    const g = groups.get(r) ?? [];
+    if (!g.includes(id)) g.push(id);
+    groups.set(r, g);
+  }
+  return [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([, g]) => g);
 }
 
 export function orderAgreement(p: CrisisProtocol, log: LogEntry[]): { score: number; violations: [string, string][] } {

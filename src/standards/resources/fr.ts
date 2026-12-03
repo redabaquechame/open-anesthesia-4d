@@ -194,7 +194,7 @@ export const FR_RESOURCES: OfficialResource[] = [
     domains: ['crisis', 'pharmacology'],
     keyPoints: [
       'Arrêt des halogénés ; hyperventilation en O₂ pur à 2–3 fois la ventilation minute antérieure',
-      'Dantrolène 2–3 mg/kg IV (flacons de 20 mg + 60 ml d’eau stérile), puis bolus de 1 mg/kg jusqu’à 10 mg/kg ; stock de 36 flacons',
+      'Dantrolène 2–3 mg/kg IV (flacons de 20 mg + 60 ml d’eau stérile), puis bolus de 1 mg/kg jusqu’à 10 mg/kg ; stock d’urgence de 18 flacons de 20 mg, 36 flacons peuvent être nécessaires',
       'Arrêt du refroidissement sous 38 °C ; diurèse > 1 ml/kg/h ; surveillance en réanimation au moins 24 h',
     ],
     modules: ['M9'],

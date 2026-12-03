@@ -6,7 +6,8 @@ import { CLAIMS } from '../../standards/claimRegistry';
 import { CLAIM_FR } from '../../standards/claimFr';
 import { EVIDENCE_REGISTRY } from '../../evidence/evidenceRegistry';
 import type { CrisisProtocol, Txt, Vitals } from './crisisTypes';
-import { buildDebrief, doAction, formatDose, modelSequence, startRun, stepRun, type CrisisRun } from './crisisEngine';
+import { recordCrisis, takeRequestedCrisis } from '../../utils/practiceLog';
+import { buildDebrief, doAction, formatDose, guidelinePhases, startRun, stepRun, type CrisisRun } from './crisisEngine';
 import { CRISES } from './crisisProtocols';
 import { PatientMonitor } from '../../components/PatientMonitor';
 import { ISO_LABEL_BY_ID } from './drugLabels';
@@ -51,8 +52,11 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
   const L = (f: string, e: string) => (fr ? f : e);
 
   const [mode, setMode] = useState<Mode>('guided');
-  const [crisisId, setCrisisId] = useState(CRISES[0].id);
-  const [weightKg, setWeightKg] = useState(CRISES[0].caseWeightKg);
+  const [crisisId, setCrisisId] = useState(() => {
+    const asked = takeRequestedCrisis();
+    return CRISES.some((c) => c.id === asked) ? (asked as string) : CRISES[0].id;
+  });
+  const [weightKg, setWeightKg] = useState(() => (CRISES.find((c) => c.id === crisisId) ?? CRISES[0]).caseWeightKg);
   const [speed, setSpeed] = useState(1);
   const [running, setRunning] = useState(false);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e6) + 1);
@@ -114,6 +118,13 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
   };
 
   const debrief = useMemo(() => buildDebrief(protocol, run), [protocol, run]);
+  // Save the result once per debriefing (only runs where something was done).
+  useEffect(() => {
+    if (!showDebrief || run.log.length === 0) return;
+    const keyTotal = protocol.actions.filter((a) => a.critical).length;
+    recordCrisis(protocol.id, protocol.title.fr, debrief.criticalDone.length, keyTotal, debrief.orderScore);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showDebrief]);
   const cycle = protocol.cycle?.(run.log, run.tSec) ?? null;
   const cycleDue = cycle?.remainingSec != null && cycle.remainingSec <= 10;
   const v = run.vitals;
@@ -354,8 +365,8 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
             </div>
             <p className="text-[10px] text-slate-500 -mt-1">
               {L(
-                'Ordre = part des paires de gestes clés faites dans l’ordre de la recommandation (100 % = même ordre, 0 % = ordre inversé).',
-                'Order = share of pairs of key steps done in the guideline’s order (100 % = same order, 0 % = reversed).',
+                'Ordre = part des paires de gestes clés faites dans l’ordre du texte de référence. Les gestes d’une même étape se font ensemble : leur ordre entre eux ne compte pas.',
+                'Order = share of pairs of key steps done in the reference text’s order. Steps of the same stage are done together: their order between them does not count.',
               )}
             </p>
             {debrief.orderViolations.length > 0 && (
@@ -420,12 +431,14 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
                   {fr ? (CLAIM_FR[c!.id]?.claim ?? c!.claim) : c!.claim}
                 </p>
               ))}
-            {protocol.modelSequence && (
-              <div className="text-[11px] text-slate-300">
-                <span className="font-bold text-slate-200">{L('Séquence de référence', 'Guideline sequence')}: </span>
-                {modelSequence(protocol).map(actionLabel).join(' → ')}
-              </div>
-            )}
+            <div className="text-[11px] text-slate-300">
+              <div className="font-bold text-slate-200">{L('Conduite de référence, étape par étape', 'Reference steps, stage by stage')}</div>
+              <ol className="list-decimal ps-4 space-y-0.5">
+                {guidelinePhases(protocol).map((g, i) => (
+                  <li key={i}>{g.map(actionLabel).join(L(' + ', ' + '))}</li>
+                ))}
+              </ol>
+            </div>
             {debrief.distractorsChosen.length > 0 && (
               <div>
                 <div className="font-bold text-rose-300 mt-1">{L('Pièges choisis', 'Traps chosen')}</div>

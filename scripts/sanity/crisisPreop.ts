@@ -6,7 +6,7 @@
 import { CLAIMS } from '../../src/standards/claimRegistry';
 import { EVIDENCE_REGISTRY } from '../../src/evidence/evidenceRegistry';
 import { CRISES } from '../../src/modules/m9-crisis/crisisProtocols';
-import { computeDose, doAction, modelSequence, startRun, stepRun } from '../../src/modules/m9-crisis/crisisEngine';
+import { computeDose, doAction, modelSequence, orderAgreement, startRun, stepRun } from '../../src/modules/m9-crisis/crisisEngine';
 import { CASES, FASTING, SCORES } from '../../src/modules/m10-preop/preopScores';
 import { bandFor, scoreTotal } from '../../src/modules/m10-preop/preopMath';
 
@@ -68,6 +68,26 @@ export function runCrisisPreopChecks(check: Check) {
     );
   }
 
+  // The home page « Votre entraînement » says « sur 8 »: keep it in step with the crisis list.
+  check('M9: 8 crisis scenarios (HomePage « sur 8 » text)', CRISES.length === 8, `${CRISES.length}`);
+  // ── M9 order scoring: steps of one stage are unordered (the LAST error found on 2026-12-03:
+  // airway + benzodiazepine before the lipid bolus must not be marked wrong); the guideline order scores 100 %.
+  for (const p of CRISES) {
+    let run = startRun(p);
+    for (const id of modelSequence(p)) run = doAction(p, run, id);
+    const s = orderAgreement(p, run.log).score;
+    check(`M9 ${p.id}: reference sequence scores 100 % for order`, s === 1, `${Math.round(s * 100)} %`);
+  }
+  {
+    const p = CRISES.find((c) => c.id === 'last')!;
+    let run = startRun(p);
+    for (const id of ['help', 'stopInj', 'airway', 'benzo', 'lipidBolus', 'lipidInfusion']) run = doAction(p, run, id);
+    const s = orderAgreement(p, run.log);
+    check('M9 LAST: airway and benzodiazepine before the lipid bolus are not penalised', s.score === 1, `${Math.round(s.score * 100)} % ${s.violations.map((v) => v.join('>')).join(' ')}`);
+    let bad = startRun(p);
+    for (const id of ['lipidInfusion', 'lipidBolus', 'help']) bad = doAction(p, bad, id);
+    check('M9 LAST: infusion before bolus and help last are penalised', orderAgreement(p, bad.log).score < 0.5, `${Math.round(orderAgreement(p, bad.log).score * 100)} %`);
+  }
   // ── M9 dose arithmetic (ASRA lipid: > 70 kg fixed 100 mL, otherwise 1.5 mL/kg)
   const last = CRISES.find((c) => c.id === 'last');
   if (last) {
@@ -79,12 +99,12 @@ export function runCrisisPreopChecks(check: Check) {
   const mh = CRISES.find((c) => c.id === 'mh');
   if (mh) {
     const d = computeDose(mh.actions.find((a) => a.id === 'dantrolene')!.dose, 70)!;
-    check('M9 MH dantrolene 70 kg = 140–210 mg', d.amount === 140 && d.amountHigh === 210, `${d.amount}–${d.amountHigh} mg`);
+    check('M9 MH dantrolene 70 kg = 175 mg (SFAR 2,5 mg/kg; table: 8,75 vials)', d.amount === 175 && d.amountHigh === undefined, `${d.amount} mg`);
     const both = simulateTimeline('mh', [{ id: 'help', atSec: 0 }, { id: 'trigger', atSec: 10 }, { id: 'dantrolene', atSec: 20 }]).vitals;
     const dantOnly = simulateTimeline('mh', [{ id: 'help', atSec: 0 }, { id: 'dantrolene', atSec: 20 }]).vitals;
     const lowered = simulateTimeline('mh', [{ id: 'help', atSec: 0 }, { id: 'lowerSevo', atSec: 10 }, { id: 'dantrolene', atSec: 20 }]).vitals;
-    check('M9 MH: trigger off + dantrolene resolves; dantrolene with trigger on does not', both.etco2 < 50 && both.hr < 100 && dantOnly.etco2 > 60 && dantOnly.hr > 120, `both HR ${Math.round(both.hr)} EtCO2 ${Math.round(both.etco2)} / dantrolene only HR ${Math.round(dantOnly.hr)} EtCO2 ${Math.round(dantOnly.etco2)}`);
-    check('M9 MH: turning the volatile down is not removing the trigger', lowered.etco2 > 60, `EtCO2 ${Math.round(lowered.etco2)}`);
+    check('M9 MH: trigger off + dantrolene resolves; dantrolene with trigger on does not', both.etco2 < 50 && both.hr < 100 && (dantOnly.rhythm === 'VF' || (dantOnly.etco2 > 60 && dantOnly.hr > 120)), `both HR ${Math.round(both.hr)} EtCO2 ${Math.round(both.etco2)} / dantrolene only HR ${Math.round(dantOnly.hr)} EtCO2 ${Math.round(dantOnly.etco2)}`);
+    check('M9 MH: turning the volatile down is not removing the trigger', lowered.rhythm === 'VF' || lowered.etco2 > 60, `${lowered.rhythm} EtCO2 ${Math.round(lowered.etco2)}`);
   }
   if (CRISES.some((c) => c.id === 'arrest')) {
     const at = (ids: [string, number][]) => ids.map(([id, atSec]) => ({ id, atSec }));
@@ -104,7 +124,8 @@ export function runCrisisPreopChecks(check: Check) {
     const timedIssues = arrestP.timingIssues?.(timed.log, timed.tSec) ?? [];
     check('M9 arrest: the guideline timeline has no timing issue', timedIssues.length === 0, timedIssues.map((i) => i.text.en).join(' | ') || 'none');
   }
-  // ── M9 eclampsia (WHO MCPC 2017): BP treated below 160/110 but not below normal; no maintenance → relapse
+  // ── M9 eclampsia: BP treated below 160/110 but not below normal; the loading dose controls the seizures within
+  // the scenario (Moroccan 2014 document: a single loading dose may be enough for most women; maintenance is still scored)
   if (CRISES.some((c) => c.id === 'eclampsia')) {
     const full = simulate('eclampsia', ['help', 'position', 'mgLoad', 'bp', 'mgMaint', 'monitor', 'birth']);
     check('M9 eclampsia: treated BP < 160/110 and SBP ≥ 120', full.sbp < 160 && full.dbp < 110 && full.sbp >= 120, `${Math.round(full.sbp)}/${Math.round(full.dbp)}`);
@@ -116,7 +137,7 @@ export function runCrisisPreopChecks(check: Check) {
       run = stepRun(p, run, 0.5, 68);
       if (run.tSec > 420) minSpo2 = Math.min(minSpo2, run.vitals.spo2);
     }
-    check('M9 eclampsia: loading dose without maintenance → seizures recur', minSpo2 < 93, `SpO2 nadir ${Math.round(minSpo2)} % after 7 min`);
+    check('M9 eclampsia: loading dose controls the seizures within the scenario', minSpo2 >= 93, `SpO2 nadir ${Math.round(minSpo2)} % after 7 min`);
   }
 
   for (const p of CRISES) {

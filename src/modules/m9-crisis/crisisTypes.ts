@@ -43,6 +43,12 @@ export interface CrisisAction {
   detail?: Txt;
   /** Part of the guideline's core sequence: missing it is flagged in the debrief. */
   critical: boolean;
+  /**
+   * Step group in the guideline. Steps with the same phase are done together ("dès suspicion"), so
+   * their relative order is never scored; a lower phase must come before a higher one. Give a
+   * different phase only when the source itself sequences the steps.
+   */
+  phase?: number;
   /** Only when the source states a time target for this step. */
   targetSec?: number;
   dose?: DoseRule;

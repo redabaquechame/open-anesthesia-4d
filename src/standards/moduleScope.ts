@@ -67,8 +67,8 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M9: {
     status: 'prototype',
     notModelled: {
-      fr: 'Scénarios scriptés en reconstruction : délais de RCP, retour de circulation et score d’ordre ne suivent pas encore les recommandations.',
-      en: 'Scripted scenarios being rebuilt: CPR timing, return of circulation and order score do not yet follow the guidelines.',
+      fr: 'Scénarios scriptés : les gestes et les doses suivent les aides cognitives SFAR et les protocoles marocains (vérifiés le 3 décembre 2026, non encore relus par un clinicien) ; l’évolution des constantes est un modèle pédagogique, pas une courbe réelle.',
+      en: 'Scripted scenarios: steps and doses follow the SFAR cognitive aids and Moroccan protocols (checked 3 December 2026, not yet reviewed by a clinician); the vital-sign course is a teaching model, not a real curve.',
     },
   },
   M10: {

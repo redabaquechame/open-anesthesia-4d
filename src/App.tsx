@@ -53,6 +53,8 @@ import { UpdateToast } from './components/UpdateToast';
 import { MobileDock } from './components/MobileDock';
 import { GROUPS, MODULE_GUIDES } from './standards/moduleGuides';
 import { openPrintableDebriefCard, queueOfflineXapiEvent } from './utils/lmsAndDebrief';
+import { recordModule } from './utils/practiceLog';
+import type { AppModuleId } from './standards/programmeTypes';
 
 type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14';
 const MODULE_IDS = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14'] as const;
@@ -195,6 +197,7 @@ export default function App() {
   const isM1 = activeModule === 'M1_M2';
   const goTo = (m: ModuleId) => {
     setActiveModule(m);
+    if (m !== 'HOME') recordModule(m as AppModuleId);
     window.scrollTo({ top: 0 });
   };
 
