@@ -98,7 +98,8 @@ export const MACHINE_COURSE: Course = {
       levels: {
         essentiel: [
           { text: 'À la déconnexion, un soufflet ascendant (debout) s’affaisse ; un soufflet descendant (suspendu) continue de se remplir et la masque.', claimIds: ['m1-ascending-disconnect'] },
-          { text: 'Avec un ventilateur à soufflet, le gaz frais s’ajoute au volume délivré ; un piston avec découplage du gaz frais n’a pas cet effet.', claimIds: ['m1-bellows-fgf'] },
+          { text: 'Sur un soufflet sans compensation, le gaz frais qui arrive pendant l’insufflation s’ajoute au volume délivré ; un piston avec découplage du gaz frais n’a pas cet effet.', claimIds: ['m1-bellows-fgf'] },
+          { text: 'Les appareils récents compensent le gaz frais en volume contrôlé, mais pas immédiatement : la correction se fait en quelques cycles. Après un changement de débit, regardez le volume expiré des cycles suivants.', claimIds: ['m1-fgf-compensation'] },
         ],
         clinique: [
           { text: 'Le mouvement d’un soufflet descendant ne suffit pas à exclure une déconnexion.', claimIds: ['m1-ascending-disconnect'], derived: true },
@@ -106,13 +107,13 @@ export const MACHINE_COURSE: Course = {
         ],
         preuves: [
           { text: 'Volume ajouté par le gaz frais ≈ débit × temps inspiratoire. À 12/min et I:E 1:2, Ti ≈ 1,67 s : 6 L/min ajoutent environ 167 mL.', claimIds: ['m1-bellows-fgf'], derived: true },
-          { text: 'Le simulateur applique exactement ce bilan ; un appareil réel peut compenser le gaz frais ou la compliance du circuit.', claimIds: ['m1-bellows-fgf'], derived: true },
+          { text: 'En pression contrôlée, l’effet peut s’inverser : sur un banc d’essai avec un soufflet GE ancien, augmenter le gaz frais a réduit le volume courant (PEP involontaire créée par le gaz frais), surtout sans PEP réglée et chez le petit enfant.', claimIds: ['m1-fgf-compensation'] },
         ],
       },
       worked: {
-        title: 'Pourquoi le patient reçoit plus que le réglage',
-        steps: ['Vt réglé 500 mL, fréquence 12/min, I:E 1:2, gaz frais 6 L/min.', 'Cycle de 5 s, dont Ti = 5 ÷ 3 = 1,67 s.', '6 L/min = 100 mL/s ; pendant Ti : 167 mL.', 'Volume délivré ≈ 500 + 167 = 667 mL.'],
-        claimIds: ['m1-bellows-fgf'],
+        title: 'Pourquoi un appareil ancien donne plus que le réglage',
+        steps: ['Soufflet sans compensation (appareil ancien ou compensation désactivée) : Vt réglé 500 mL, fréquence 12/min, I:E 1:2, gaz frais 6 L/min.', 'Cycle de 5 s, dont Ti = 5 ÷ 3 = 1,67 s.', '6 L/min = 100 mL/s ; pendant Ti : 167 mL.', 'Volume délivré ≈ 500 + 167 = 667 mL. Un appareil récent ramène ce volume vers 500 mL en quelques cycles.'],
+        claimIds: ['m1-bellows-fgf', 'm1-fgf-compensation'],
       },
       exercises: ['bellowsVt'],
       lab: 'find-fault',

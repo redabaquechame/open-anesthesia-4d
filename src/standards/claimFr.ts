@@ -17,6 +17,10 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
     claim: 'Alarme de volume minute bas quand le volume minute expiré tombe sous la moitié du volume minute réglé.',
     note: 'Modèle du simulateur : sur un vrai poste, la limite basse du VM est réglée par l’utilisateur (ou par l’appareil d’après les réglages).',
   },
+  'm1-fgf-compensation': {
+    claim: 'Les appareils récents compensent le débit de gaz frais en ventilation en volume contrôlé ; la compensation n’est pas immédiate et se fait en quelques cycles. En pression contrôlée sur un soufflet GE Aestiva (banc d’essai, poumon de nourrisson), passer de 1 à 15 L/min de gaz frais a réduit le volume expiré jusqu’à 80 % (PEP involontaire) ; beaucoup moins sur l’Avance CS2, et presque plus avec une PEP ≥ 5 cmH₂O.',
+    note: 'Modèle du simulateur : la correction réduit de moitié l’excès mesuré à chaque cycle (environ 4 cycles) ; cette vitesse est un choix du simulateur.',
+  },
   'm1-bellows-fgf': {
     claim: 'Avec les ventilateurs à soufflet, le gaz frais s’ajoute au volume courant délivré ; ce n’est pas le cas d’un piston avec découplage du gaz frais.',
   },

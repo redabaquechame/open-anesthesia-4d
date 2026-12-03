@@ -71,6 +71,12 @@ export interface MachineAndPatientParams {
   fgfN2OLpm: number;
   vaporizerDialPct: number;
   vtMl: number;
+  /**
+   * Bellows in volume control: the ventilator measures the delivered volume and trims the fresh-gas
+   * excess over a few breaths, as newer machines do (claim m1-fgf-compensation). Default: on for the
+   * ascending bellows, off for the legacy descending bellows.
+   */
+  freshGasCompensation?: boolean;
   rrBpm: number;
   /** I:E = 1 : ieExpiratoryPart */
   ieExpiratoryPart: number;
@@ -214,6 +220,8 @@ export class CircuitLungKernel {
   private inspBackflowMl = 0;
   private lastExpBackflowMl = 0;
   private lastInspBackflowMl = 0;
+  /** Fresh-gas volume the ventilator has learnt to remove from each breath (mL). */
+  private fgfTrimMl = 0;
 
   public reset(): void {
     this.time = 0;
@@ -231,6 +239,7 @@ export class CircuitLungKernel {
     this.peakPaw = 0;
     this.lastPeakPaw = 0;
     this.lastEndExpPaw = 0;
+    this.fgfTrimMl = 0;
     this.bellowsTop = 1;
     this.inspValve = 0;
     this.expValve = 0;
@@ -240,6 +249,13 @@ export class CircuitLungKernel {
     this.inspBackflowMl = 0;
     this.lastExpBackflowMl = 0;
     this.lastInspBackflowMl = 0;
+  }
+
+  private compensates(p: MachineAndPatientParams): boolean {
+    if (p.ventMode !== 'VCV') return false;
+    if (p.driveType === 'ascending_bellows') return p.freshGasCompensation !== false;
+    if (p.driveType === 'descending_bellows') return p.freshGasCompensation === true;
+    return false;
   }
 
   public step(p: MachineAndPatientParams, dt: number): SimulationSnapshot {
@@ -268,6 +284,13 @@ export class CircuitLungKernel {
         this.lastDeliveredVt = this.breathInspVolMl;
         this.lastEtco2 = this.capno;
         this.lastPeakPaw = this.peakPaw;
+        // Fresh-gas compensation (claim m1-fgf-compensation): close half the measured excess each breath.
+        if (this.compensates(p)) {
+          const couplingMl = (Math.max(0, p.fgfO2Lpm) + Math.max(0, p.fgfAirLpm) + Math.max(0, p.fgfN2OLpm)) * 1000 / 60 * (60 / clamp(p.rrBpm, 4, 60)) / (1 + Math.max(0.5, p.ieExpiratoryPart));
+          this.fgfTrimMl = clamp(this.fgfTrimMl + 0.5 * (this.breathInspVolMl - p.vtMl), 0, couplingMl);
+        } else {
+          this.fgfTrimMl = 0;
+        }
         this.lastExpBackflowMl = this.expBackflowMl;
         this.lastInspBackflowMl = this.inspBackflowMl;
         this.breathsCompleted++;
@@ -393,7 +416,8 @@ export class CircuitLungKernel {
           // Pressure-dependent leak at the circuit: part of the set flow never reaches the patient, unless
           // the ventilator measures and compensates it (turbine / volume reflector, Simulator model).
           const leakLpsGuess = leakK * Math.sqrt(Math.max(0, paw || peepEff));
-          const qSet = p.vtMl / 1000 / Ti + couplingLps - (compensatesLeak ? 0 : leakLpsGuess);
+          const trimLps = couplingLps > 0 ? Math.min(couplingLps, this.fgfTrimMl / 1000 / Ti) : 0;
+          const qSet = p.vtMl / 1000 / Ti + couplingLps - trimLps - (compensatesLeak ? 0 : leakLpsGuess);
           q1 = (E2 - E1 + R2 * Math.max(0, qSet)) / (R1 + R2);
           q2 = Math.max(0, qSet) - q1;
           paw = E1 + R1 * q1; // E1 is absolute alveolar pressure (already includes PEEP)

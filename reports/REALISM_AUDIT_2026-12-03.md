@@ -15,11 +15,12 @@ How the audit was done:
 
 | # | Fix | Status |
 |---|---|---|
+| — | Bellows: fresh-gas compensation in volume control (newer machines), older machine as an option | **done (PR 31)** |
 | 1 | Named machine profiles (Dräger Fabius/Primus, GE Aespire/Aisys, Mindray WATO), each with its own screen, alarm names, settable limits, fresh-gas compensation and backup O₂ cylinder | to do (needs the hospital's machine model) |
 | 2 | Monitor shows what a workstation shows: argon removed, Ppeak/PEEP, VTe/MV, Fi agent, N₂O; minute-volume alarm added | **partly done (PR 30)**: still missing Pplat, Et agent, age-adjusted MAC, FeO₂ |
 | 3 | Manual bag and mask ventilation; PCV-VG, pressure support, SIMV | to do |
 | 4 | Room of errors rebuilt around the manufacturer self-test, then the manual checks that remain | to do |
-| 5 | M3 circuit volume and emergence benchmark misses (isoflurane 47.6 vs 19.3 min) | to do |
+| 5 | M3 emergence benchmark misses (isoflurane 47.6 vs 19.3 min) | **cause found, not fixed**: see A2 |
 | 6 | French and Moroccan protocols first in M9 and the crises course; "no dantrolene" MH branch | to do |
 | 7 | Crisis room with dose and time responses, and harm from overdose | to do |
 | 8 | Bedside exercises: PBW → Vt, % → mg/mL → mL, vials, syringe dilutions, mL/h | to do |
@@ -39,7 +40,12 @@ How the audit was done:
    | Sevoflurane | 17.5 min | 12.7 min |
    | Desflurane | 11.1 min | 8.8 min |
 
-   The likely cause is the circuit volume: 1.5 L in the M3 kernel against 5.5 L in M1, plus unverified tissue values.
+   **Cause (checked 3 Dec 2026).** The circuit volume is not the cause: the test washes out through an open circuit, where circuit volume plays no part.
+
+   - **The test harness is right.** The same test run on a four-compartment model built with the Gas Man settings published in Weber 2021 (Tables 1–2: vessel-rich group 6 L and 76 % of cardiac output, muscle 33 L and 18 %, fat 14.5 L and 6 %) gives all six reference times within 4 %.
+   - **The cause is in the kernel.** Its « poorly perfused » compartment has no source: 12 L, 9 % of cardiac output, and a fixed tissue:blood coefficient of 1.2 for every agent. It fills within the hour, then sends agent back. Without it, isoflurane falls by 90 % in 17.9 min.
+   - **Why it was not changed.** Giving that 9 % to the vessel-rich group, as Gas Man does, fixes the three 90 % times. It breaks five other points, including the human volunteer data of Yasuda 1991: desflurane FA/FA0 at 5 min drops to 0.07 against 0.14. Volunteer data outrank a model-to-model comparison. The change was reverted (score 36/52 against 40/52).
+   - **What is needed.** The M3 kernel must be refitted against all M3 datasets at once: Yasuda 1991, Gas Man S1/S3 and Weber. Each parameter must come from a source; none is tuned to a single test. This is a separate piece of work. Until it is done, emergence times for isoflurane in M3 are too long and the benchmark page says so.
 3. **The crisis room has no dose response.** An adrenaline overdose does nothing to the patient. One click on "fluids" counts as done. The patient goes into PEA at 240 s whatever was done.
 4. **French doses are relegated to a footnote.** For anaphylaxis, the SFAR/SFA 2025 dose appears only as a local note. The hypotension block uses metaraminol, which is not marketed in France or Morocco, and gives no ephedrine or phenylephrine dilutions.
 5. **The MH scenario only resolves with dantrolene,** although the platform itself reports it stocked in 3 of 17 Moroccan hospitals.

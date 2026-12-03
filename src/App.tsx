@@ -109,7 +109,7 @@ const MODULES_META = NAV_ORDER.map((id) => {
 });
 
 const DRIVE_LABELS: Record<VentilatorDriveType, { fr: string; en: string; tagFr: string; tagEn: string }> = {
-  ascending_bellows: { fr: 'Soufflet ascendant', en: 'Ascending bellows', tagFr: 'S’affaisse visiblement en cas de déconnexion • le débit de gaz frais s’ajoute au volume courant', tagEn: 'Collapses visibly on disconnect • fresh gas flow adds to tidal volume' },
+  ascending_bellows: { fr: 'Soufflet ascendant', en: 'Ascending bellows', tagFr: 'S’affaisse visiblement en cas de déconnexion • en volume contrôlé, un appareil récent compense le gaz frais en quelques cycles', tagEn: 'Collapses visibly on disconnect • fresh gas flow adds to tidal volume' },
   descending_bellows: { fr: 'Soufflet descendant (ancien)', en: 'Descending bellows (legacy)', tagFr: 'Continue de se remplir par gravité en cas de déconnexion : piège silencieux', tagEn: 'Keeps refilling by gravity on disconnect: silent trap' },
   piston_fgd: { fr: 'Piston électrique + découplage du gaz frais', en: 'Electric piston + fresh gas decoupling', tagFr: 'Entraînement électrique (pas de gaz moteur) • le découplage évite le volotraumatisme au flush', tagEn: 'Electric drive (no drive gas) • decoupling prevents flush volutrauma' },
   turbine: { fr: 'Turbine haute vitesse', en: 'High-speed turbine / blower', tagFr: 'Compensation des fuites • CPAP active en ventilation spontanée', tagEn: 'Leak compensation • active CPAP in spontaneous mode' },
@@ -698,6 +698,19 @@ export default function App() {
               <div className="text-[11px] text-cyan-300/90 bg-cyan-950/30 border border-cyan-500/20 rounded-lg px-2.5 py-1.5">
                 {fr ? DRIVE_LABELS[params.driveType].tagFr : DRIVE_LABELS[params.driveType].tagEn}
               </div>
+              {(params.driveType === 'ascending_bellows' || params.driveType === 'descending_bellows') && (
+                <label className="flex items-start gap-2 text-[11px] text-slate-300 min-h-8">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={params.freshGasCompensation ?? params.driveType === 'ascending_bellows'}
+                    onChange={(e) => setParams((p) => ({ ...p, freshGasCompensation: e.target.checked }))}
+                  />
+                  <span>
+                    {L('Compensation du gaz frais (appareils récents, volume contrôlé). Décochez pour voir un appareil ancien : le gaz frais s’ajoute au volume courant.', 'Fresh-gas compensation (newer machines, volume control). Untick to see an older machine: fresh gas adds to the tidal volume.')}
+                  </span>
+                </label>
+              )}
 
               <div className="grid grid-cols-3 gap-1.5 pt-1">
                 {(['VCV', 'PCV', 'MANUAL_APL_SPONT'] as VentilationMode[]).map((vm) => (
