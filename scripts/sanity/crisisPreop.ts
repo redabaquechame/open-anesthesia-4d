@@ -82,6 +82,9 @@ export function runCrisisPreopChecks(check: Check) {
     const bad = lines.filter((l) => { const r = resolveLine(l); return !r || !r.sourced; });
     check(`M15 routine ${s.id}: every line is one sourced text`, lines.length > 0 && bad.length === 0, bad.length ? JSON.stringify(bad) : `${lines.length} lines`);
   }
+  for (const s of ROUTINE_SHEETS.filter((x) => x.practice?.crisis)) {
+    check(`M15 routine ${s.id}: its drill opens an existing crisis`, s.practice!.module === 'M9' && CRISES.some((c) => c.id === s.practice!.crisis), s.practice!.crisis!);
+  }
   const grouped = ROUTINE_GROUPS.flatMap((g) => g.ids);
   check('M15 routine: every sheet sits in exactly one group', grouped.length === ROUTINE_SHEETS.length && ROUTINE_SHEETS.every((s) => grouped.includes(s.id)), `${grouped.length}/${ROUTINE_SHEETS.length}`);
   // ── M9 order scoring: steps of one stage are unordered (the LAST error found on 2026-12-03:

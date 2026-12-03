@@ -81,8 +81,8 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M15: {
     status: 'prototype',
     notModelled: {
-      fr: 'Fiches tirées de textes déjà vérifiés (aides cognitives SFAR, fiches du CHU Hassan II de Fès, SMAAR, OMS, HAS) ; non relues par un clinicien. Douleur postopératoire, transfusion et anticoagulants arrivent.',
-      en: 'Sheets drawn from texts already checked (SFAR cognitive aids, CHU Hassan II Fès sheets, SMAAR, WHO, HAS); not reviewed by a clinician. Post-operative pain, transfusion and anticoagulants are coming.',
+      fr: 'Fiches tirées de textes déjà vérifiés (aides cognitives SFAR, fiches du CHU Hassan II de Fès, SMAAR, OMS, HAS) ; non relues par un clinicien. Le référentiel douleur marocain ouvert couvre l’orthopédie seulement.',
+      en: 'Sheets drawn from texts already checked (SFAR cognitive aids, CHU Hassan II Fès sheets, SMAAR, WHO, HAS); not reviewed by a clinician. The Moroccan pain text opened covers orthopaedics only.',
     },
   },
   M14: {
