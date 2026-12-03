@@ -153,9 +153,6 @@ export const MH: CrisisProtocol = {
   claimIds: ['m9-fr-hm-ac', 'm9-mh-steps', 'm9-mh-causality', 'm9-dynamics'],
   evidenceId: 'sfar-ac-hm',
   localNotes: [
-    { region: 'ma', resourceId: 'ma-ammps-liste-medicaments', text: { fr: 'Maroc, décembre 2026 : la liste officielle des médicaments (AMMPS) ne contient pas de dantrolène injectable (seulement des gélules orales, non commercialisées), ni de succinylcholine. Demandez à la pharmacie si votre hôpital détient du dantrolène IV et où il est rangé ; les référentiels SMAR 2016 demandent que ce lieu soit affiché au bloc.', en: 'Morocco, December 2026: the official medicines list (AMMPS) has no injectable dantrolene (only oral capsules, not marketed) and no succinylcholine. Ask the pharmacy whether your hospital holds IV dantrolene and where it is stored; the SMAR 2016 standards require that place to be posted in theatre.' } },
-    { region: 'ma', resourceId: 'ma-smar-referentiels-2016', text: { fr: 'Maroc : le dantrolène figurait parmi les médicaments indisponibles dans les référentiels SMAR 2016. Vérifiez où se trouve le kit dans votre établissement.', en: 'Morocco: dantrolene was listed as unavailable in the SMAR 2016 standards. Check where the kit is in your hospital.' } },
-    { region: 'ma', resourceId: 'ma-antidotes-2021', text: { fr: 'Maroc (enquête 2018–2019, 17 hôpitaux publics ou militaires) : dantrolène présent dans 3 hôpitaux sur 17 seulement. Sachez avant l’induction où est le plus proche.', en: 'Morocco (2018–2019 survey, 17 public or military hospitals): dantrolene stocked in only 3 of 17. Know where the nearest supply is before induction.' } },
     { region: 'fr', resourceId: 'fr-sfar-hm-2019', text: { fr: 'France (RPP SFAR 2019) : stock d’urgence de 18 flacons de 20 mg ; 36 flacons peuvent être nécessaires pour traiter une crise.', en: 'France (SFAR 2019): emergency stock of 18 × 20 mg vials; 36 vials may be needed to treat a crisis.' } },
   ],
 };

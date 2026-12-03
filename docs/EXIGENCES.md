@@ -37,7 +37,7 @@
 | # | What she asked | Status | Where / step |
 |---|---|---|---|
 | C1 | "Everything is by protocol": one sheet per situation, Moroccan first. | ✅ | M15: 8 crisis sheets and 15 routine sheets in 5 groups (before / during / after / blood and anticoagulants / obstetrics), Fès CHU, SMAAR and AMMPS first. New Moroccan texts read: SMAR-SMACOT post-op pain 2018, SMAAR PBM, SMAAR anticoagulant reversal 2019 |
-| C2 | Each crisis gives the full CHU standard **and** what to do in a provincial hospital (CHP/CHR) when a drug or device is missing. | 🟡 | LAST (Fès lipid fallback), MH (AMMPS dantrolene); the other 6 need it (step 1) |
+| C2 | Each crisis gives the full CHU standard **and** what to do in a provincial hospital (CHP/CHR) when a drug or device is missing. | ✅ | « Si un médicament ou un matériel manque » on all 8 crisis sheets and in the crisis room (14 items, AMMPS 3 Dec 2026, antidote survey, SMAR 2016) |
 | C3 | A free bedside companion like MAPAR: drug cards for the drugs used every day in Morocco, with dilutions and ISO colours. | ❌ | Step 2 |
 | C4 | Capped calculators: children (airway, fluids, emergency doses), local anaesthetic maximum dose, anticoagulant stop times, fasting. | 🟡 | Fasting and pre-op scores exist (M10); the rest → step 2, step 5 and the step 11 toolbox |
 | C5 | "Mon protocole de service". | ✅ | M15 |

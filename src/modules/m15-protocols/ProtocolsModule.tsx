@@ -15,6 +15,7 @@ import type { CrisisAction, CrisisProtocol, LocalNote } from '../m9-crisis/crisi
 import { protocolStages } from './protocolStages';
 import { ROUTINE_GROUPS, ROUTINE_SHEETS, resolveLine, type RoutineSheet } from './routineSheets';
 import { formatDose } from '../m9-crisis/crisisEngine';
+import { ShortageList } from '../m9-crisis/ShortageList';
 import { requestCrisis } from '../../utils/practiceLog';
 
 const MY_KEY = (id: string) => `oa.myProtocol.${id}`;
@@ -35,7 +36,14 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const list = useMemo(
-    () => CRISES.filter((c) => !q || c.title.fr.toLowerCase().includes(q) || c.recognition.some((r) => r.fr.toLowerCase().includes(q))),
+    () =>
+      CRISES.filter(
+        (c) =>
+          !q ||
+          c.title.fr.toLowerCase().includes(q) ||
+          c.recognition.some((r) => r.fr.toLowerCase().includes(q)) ||
+          (c.shortages ?? []).some((s) => `${s.item} ${s.instead}`.toLowerCase().includes(q))
+      ),
     [q]
   );
   const routine = useMemo(
@@ -113,6 +121,7 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
                   <span className="block text-sm font-semibold text-white">{c.title.fr}</span>
                   <span className="block text-[12px] text-oa-text-dim">
                     {c.localNotes?.some((n) => n.region === 'ma') ? 'Notes marocaines · ' : ''}
+                    {c.shortages?.length ? 'Si un médicament manque · ' : ''}
                     {protocolStages(c).length} étapes · exercice disponible
                   </span>
                 </button>
@@ -284,6 +293,16 @@ function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; 
           ))}
         </ol>
       </section>
+
+      {(p.shortages?.length ?? 0) > 0 && (
+        <section className="mt-5">
+          <h2 className="text-lg font-semibold text-amber-200">Si un médicament ou un matériel manque</h2>
+          <p className="text-[12px] text-oa-text-muted">
+            Au CHU comme à l’hôpital régional (CHR) ou provincial (CHP) : ce que disent la liste officielle des médicaments et les normes marocaines, et ce que la fiche garde sans lui.
+          </p>
+          <ShortageList p={p} />
+        </section>
+      )}
 
       {p.distractors.length > 0 && (
         <section className="mt-5">
