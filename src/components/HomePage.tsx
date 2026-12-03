@@ -49,6 +49,7 @@ const PROFILES: Profile[] = [
       { label: 'Explorer l’appareil d’anesthésie', target: 'M1_M2' },
       { label: 'Crises du bloc (aides cognitives SFAR, protocoles marocains)', target: 'M9' },
       { label: 'Protocoles : la conduite à tenir, fiche par fiche', target: 'M15' },
+      { label: 'Médicaments : fiches et dose maximale d’anesthésiques locaux', target: 'M16' },
       { label: 'Mes cours', target: 'M14' },
       { label: 'Fiches et repères ISPITS', target: 'M11' },
       { label: 'Curares et monitorage', target: 'M5' },
@@ -62,6 +63,7 @@ const PROFILES: Profile[] = [
     actions: [
       { label: 'Crises du bloc', target: 'M9' },
       { label: 'Protocoles', target: 'M15' },
+      { label: 'Médicaments', target: 'M16' },
       { label: 'AIVOC et EEG', target: 'M4' },
       { label: 'Bloc échoguidé', target: 'M6' },
       { label: 'Jalons et fiches de résidanat', target: 'M11' },

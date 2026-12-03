@@ -78,6 +78,13 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
       en: 'Scores on fictional cases; fasting limited to adults having elective surgery.',
     },
   },
+  M16: {
+    status: 'prototype',
+    notModelled: {
+      fr: 'Vingt médicaments du bloc courant ; RCP français (ANSM), le produit marocain peut différer. Calculateur réservé à l’adulte, sans lidocaïne adrénalinée ; il additionne des repères de RCP, ce n’est pas une formule publiée. Non relu par un clinicien.',
+      en: 'Twenty everyday theatre drugs; French labels (ANSM), the Moroccan product may differ. Calculator for adults only, without lidocaine with adrenaline; it adds label limits, not a published formula. Not reviewed by a clinician.',
+    },
+  },
   M15: {
     status: 'prototype',
     notModelled: {

@@ -29,6 +29,7 @@ Generated 2026-12-03. One checklist per module; each takes about an hour.
 | [Cours — Conduire une anesthésie générale](cours-deroulement.md) | 56 | 56 | 0 | 0 |
 | [Cours — Les voies aériennes de l’adulte](cours-airway.md) | 53 | 53 | 0 | 0 |
 | [Cours — Les crises au bloc opératoire](cours-crises.md) | 63 | 63 | 0 | 0 |
+| [Cours — Fiches médicaments (RCP)](cours-medicaments.md) | 191 | 190 | 0 | 1 |
 
 ## How corrections flow back
 

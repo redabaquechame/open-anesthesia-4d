@@ -56,8 +56,8 @@ import { openPrintableDebriefCard, queueOfflineXapiEvent } from './utils/lmsAndD
 import { recordModule } from './utils/practiceLog';
 import type { AppModuleId } from './standards/programmeTypes';
 
-type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15';
-const MODULE_IDS = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15'] as const;
+type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15' | 'M16';
+const MODULE_IDS = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'] as const;
 
 /** Landing view: a shared machine state opens M1, `#M9`-style links open that module, otherwise the home page. */
 function initialModule(): ModuleId {
@@ -104,7 +104,7 @@ const DEFAULT_PARAMS: MachineAndPatientParams = {
 };
 
 /** Navigation order follows the five rooms: OR, procedures, emergencies, pre-op and tools, programmes. */
-const NAV_ORDER: Exclude<ModuleId, 'HOME'>[] = ['M14', 'M15', 'M1_M2', 'M13', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
+const NAV_ORDER: Exclude<ModuleId, 'HOME'>[] = ['M14', 'M15', 'M16', 'M1_M2', 'M13', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
 const MODULES_META = NAV_ORDER.map((id) => {
   const g = MODULE_GUIDES.find((x) => x.id === id)!;
   return { id, short: id.replace('_', '+'), titleFr: g.title.fr, titleEn: g.title.en };

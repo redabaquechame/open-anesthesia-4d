@@ -73,6 +73,29 @@ export const GROUPS: { id: RoomId; title: Txt; tagline: Txt }[] = [
 
 export const MODULE_GUIDES: ModuleGuide[] = [
   {
+    id: 'M16',
+    group: 'learn',
+    title: { fr: 'Médicaments', en: 'Drugs' },
+    purpose: {
+      fr: 'Retrouver, pour chaque médicament du bloc, ce qui est disponible au Maroc puis le RCP : présentation, posologie, délai, dilution, dose maximale et contre-indications, avec la couleur de l’étiquette de seringue.',
+      en: 'Find, for each theatre drug, what is available in Morocco then the product label: presentation, dose, onset, dilution, maximum dose and contraindications, with the syringe-label colour.',
+    },
+    learn: [
+      { fr: 'Connaître les doses et contre-indications des médicaments de l’anesthésie', en: 'Know the doses and contraindications of anaesthesia drugs' },
+      { fr: 'Savoir ce qui est commercialisé au Maroc (liste AMMPS)', en: 'Know what is marketed in Morocco (AMMPS list)' },
+      { fr: 'Calculer la dose cumulée de plusieurs anesthésiques locaux', en: 'Compute the cumulative dose of several local anaesthetics' },
+    ],
+    steps: [
+      { fr: 'Cherchez un médicament ou un mot, puis ouvrez la fiche.', en: 'Search for a drug or a word, then open the card.' },
+      { fr: 'Lisez d’abord « Au Maroc », puis les rubriques du RCP ; « Texte du RCP » montre la phrase exacte.', en: 'Read “Au Maroc” first, then the label sections; “Texte du RCP” shows the exact sentence.' },
+      { fr: 'Ouvrez le calculateur pour additionner lidocaïne, bupivacaïne et ropivacaïne.', en: 'Open the calculator to add up lidocaine, bupivacaine and ropivacaine.' },
+    ],
+    watch: [
+      { fr: 'Le RCP du produit utilisé dans votre service prime.', en: 'The label of the product used in your unit comes first.' },
+      { fr: 'Les repères de la ropivacaïne sont des doses bien tolérées, pas des maximums.', en: 'Ropivacaine figures are well-tolerated doses, not maximums.' },
+    ],
+  },
+  {
     id: 'M15',
     group: 'learn',
     title: { fr: 'Protocoles', en: 'Protocols' },
