@@ -36,7 +36,7 @@
 
 | # | What she asked | Status | Where / step |
 |---|---|---|---|
-| C1 | "Everything is by protocol": one sheet per situation, Moroccan first. | 🟡 | M15 has the 8 crisis sheets; routine protocols are next (step 1) |
+| C1 | "Everything is by protocol": one sheet per situation, Moroccan first. | 🟡 | M15: 8 crisis sheets and 9 routine sheets (check-list, fasting, antibiotic prophylaxis, PONV, bradycardia, tachycardia, sedation, post-op breathing, transport; Fès CHU and SMAAR first). Still to do: post-op pain, transfusion, anticoagulants (step 1) |
 | C2 | Each crisis gives the full CHU standard **and** what to do in a provincial hospital (CHP/CHR) when a drug or device is missing. | 🟡 | LAST (Fès lipid fallback), MH (AMMPS dantrolene); the other 6 need it (step 1) |
 | C3 | A free bedside companion like MAPAR: drug cards for the drugs used every day in Morocco, with dilutions and ISO colours. | ❌ | Step 2 |
 | C4 | Capped calculators: children (airway, fluids, emergency doses), local anaesthetic maximum dose, anticoagulant stop times, fasting. | 🟡 | Fasting and pre-op scores exist (M10); the rest → step 2, step 5 and the step 11 toolbox |

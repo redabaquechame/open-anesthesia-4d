@@ -89,6 +89,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       { fr: 'Cherchez une situation ou un signe, puis ouvrez la fiche.', en: 'Search for a situation or a sign, then open the sheet.' },
       { fr: 'Lisez les notes marocaines, les étapes et les pièges.', en: 'Read the Moroccan notes, the stages and the pitfalls.' },
       { fr: 'Cliquez « S’entraîner » pour jouer le scénario, puis notez le protocole de votre service.', en: 'Click “Practise” to play the scenario, then note your unit’s protocol.' },
+      { fr: 'Les protocoles courants (check-list, jeûne, antibioprophylaxie, NVPO, transport…) suivent l’ordre de l’intervention : avant, pendant, après.', en: 'Routine protocols (checklist, fasting, antibiotic prophylaxis, PONV, transport…) follow the order of the procedure: before, during, after.' },
     ],
     watch: [
       { fr: 'Les gestes d’une même étape se font ensemble.', en: 'Steps of the same stage are done together.' },

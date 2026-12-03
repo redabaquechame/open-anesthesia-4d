@@ -81,8 +81,8 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M15: {
     status: 'prototype',
     notModelled: {
-      fr: 'Fiches tirées des aides cognitives SFAR et des textes marocains déjà vérifiés pour la salle de crise ; non relues par un clinicien. Les protocoles courants (antibioprophylaxie, jeûne, douleur…) arrivent.',
-      en: 'Sheets drawn from the SFAR cognitive aids and Moroccan texts already checked for the crisis room; not reviewed by a clinician. Routine protocols (antibiotic prophylaxis, fasting, pain…) are coming.',
+      fr: 'Fiches tirées de textes déjà vérifiés (aides cognitives SFAR, fiches du CHU Hassan II de Fès, SMAAR, OMS, HAS) ; non relues par un clinicien. Douleur postopératoire, transfusion et anticoagulants arrivent.',
+      en: 'Sheets drawn from texts already checked (SFAR cognitive aids, CHU Hassan II Fès sheets, SMAAR, WHO, HAS); not reviewed by a clinician. Post-operative pain, transfusion and anticoagulants are coming.',
     },
   },
   M14: {
