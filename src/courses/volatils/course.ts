@@ -12,7 +12,7 @@ export const VOLATILS_COURSE: Course = {
   title: 'Les halogénés et le protoxyde d’azote',
   summary: 'De la CAM au réveil : comprendre la montée et l’élimination, reconnaître les dangers de chaque agent, calculer la consommation et l’empreinte.',
   tracks: ['IAR', 'MAR'],
-  ispits: ['s3-pharmacologie', 's12-pharmacologie'],
+  ispits: ['iar18', 'si-tc3'],
   lessons: [
     {
       id: 'vol-cam',

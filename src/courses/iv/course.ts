@@ -14,7 +14,7 @@ export const IV_COURSE: Course = {
   title: 'L’anesthésie intraveineuse',
   summary: 'De la pharmacocinétique à l’AIVOC : propofol et autres hypnotiques, opioïdes, profondeur d’anesthésie et sécurité des perfusions.',
   tracks: ['IAR', 'MAR'],
-  ispits: ['s3-pharmacologie', 's3-techniques', 's12-pharmacologie'],
+  ispits: ['iar18', 'si-tc3'],
   lessons: [
     {
       id: 'iv-pk',

@@ -15,7 +15,7 @@ export const CRISES_COURSE: Course = {
   title: 'Les crises au bloc opératoire',
   summary: 'Arrêt cardiaque, anaphylaxie, hémorragie, toxicité des anesthésiques locaux, hyperthermie maligne, bronchospasme, hypotension : reconnaître, agir dans l’ordre, savoir où les sources divergent.',
   tracks: ['IAR', 'MAR'],
-  ispits: ['s5-secourisme', 's5-specialisee', 's4-reanimation'],
+  ispits: ['iar34', 'iar27', 'iar24'],
   lessons: [
     {
       id: 'cr-arret',
