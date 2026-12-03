@@ -25,6 +25,7 @@ import { runRoomChecks } from './room';
 import { runNmjChecks } from './nmj';
 import { runCourseChecks } from './courses';
 import { runCourseLabChecks } from './courseLabs';
+import { runProvenanceChecks } from './provenance';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail: string) {
@@ -134,6 +135,7 @@ runRepoChecks(check);
 runRoomChecks(check);
 runNmjChecks(check);
 runCourseChecks(check);
+runProvenanceChecks(check);
 runCourseLabChecks(check);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll sanity checks passed');

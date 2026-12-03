@@ -12,6 +12,7 @@
  */
 
 import { OFFICIAL_RESOURCES } from './officialResources';
+import type { Origin } from './provenance';
 
 export type ClaimStatus = 'sourced' | 'from-memory' | 'illustrative';
 export type ClaimModule = 'M1' | 'M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M14';
@@ -34,6 +35,10 @@ export interface ClinicalClaim {
   note?: string;
   /** Name / role of the clinician who checked it (empty until reviewed) */
   reviewedBy?: string;
+  /** Country or body of the source; when absent it is read from `source` (src/standards/provenance.ts) */
+  origin?: Origin;
+  /** Date the source was last opened (YYYY-MM-DD); when absent it is read from « opened … » in `source`/`note` */
+  checkedOn?: string;
 }
 
 const K = 'src/physics/circuitLungKernel.ts';
