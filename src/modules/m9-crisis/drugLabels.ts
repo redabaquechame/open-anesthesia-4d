@@ -8,7 +8,8 @@
  * 2. AAGBI « Syringe labelling in critical care areas », review 2014 updated 2016 (built on ISO 26825:2008;
  *    claim m9-syringe-classes-aagbi): opioids blue (Pantone 297), vasopressors violet (Pantone 256,
  *    adrenaline violet under a black bar), neuromuscular blockers warm red (Pantone 805),
- *    hypotensive agents violet with white diagonal stripes, antagonists = class colour with white stripes.
+ *    hypotensive agents violet with white diagonal stripes, antagonists = class colour with white stripes,
+ *    anticholinergics green (Pantone 367), anti-emetics salmon (Pantone 156).
  *    The Pantone references are sourced; the RGB values below are screen approximations of them,
  *    not values printed in a standard.
  *
@@ -27,6 +28,7 @@ const VIOLET_256 = 'rgb(204,162,224)';
 const RED_805 = 'rgb(255,114,118)';
 const BLUE_297 = 'rgb(113,197,232)';
 const GREEN_367 = 'rgb(164,214,94)';
+const SALMON_156 = 'rgb(242,176,140)';
 
 export const ADRENALINE: IsoLabel = { colour: VIOLET_256, pattern: 'blackbar', nameFr: 'Vasopresseur — adrénaline (barre noire)', nameEn: 'Vasopressor — adrenaline (black bar)' };
 export const VASOPRESSOR: IsoLabel = { colour: VIOLET_256, nameFr: 'Vasopresseur', nameEn: 'Vasopressor' };
@@ -35,6 +37,8 @@ export const NMB_REVERSAL: IsoLabel = { colour: RED_805, pattern: 'stripes', nam
 export const NMB: IsoLabel = { colour: RED_805, nameFr: 'Curare (rouge)', nameEn: 'Neuromuscular blocker (red)' };
 export const OPIOID: IsoLabel = { colour: BLUE_297, nameFr: 'Morphinique (bleu)', nameEn: 'Opioid (blue)' };
 export const OPIOID_ANTAGONIST: IsoLabel = { colour: BLUE_297, pattern: 'stripes', nameFr: 'Antagoniste des morphiniques (bleu rayé)', nameEn: 'Opioid antagonist (blue, striped)' };
+export const SUXAMETHONIUM: IsoLabel = { colour: RED_805, pattern: 'blackbar', nameFr: 'Curare — suxaméthonium (barre noire)', nameEn: 'Neuromuscular blocker — suxamethonium (black bar)' };
+export const ANTIEMETIC: IsoLabel = { colour: SALMON_156, nameFr: 'Antiémétique (saumon)', nameEn: 'Anti-emetic (salmon)' };
 export const ANTICHOLINERGIC: IsoLabel = { colour: GREEN_367, nameFr: 'Anticholinergique (vert)', nameEn: 'Anticholinergic (green)' };
 
 /** By action or distractor id (ids are shared across scenarios with the same meaning). */

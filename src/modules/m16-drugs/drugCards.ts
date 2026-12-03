@@ -8,7 +8,7 @@ import type { AppModuleId } from '../../standards/programmeTypes';
 import type { SheetLine } from '../../standards/sheetLine';
 import { DRUG_CLAIMS } from '../../standards/courseClaims/drugs';
 import {
-  ADRENALINE, ANTICHOLINERGIC, BENZO, HYPOTENSIVE, INDUCTION, LOCAL, NMB, NMB_REVERSAL, OPIOID, OPIOID_ANTAGONIST, VASOPRESSOR,
+  ADRENALINE, ANTICHOLINERGIC, ANTIEMETIC, BENZO, HYPOTENSIVE, INDUCTION, LOCAL, NMB, NMB_REVERSAL, OPIOID, OPIOID_ANTAGONIST, SUXAMETHONIUM, VASOPRESSOR,
   type IsoLabel,
 } from '../m9-crisis/drugLabels';
 
@@ -28,14 +28,64 @@ export interface DrugCard {
 }
 
 export const DRUG_GROUPS: { title: string; ids: string[] }[] = [
-  { title: 'Hypnotiques', ids: ['propofol', 'ketamine', 'midazolam'] },
+  { title: 'Hypnotiques et halogénés', ids: ['propofol', 'ketamine', 'midazolam', 'sevoflurane', 'isoflurane', 'desflurane'] },
   { title: 'Morphiniques et antagoniste', ids: ['fentanyl', 'morphine', 'naloxone'] },
-  { title: 'Curares et décurarisation', ids: ['rocuronium', 'sugammadex', 'neostigmine', 'atropine'] },
+  { title: 'Curares et décurarisation', ids: ['suxamethonium', 'rocuronium', 'sugammadex', 'neostigmine', 'atropine'] },
   { title: 'Anesthésiques locaux', ids: ['lidocaine', 'bupivacaine', 'ropivacaine'] },
-  { title: 'Vasopresseurs et urgences', ids: ['ephedrine', 'phenylephrine', 'noradrenaline', 'adrenaline', 'amiodarone', 'nicardipine', 'protamine'] },
+  { title: 'Vasopresseurs et urgences', ids: ['ephedrine', 'phenylephrine', 'noradrenaline', 'adrenaline', 'dobutamine', 'amiodarone', 'nicardipine'] },
+  { title: 'Antibioprophylaxie, saignement et anticoagulation', ids: ['cefazoline', 'tranexamique', 'heparine', 'enoxaparine', 'protamine'] },
+  { title: 'Nausées et vomissements', ids: ['ondansetron', 'dexamethasone'] },
 ];
 
 export const DRUG_CARDS: DrugCard[] = [
+  {
+    id: 'sevoflurane', name: 'Sévoflurane',
+    ma: [{ resource: AMMPS, startsWith: 'Halogénés' }, { resource: SMAR, startsWith: 'Monitorage minimal' }],
+    practice: { module: 'M3', label: 'Halogénés et bas débit' },
+  },
+  {
+    id: 'isoflurane', name: 'Isoflurane',
+    ma: [{ resource: AMMPS, startsWith: 'Halogénés' }, { resource: SMAR, startsWith: 'Monitorage minimal' }],
+    practice: { module: 'M3', label: 'Halogénés et bas débit' },
+  },
+  {
+    id: 'desflurane', name: 'Desflurane',
+    ma: [{ resource: AMMPS, startsWith: 'Halogénés' }],
+    practice: { module: 'M3', label: 'Halogénés et bas débit' },
+  },
+  {
+    id: 'suxamethonium', name: 'Suxaméthonium', iso: SUXAMETHONIUM,
+    ma: [{ resource: AMMPS, startsWith: 'Succinylcholine (suxaméthonium)' }, { resource: FES, startsWith: 'Induction en séquence rapide' }],
+    practice: { module: 'M5', label: 'Curares et TOF' },
+  },
+  {
+    id: 'dobutamine', name: 'Dobutamine',
+    ma: [{ resource: AMMPS, startsWith: 'Inotrope' }, { resource: FES, startsWith: 'Chariot d’urgence' }],
+  },
+  {
+    id: 'cefazoline', name: 'Céfazoline',
+    ma: [{ resource: AMMPS, startsWith: 'Céphalosporines injectables' }, { resource: FES, startsWith: 'Antibioprophylaxie (p. 36' }],
+  },
+  {
+    id: 'tranexamique', name: 'Acide tranexamique',
+    ma: [{ resource: AMMPS, startsWith: 'Hémorragie :' }, { resource: 'ma-smaar-pbm-ortho', startsWith: 'Acide tranexamique, chirurgie hémorragique' }, { resource: 'ma-smaar-hpp', startsWith: 'Stade 1' }],
+  },
+  {
+    id: 'heparine', name: 'Héparine non fractionnée',
+    ma: [{ resource: AMMPS, startsWith: 'Héparines injectables' }, { resource: 'ma-smaar-anticoag-2019', startsWith: 'Héparines' }],
+  },
+  {
+    id: 'enoxaparine', name: 'Énoxaparine',
+    ma: [{ resource: AMMPS, startsWith: 'Héparines injectables' }, { resource: 'ma-smaar-anticoag-2019', startsWith: 'Héparines' }],
+  },
+  {
+    id: 'ondansetron', name: 'Ondansétron', iso: ANTIEMETIC,
+    ma: [{ resource: AMMPS, startsWith: 'Antiémétique et corticoïde' }],
+  },
+  {
+    id: 'dexamethasone', name: 'Dexaméthasone',
+    ma: [{ resource: AMMPS, startsWith: 'Antiémétique et corticoïde' }],
+  },
   {
     id: 'propofol', name: 'Propofol', iso: INDUCTION,
     ma: [{ resource: AMMPS, startsWith: 'Hypnotiques injectables' }, { resource: FES, startsWith: 'Induction en séquence rapide' }],
@@ -133,7 +183,7 @@ export const RCP_SECTIONS: { cat: RcpCategory; title: string }[] = [
   { cat: 'presentation', title: 'Présentation de référence' },
   { cat: 'dose', title: 'Posologie de l’adulte' },
   { cat: 'onset', title: 'Délai et durée d’action' },
-  { cat: 'dilution', title: 'Dilution et compatibilités' },
+  { cat: 'dilution', title: 'Dilution, conservation et compatibilités' },
   { cat: 'maxDose', title: 'Dose maximale' },
   { cat: 'additive', title: 'Association d’anesthésiques locaux' },
   { cat: 'contraindications', title: 'Contre-indications' },

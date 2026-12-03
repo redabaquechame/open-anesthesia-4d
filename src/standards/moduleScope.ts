@@ -81,8 +81,8 @@ export const MODULE_SCOPE: Record<string, ModuleScope> = {
   M16: {
     status: 'prototype',
     notModelled: {
-      fr: 'Vingt médicaments du bloc courant ; RCP français (ANSM), le produit marocain peut différer. Calculateur réservé à l’adulte, sans lidocaïne adrénalinée ; il additionne des repères de RCP, ce n’est pas une formule publiée. Non relu par un clinicien.',
-      en: 'Twenty everyday theatre drugs; French labels (ANSM), the Moroccan product may differ. Calculator for adults only, without lidocaine with adrenaline; it adds label limits, not a published formula. Not reviewed by a clinician.',
+      fr: 'Trente et un médicaments du bloc courant ; RCP français (ANSM), le produit marocain peut différer. Calculateur réservé à l’adulte, sans lidocaïne adrénalinée ; il additionne des repères de RCP, ce n’est pas une formule publiée. Non relu par un clinicien.',
+      en: 'Thirty-one everyday theatre drugs; French labels (ANSM), the Moroccan product may differ. Calculator for adults only, without lidocaine with adrenaline; it adds label limits, not a published formula. Not reviewed by a clinician.',
     },
   },
   M15: {
