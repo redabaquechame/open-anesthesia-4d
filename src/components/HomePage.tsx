@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, GraduationCap, Presentation, Stethoscope, Syringe
 import type { LocaleCode } from '../standards/clinicalStandards';
 import type { AppModuleId } from '../standards/programmeTypes';
 import { BUILD_ID } from '../config';
+import { readPractice, requestCrisis } from '../utils/practiceLog';
 import { CLAIMS, statusCounts } from '../standards/claimRegistry';
 import { PROGRAMMES } from '../standards/programmes';
 import { GROUPS, MODULE_GUIDES, type RoomId } from '../standards/moduleGuides';
@@ -41,27 +42,28 @@ const PROFILES: Profile[] = [
   {
     id: 'iar',
     title: 'Infirmier(e) anesthésiste',
-    body: 'Étudiant(e) ISPITS ou IAR en poste. Matériel et appareillage : vérifier l’appareil, comprendre le circuit, reconnaître une panne, puis gérer les crises du bloc.',
+    body: 'Étudiant(e) ISPITS ou IAR en poste. Commencez par vérifier la salle et l’appareil avant l’induction, puis comprenez le circuit et entraînez-vous aux crises du bloc.',
     Icon: Syringe,
     actions: [
+      { label: 'Chambre des erreurs : vérifier la salle et la machine', target: 'M13' },
+      { label: 'Explorer l’appareil d’anesthésie', target: 'M1_M2' },
+      { label: 'Crises du bloc (aides cognitives SFAR, protocoles marocains)', target: 'M9' },
       { label: 'Mes cours', target: 'M14' },
       { label: 'Fiches et repères ISPITS', target: 'M11' },
-      { label: 'Chambre des erreurs : vérifier la machine', target: 'M13' },
-      { label: 'Explorer l’appareil d’anesthésie', target: 'M1_M2' },
-      { label: 'Crises du bloc', target: 'M9' },
       { label: 'Curares et monitorage', target: 'M5' },
     ],
   },
   {
     id: 'mar',
     title: 'Résident(e) en anesthésie-réanimation',
-    body: 'Les 20 jalons SMAAR / MBACC 2023, avec des liens vers les exercices disponibles. Votre progression reste sur votre appareil.',
+    body: 'Entraînez-vous aux crises du bloc sur les aides cognitives SFAR et les protocoles marocains, puis à l’AIVOC et au bloc échoguidé. Les 20 jalons SMAAR / MBACC 2023 renvoient aux exercices. Votre progression reste sur votre appareil.',
     Icon: Stethoscope,
     actions: [
-      { label: 'Jalons et fiches de résidanat', target: 'M11' },
-      { label: 'Mes cours', target: 'M14' },
+      { label: 'Crises du bloc', target: 'M9' },
       { label: 'AIVOC et EEG', target: 'M4' },
       { label: 'Bloc échoguidé', target: 'M6' },
+      { label: 'Jalons et fiches de résidanat', target: 'M11' },
+      { label: 'Mes cours', target: 'M14' },
     ],
   },
   {
@@ -104,6 +106,10 @@ const ROOM_FOCUS: Partial<Record<RoomId, string>> = { procedures: 'object-left',
  */
 export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onTeacher }: Props) {
   const [bench, setBench] = useState(false);
+  // Read once: what this device practised before (nothing leaves the device).
+  const [practice] = useState(() => readPractice());
+  const crisisRows = Object.entries(practice.crises).sort((a, b) => a[1].keyDone / a[1].keyTotal + a[1].order - (b[1].keyDone / b[1].keyTotal + b[1].order));
+  const lastGuide = practice.lastModule ? MODULE_GUIDES.find((g) => g.id === practice.lastModule) : undefined;
   const [transparency, setTransparency] = useState(false);
   const fr = locale !== 'en-INT';
   const L = (f: string, e: string) => (fr ? f : e);
@@ -215,6 +221,48 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
       </section>
 
       <div className="max-w-[1200px] mx-auto px-4 py-12 space-y-14">
+        {/* ── Votre entraînement: only for a returning learner, from the local practice log ── */}
+        {(lastGuide || crisisRows.length > 0) && (
+          <section aria-labelledby="entrainement" className="bg-oa-surface border border-oa-hairline rounded p-4">
+            <h2 id="entrainement" className="text-lg font-semibold text-white">Votre entraînement</h2>
+            <p className="mt-1 text-[12px] text-oa-text-muted">Enregistré sur cet appareil seulement.</p>
+            {lastGuide && practice.lastModule && (
+              <button
+                onClick={() => onOpen(practice.lastModule!)}
+                className="mt-3 w-full sm:w-auto min-h-11 px-4 rounded bg-white hover:bg-slate-100 text-oa-canvas text-sm font-semibold flex items-center justify-between gap-2 cursor-pointer"
+              >
+                Reprendre : {T(lastGuide.title)} <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+            )}
+            {crisisRows.length > 0 && (
+              <div className="mt-4">
+                <h3 className="text-sm font-semibold text-slate-200">Crises du bloc : {crisisRows.length} scénario(s) joué(s) sur 8</h3>
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {crisisRows.map(([id, r], i) => (
+                    <li key={id}>
+                      <button
+                        onClick={() => {
+                          requestCrisis(id);
+                          onOpen('M9');
+                        }}
+                        className="w-full min-h-11 px-3 py-2 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-sm text-slate-100 text-start flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <span>
+                          {i === 0 && crisisRows.length > 1 && <span className="me-2 text-[11px] uppercase tracking-wide text-amber-300">À refaire</span>}
+                          {r.title}
+                        </span>
+                        <span className="oa-num text-[12px] text-oa-text-dim shrink-0">
+                          {r.keyDone}/{r.keyTotal} gestes · ordre {Math.round(r.order * 100)} %
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+
         {/* ── Je suis… : one entry per learner (Moroccan programmes first, owner's decision 28 Nov 2026) ── */}
         <section aria-labelledby="je-suis">
           <h2 id="je-suis" className="text-2xl font-semibold text-white">Je suis…</h2>
@@ -228,11 +276,12 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
                 </div>
                 <p className="text-sm text-oa-text-dim">{p.body}</p>
                 <ul className="mt-auto flex flex-col gap-1.5">
-                  {p.actions.map((a) => (
+                  {p.actions.map((a, i) => (
                     <li key={a.label}>
+                      {i === 0 && <p className="text-[11px] uppercase tracking-wide text-oa-text-muted mb-1">Commencer ici</p>}
                       <button
                         onClick={() => (a.target === 'teacher' ? onTeacher() : onOpen(a.target))}
-                        className="w-full min-h-11 px-3 py-2 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-sm text-slate-100 text-start flex items-center justify-between gap-2 cursor-pointer"
+                        className={`w-full min-h-11 px-3 py-2 rounded border text-sm text-start flex items-center justify-between gap-2 cursor-pointer ${i === 0 ? 'border-white bg-white text-oa-canvas font-semibold hover:bg-slate-100' : 'border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-slate-100'}`}
                       >
                         {a.label} <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                       </button>
@@ -271,7 +320,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
           <div className="bg-oa-surface p-5">
             <h3 className="text-sm font-semibold text-white">{L('Chaque valeur a sa fiche', 'Every value has a record')}</h3>
             <p className="mt-2 text-sm text-oa-text-dim">
-              <span className="oa-num text-slate-100">{total.sourced}</span> {L('valeurs vérifiées sur la source ouverte,', 'values checked against the opened source,')}{' '}
+              <span className="oa-num text-slate-100">{total.sourced}</span> {L('valeurs comparées par l’IA au texte source ouvert (0 relue par un clinicien à ce jour),', 'values compared by the AI with the opened source text (0 reviewed by a clinician so far),')}{' '}
               <span className="oa-num text-slate-100">{total['from-memory']}</span> {L('encore à vérifier et', 'still to verify and')}{' '}
               <span className="oa-num text-slate-100">{total.illustrative}</span> {L('choix pédagogiques signalés comme tels.', 'teaching choices labelled as such.')}
             </p>

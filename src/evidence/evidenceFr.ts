@@ -90,6 +90,48 @@ export const EVIDENCE_FR: Record<string, EvidenceFr> = {
     clinicalTakeaway:
       'La réanimation d’une LAST diffère de la réanimation standard (ACLS) : administrer les lipides précocement et utiliser de faibles doses d’adrénaline. L’ASRA indique que la check-list est en cours de révision (mise à jour attendue début 2027).',
   },
+  'sfar-ac-last': {
+    title: 'Aide cognitive SFAR : intoxication aux anesthésiques locaux chez l’adulte (2016, révision 2026)',
+    keyFinding:
+      'Appel à l’aide, arrêt de l’injection. Dans tous les cas, dès la suspicion : arrêt de la chirurgie, FiO₂ = 1, émulsion lipidique à 20 % en bolus de 100 mL en 2 à 3 min au-dessus de 70 kg (1,5 mL/kg en dessous), répété après 5 min si instable (3 au plus), perfusion de 250 mL en 15 à 20 min au-dessus de 70 kg (0,25 mL/kg/min en dessous), 12 mL/kg au maximum. Convulsions prolongées : benzodiazépines, éviter le propofol. Arrêt : adrénaline titrée à partir de 50 µg, amiodarone seule, envisager l’ECMO.',
+    clinicalTakeaway: 'L’oxygène et les lipides commencent ensemble dès la suspicion ; l’adrénaline se donne à petites doses titrées.',
+  },
+  'sfar-ac-acr-fv': {
+    title: 'Aide cognitive SFAR : arrêt cardiaque sur TV ou FV au bloc opératoire (2016, mises à jour 2022 et 2026)',
+    keyFinding:
+      'Confirmer (pas de pouls, effondrement de la capnie, PAS < 50 mmHg brutale), compressions et appel à l’aide, défibrillateur. Choc de 200 J dès que possible, rythme réévalué toutes les 2 min. Après le 3e choc : adrénaline 1 mg toutes les 3 à 5 min et amiodarone 300 mg (150 mg après le 5e). Efficacité : PAD > 30, EtCO₂ > 25 mmHg. Arrêt réfractaire : ECMO VA dès 15 min.',
+    clinicalTakeaway: 'La défibrillation d’abord, les médicaments après le 3e choc, et la recherche d’une cause périopératoire tout du long.',
+  },
+  'sfar-ac-choc-hemo': {
+    title: 'Aide cognitive SFAR : choc hémorragique per et/ou post-opératoire (2019, mise à jour 2024)',
+    keyFinding:
+      'Priorité : arrêter le saignement. Deux grosses voies, prélèvements, transfusion massive activée. Remplissage au réchauffeur, noradrénaline pour PAM 60 à 65 ou PAS ≥ 80 mmHg. CGR puis tôt PFC/CGR 1/1 à 1/2, plaquettes et fibrinogène 3 g. Hb 7 à 9 g/dL, fibrinogène ≥ 1,5 à 2 g/L. Acide tranexamique 1 g + 1 g sur 8 h. Calcium ionisé 1,1 à 1,3 mmol/L. Pas de CCP hors réversion des anticoagulants.',
+    clinicalTakeaway: 'Arrêter le saignement passe en premier ; la transfusion et la correction de la coagulation donnent le temps de le faire.',
+  },
+  'sfar-ac-hm': {
+    title: 'Aide cognitive SFAR : hyperthermie maligne (2016, mises à jour 2023 et 2025) et RPP SFAR 2019',
+    keyFinding:
+      'Arrêter les halogénés, relais par propofol, FiO₂ 100 % avec haut débit de gaz frais et hyperventilation. Dantrolène 2,5 mg/kg IV (Dantrium ≠ Agilus), répéter 1 mg/kg (Dantrium) jusqu’à 10 mg/kg. Refroidir jusqu’à 38 °C. Hyperkaliémie : insuline 30 UI + 300 mL de glucosé à 30 %. Acidose : bicarbonate 1 mEq/kg. Stock d’urgence de 18 flacons de 20 mg.',
+    clinicalTakeaway: 'Arrêter le déclencheur et donner le dantrolène vont ensemble ; éliminer d’abord une insufflation de CO₂ et une anesthésie trop légère.',
+  },
+  'sfar-hsi-2025': {
+    title: 'RFE SFAR/SFA 2025 : réactions d’hypersensibilité immédiate périopératoires (et aide cognitive SFAR 2022)',
+    keyFinding:
+      'Adrénaline sans délai, titrée IV : grade II 10 à 20 µg, grade III 100 à 200 µg toutes les 2 min ; perfusion de 0,05 à 0,1 µg/kg/min après trois doses. Au moins 20 mL/kg de cristalloïde en 30 min aux grades III et IV. Réfractaire : noradrénaline, bleu de méthylène ou argipressine. Pas de sugammadex comme traitement. Tryptase 30 min à 2 h puis ≥ 24 h. Surveillance ≥ 24 h après un grade III ou IV.',
+    clinicalTakeaway: 'Adrénaline et remplissage ensemble, tout de suite ; corticoïdes et antihistaminiques ne traitent pas le choc.',
+  },
+  'smaar-sfar-hpp': {
+    title: 'Hémorragie du post-partum : check-list SMAAR (Maroc), aide cognitive SFAR et RPC CNGOF 2014 (France)',
+    keyFinding:
+      'Maroc, stade 1 (500 à 1 000 mL) : ocytocine 40 UI sur 30 min ; sans réponse à 15 min : méthylergométrine 0,2 mg IM, misoprostol, acide tranexamique 1 g, calcium 1 g. France : ocytocine 5 à 10 UI IV lente, sulprostone dans les 30 min, pas de misoprostol en 2e ligne. Dans les deux : Hb > 8 g/dL, fibrinogène ≥ 2 g/L, plaquettes > 50 G/L.',
+    clinicalTakeaway: 'Appeler tout le monde en même temps, vider et masser l’utérus, donner l’ocytocine, et passer à l’étape suivante en 15 à 30 minutes si le saignement continue.',
+  },
+  'ma-sfar-eclampsie': {
+    title: 'Éclampsie : document national marocain (2014) et RFE SFAR-CNGOF 2020 sur la pré-éclampsie sévère',
+    keyFinding:
+      'Maroc : sulfate de magnésium 4,5 g en 20 à 30 min, nifédipine 10 mg ou nicardipine 1 à 6 mg/h, PAD 90 à 100 mmHg, bétaméthasone si < 34 à 36 SA, naissance dans les 12 h après une éclampsie. France : labétalol IV en 1re intention, objectif < 160/110 mmHg, magnésium d’emblée en cas d’éclampsie, stabiliser avant de décider de la naissance.',
+    clinicalTakeaway: 'Protéger les voies aériennes, charger en magnésium, baisser lentement la pression, puis organiser la naissance.',
+  },
   'brodsky-dlt-depth': {
     title: 'Profondeur d’insertion des sondes à double lumière gauches',
     keyFinding:
