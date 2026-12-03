@@ -85,6 +85,19 @@ export function runCrisisPreopChecks(check: Check) {
   for (const s of ROUTINE_SHEETS.filter((x) => x.practice?.crisis)) {
     check(`M15 routine ${s.id}: its drill opens an existing crisis`, s.practice!.module === 'M9' && CRISES.some((c) => c.id === s.practice!.crisis), s.practice!.crisis!);
   }
+  // « Si un médicament ou un matériel manque » (CHU vs CHR/CHP): every crisis has the block; every fact
+  // is one sourced text; the advice holds no number of its own; every step exists in the crisis.
+  for (const p of CRISES) {
+    const sh = p.shortages ?? [];
+    const badFacts = sh.flatMap((s) => s.facts).filter((l) => { const r = resolveLine(l); return !r || !r.sourced; });
+    const numbered = sh.filter((s) => /\d/.test(s.instead)).map((s) => s.item);
+    const badSteps = sh.flatMap((s) => (s.steps ?? []).filter((id) => !p.actions.some((a) => a.id === id)));
+    check(
+      `M15 ${p.id}: « si un médicament manque » block is sourced`,
+      sh.length > 0 && sh.every((s) => s.facts.length > 0) && badFacts.length === 0 && numbered.length === 0 && badSteps.length === 0,
+      badFacts.length ? `facts ${JSON.stringify(badFacts)}` : numbered.length ? `number in advice: ${numbered.join(', ')}` : badSteps.length ? `steps ${badSteps.join(', ')}` : `${sh.length} items`
+    );
+  }
   const grouped = ROUTINE_GROUPS.flatMap((g) => g.ids);
   check('M15 routine: every sheet sits in exactly one group', grouped.length === ROUTINE_SHEETS.length && ROUTINE_SHEETS.every((s) => grouped.includes(s.id)), `${grouped.length}/${ROUTINE_SHEETS.length}`);
   // ── M9 order scoring: steps of one stage are unordered (the LAST error found on 2026-12-03:

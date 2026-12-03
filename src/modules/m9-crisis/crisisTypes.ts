@@ -6,6 +6,8 @@
  * src/standards/claimRegistry.ts. The vital-sign dynamics are a simulator model (illustrative).
  */
 
+import type { SheetLine } from '../../standards/sheetLine';
+
 export type Txt = { fr: string; en: string };
 
 export type Rhythm = 'sinus' | 'sinusTachy' | 'VF' | 'PEA' | 'asystole' | 'ROSC';
@@ -73,6 +75,17 @@ export interface LocalNote {
   resourceId: string;
 }
 
+/** « Si un médicament ou un matériel manque » (CHU vs hôpital provincial ou régional). French only.
+ *  `facts` hold every number (key points of library resources or sourced claims); `instead` holds none;
+ *  `steps` are action ids of the same crisis that still apply. Checked by scripts/sanity. */
+export interface Shortage {
+  /** What may be missing, as the sheet names it. */
+  item: string;
+  facts: SheetLine[];
+  instead: string;
+  steps?: string[];
+}
+
 /** One entry of the action log. `seq` is strictly increasing, so order never depends on clock ties (audit F03). */
 export interface LogEntry {
   seq: number;
@@ -135,4 +148,6 @@ export interface CrisisProtocol {
   evidenceId: string;
   /** Local context, shown once the diagnosis is known. */
   localNotes?: LocalNote[];
+  /** What to do when a drug or device of the sheet is missing (attached from shortages.ts). */
+  shortages?: Shortage[];
 }

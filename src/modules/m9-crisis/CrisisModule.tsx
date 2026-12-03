@@ -12,6 +12,7 @@ import { CRISES } from './crisisProtocols';
 import { PatientMonitor } from '../../components/PatientMonitor';
 import { ISO_LABEL_BY_ID } from './drugLabels';
 import { MobileDock } from '../../components/MobileDock';
+import { ShortageList } from './ShortageList';
 
 /** Teaching alarm limits (claim m9-alarm-limits, illustrative): the same limits drive the flashing cells and the sounds. */
 const LIMITS = { hr: [45, 120] as [number, number], sbp: [80, 180] as [number, number], spo2Low: 90, etco2: [25, 50] as [number, number] };
@@ -277,6 +278,12 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
                     </li>
                   ))}
               </ul>
+            </details>
+          )}
+          {titleShown && (protocol.shortages?.length ?? 0) > 0 && (
+            <details className="text-[11px] border-t border-oa-hairline pt-2">
+              <summary className="cursor-pointer text-amber-200 font-semibold">Si un médicament ou un matériel manque (CHU, CHR, CHP)</summary>
+              <ShortageList p={protocol} compact />
             </details>
           )}
           {mode === 'blind' && guess === null && (
