@@ -1,0 +1,79 @@
+# What the owner asked for, and where it stands
+
+*Reread on 3 December 2026: 97 prompts across the 10 working sessions (26 Nov to 3 Dec 2026). Each line sums up one request in the owner's own terms, then gives its status today and the plan step that finishes it ([PLAN_FINALISATION.md](PLAN_FINALISATION.md)).*
+
+**Status:** ✅ done · 🟡 partly done · ❌ missing
+
+## A. The goal and the rules
+
+| # | What she asked | Status | Where / step |
+|---|---|---|---|
+| A1 | Free, no account, works offline. Give the most value possible, with no profit motive. | ✅ | PWA, no login |
+| A2 | Remove the gatekeepers: do better than paid courses, diplomas and tools that cost $100,000 or more. | 🟡 | Every step |
+| A3 | **Users:** anaesthesia students (ISPITS) and residents, not nurses. | ✅ | PR 39 (home page and labels), guides fixed in PR 40 |
+| A4 | Morocco first. France and Europe stay as the reference, in a smaller section. Canada and other countries come later. | ✅ | Morocco library, Moroccan notes first |
+| A5 | 100 % French, no Arabic. | ✅ | — |
+| A6 | Real, official data only. Every claim has a source that was actually opened. Never mislead. | ✅ | Claim registry (506 claims), "0 relue" label |
+| A7 | Medical, production and engineering grade. Correct physics. Nothing generic. | 🟡 | Audit fixed (sanity, adversarial); the look still needs work (step 10) |
+| A8 | Clear: the user knows straight away what it is and how to use it. | 🟡 | "Commencer ici", guides; search still missing (step 11) |
+| A9 | Users come back every time. | 🟡 | "Votre entraînement", spaced repetition; daily goal per exam (step 8) |
+| A10 | Do not depend on the brother or on "ask a doctor". Search for answers online; ask the owner for named files. | ✅ | Working rule |
+| A11 | Up to date, like the journals the brother trusts. | ❌ | Step 9, Veille |
+| A12 | Later, the same engine for other specialties, open source. | ⏳ | After the anaesthesia platform is finished |
+
+## B. Programmes and exams
+
+| # | What she asked | Status | Where / step |
+|---|---|---|---|
+| B1 | "The most important thing is the programme": the full Moroccan anaesthesia programme. | 🟡 | ISPITS S1–S6 and SMAAR milestones are listed; content per module is still thin |
+| B2 | Pass every exam: ISPITS modules, résidanat (Biologie, Urgences), the resident milestones, the specialty diploma. | 🟡 | 330 questions; IAR16/17/33 empty, IAR22/24/28 thin → steps 2–8 |
+| B3 | Full courses, in French, at the highest level, better than the paid ones. | 🟡 | 6 courses → steps 2–7 |
+| B4 | Mock exams in the real format of each exam. | 🟡 | A 20-question mock exam exists; one per exam is missing (step 8) |
+| B5 | A bridge to the French EVC and EDAIC exams, with spot-the-waveform drills. | ❌ | Step 8 |
+| B6 | Spaced repetition. | ✅ | M12 |
+
+## C. Protocols and daily work
+
+| # | What she asked | Status | Where / step |
+|---|---|---|---|
+| C1 | "Everything is by protocol": one sheet per situation, Moroccan first. | 🟡 | M15 has the 8 crisis sheets; routine protocols are next (step 1) |
+| C2 | Each crisis gives the full CHU standard **and** what to do in a provincial hospital (CHP/CHR) when a drug or device is missing. | 🟡 | LAST (Fès lipid fallback), MH (AMMPS dantrolene); the other 6 need it (step 1) |
+| C3 | A free bedside companion like MAPAR: drug cards for the drugs used every day in Morocco, with dilutions and ISO colours. | ❌ | Step 2 |
+| C4 | Capped calculators: children (airway, fluids, emergency doses), local anaesthetic maximum dose, anticoagulant stop times, fasting. | 🟡 | Fasting and pre-op scores exist (M10); the rest → step 2, step 5 and the step 11 toolbox |
+| C5 | "Mon protocole de service". | ✅ | M15 |
+
+## D. Simulators and tools
+
+| # | What she asked | Status | Where / step |
+|---|---|---|---|
+| D1 | Anaesthesia machine with real physics: the Moroccan models, every fault, draw-over and concentrator. | ✅ | M1–M2 (bellows, piston, argon) |
+| D2 | Room of errors (Tanger 2024 thesis). | ✅ | M13 |
+| D3 | Crises with real timing, blind mode, debrief. | ✅ | M9 (8 crises) |
+| D4 | AIVOC/TCI (Eleveld, Marsh, Schnider, Minto) and processed EEG. | ✅ | M4 |
+| D5 | Curares and TOF / PTC, residual block. | ✅ | M5 |
+| D6 | Ultrasound academy: knobology, blocks, POCUS (heart, lung, gastric antrum). | 🟡 | M6 does blocks and haemodynamics; POCUS lung and gastric → step 6 |
+| D7 | Spine and epidural with C-arm; bronchoscopy and double-lumen tube. | ✅ | M7, M8 |
+| D8 | Obstetrics: postpartum haemorrhage, eclampsia, spinal hypotension at caesarean. | 🟡 | PPH and eclampsia crises; spinal hypotension → step 5 |
+| D9 | Children: dosing by age and weight, tube size, laryngospasm. | ❌ | Step 5 |
+| D10 | Intensive care: ARDS ventilation, septic shock, acid-base. | 🟡 | Physiology is in the kernels; a réanimation pack → step 3 |
+| D11 | One patient across modules (propofol lowers blood pressure, and so on). | 🟡 | Ventilation linked to blood gases (F09); the rest → step 10 |
+| D12 | Replay of real anaesthetic records (VitalDB, CC BY 4.0). | ❌ | Step 10 |
+| D13 | Real monitor waveforms (ECG, arterial line). | 🟡 | ECGSYN monitor → step 10 |
+
+## E. Navigation, teaching and library
+
+| # | What she asked | Status | Where / step |
+|---|---|---|---|
+| E1 | Simple French rooms, no "M1–M11" codes. | ✅ | Rooms in the navigation |
+| E2 | Quick search (Ctrl+K). | ❌ | Step 11 |
+| E3 | Teacher mode: projector, hidden answers, printable debrief. | 🟡 | A "Pour enseigner" line in each guide, printable debrief → step 11 |
+| E4 | Three levels: Essentiel / Clinique / Preuves. | 🟡 | The Evidence drawer exists; one level switch → step 11 |
+| E5 | Free-resource library, linked to each module: WFSA ATOTW (French), Lifebox French courses, MOOC RéaCTIF, TOUBK@l theses, GastricUltrasound, USRA, open 3D-printable trainers. | 🟡 | Morocco and France libraries exist; the free-course vault → step 11 |
+| E6 | Professional look that is not generic: machine, monitors, 3D. | 🟡 | Step 10 |
+
+## F. Proof
+
+| # | What she asked | Status | Where / step |
+|---|---|---|---|
+| F1 | Clinical review by named reviewers. | ❌ | Not a blocker; the "0 relue" label stays |
+| F2 | Pilot study with a Moroccan cohort, measured locally and anonymously. | ❌ | Once the packs are done |

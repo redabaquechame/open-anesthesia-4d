@@ -2,6 +2,8 @@
 
 *Written 3 December 2026. The owner's goal: everything an anaesthesia student or resident needs to pass every exam and handle every situation, in one free platform. It should become the standard.*
 
+*Updated the same day after rereading all 97 prompts: [EXIGENCES.md](EXIGENCES.md) lists each request with its status. The added items are in steps 1, 2, 5, 6, 8 and 10, and in the new step 11.*
+
 ## 0. Who it is for, and which exams
 
 | User | Exams and tasks the platform must cover |
@@ -22,7 +24,8 @@ The brother's sentence is how anaesthesia really works in Morocco and France. No
 Exams ask exactly this: "**conduite à tenir**" questions are protocol questions.
 
 **What the platform has today:**
-- the crisis room drills 8 protocols (SFAR aides cognitives with Moroccan notes);
+- the **Protocoles** room (M15, merged in PR 40): the 8 crisis protocols as printable sheets, Moroccan notes first, with « Dans mon service » and a link to the drill;
+- the crisis room drills the same 8 protocols (SFAR aides cognitives with Moroccan notes);
 - the Morocco library lists about 20 Moroccan and 30 French protocols as references.
 
 **What is missing:**
@@ -65,16 +68,17 @@ Exams ask exactly this: "**conduite à tenir**" questions are protocol questions
 
 | Step | Pack | Content | Main exams served |
 |---|---|---|---|
-| **1** | **Protocoles** | A Protocoles room: one sheet per situation, Moroccan first (SMAAR, Fès CHU, Ministry), then SFAR/ESAIC; doses and sources; link to the drill. Routine protocols: antibioprophylaxie, jeûne, NVPO, douleur postopératoire, transfusion/PBM, anticoagulants, sédation hors bloc, check-list. « Mon protocole de service »: enter the unit's sheet and drill it. | All, plus daily work |
-| **2** | **Pharmacologie** | Hypnotics, opioids, local anaesthetics (with toxicity), curares and reversal, halogenated agents, vasopressors and inotropes, emergency drugs, antibiotics, anticoagulants. Moroccan availability from AMMPS. | ISPITS S3 (IAR18), résidanat Biologie, residents |
+| **1** | **Protocoles** | ✅ Protocoles room with the 8 crisis sheets and « Mon protocole de service ». Still to do: routine protocols (antibioprophylaxie, jeûne, NVPO, douleur postopératoire, transfusion/PBM, anticoagulants, sédation hors bloc, check-list), and for every crisis a « CHU / hôpital provincial (CHP-CHR) » block that says what to do when a drug or device is missing | All, plus daily work |
+| **2** | **Pharmacologie** | Hypnotics, opioids, local anaesthetics (with toxicity), curares and reversal, halogenated agents, vasopressors and inotropes, emergency drugs, antibiotics, anticoagulants. Moroccan availability from AMMPS. **Drug cards** for the drugs used every day in Morocco (dilution, onset, contraindications, ISO syringe colour) and a **local anaesthetic maximum-dose calculator** that adds up several agents | ISPITS S3 (IAR18), résidanat Biologie, residents |
 | **3** | **Réanimation** | Shock (all types), cardiac arrest, ARDS and ventilation, fluids and electrolytes, acid-base, transfusion, sepsis (SMAAR 2025), ICU nutrition (SMAAR 2024) | ISPITS S4–S5 (IAR24, IAR27), résidanat Urgences + Biologie |
 | **4** | **Physiologie** | Respiration, O₂/CO₂ transport, cardiac output and blood pressure, haemostasis, fluid compartments, renal and acid-base, all using the existing simulators | Résidanat Biologie, ISPITS S1 |
-| **5** | **Anesthésie selon le terrain et la chirurgie** | Cardiac, respiratory, renal, hepatic, diabetic, obese, elderly patients, pregnancy, child; obstetrics, paediatrics, thoracic, neuro, urology (TURP), ambulatory | ISPITS S3–S4 (IAR22, IAR23, IAR15), residents |
-| **6** | **ALR et douleur** | Neuraxial and peripheral blocks (with the ultrasound simulator), post-operative and chronic pain, local anaesthetic toxicity | ISPITS S5 (IAR28), residents |
+| **5** | **Anesthésie selon le terrain et la chirurgie** | Cardiac, respiratory, renal, hepatic, diabetic, obese, elderly patients, pregnancy, child; obstetrics, paediatrics, thoracic, neuro, urology (TURP), ambulatory. **Paediatric calculator** (tube size and depth, fluids, capped emergency doses), laryngospasm; spinal hypotension at caesarean | ISPITS S3–S4 (IAR22, IAR23, IAR15), residents |
+| **6** | **ALR et douleur** | Neuraxial and peripheral blocks (with the ultrasound simulator), post-operative and chronic pain, local anaesthetic toxicity, anticoagulants and neuraxial blocks (stop times). **POCUS**: lung, gastric antrum (full stomach), basic heart views | ISPITS S5 (IAR28), residents |
 | **7** | **Pathologies, qualité, secourisme** | The medical and surgical diseases that matter for anaesthesia; quality, risk, hygiene, vigilance; first aid and disasters | ISPITS S3, S6 (IAR16, IAR17, IAR33, IAR34) |
-| **8** | **Examens blancs** | One mock exam per ISPITS semester, résidanat Biologie and Urgences mock papers, and a resident milestone self-test | All |
+| **8** | **Examens blancs** | One mock exam per ISPITS semester, résidanat Biologie and Urgences mock papers, a resident milestone self-test, a French EVC / EDAIC bridge, and 60-second spot-the-waveform drills (capnogram, Paw, ECG). A daily goal per chosen exam, so learners come back | All |
 | **9** | **Veille** | Each month: new guidelines and key studies (SMAAR, SFAR, ESAIC, ASA, major journals), summarised in French with source and "what changes for the exam and for practice" | Residents, state of the art |
-| **10** | **Machine 3D** | Look of the Moroccan machines (Mindray WATO EX, GE Avance, Dräger Fabius) | Students |
+| **10** | **Machine 3D et patient** | Look of the Moroccan machines (Mindray WATO EX, GE Avance, Dräger Fabius); one patient shared by the modules (propofol lowers the blood pressure); replay of real anaesthetic records (VitalDB, CC BY 4.0); ECG and arterial-line waveforms | Students, residents |
+| **11** | **Outils, recherche, enseignant, bibliothèque** | Quick search (Ctrl+K) across modules, protocols, questions and lessons; a « Boîte à outils » page with every calculator; teacher mode (projector, hidden answers, printable debrief); one level switch (Essentiel / Clinique / Preuves); a library of free courses linked to each module (WFSA ATOTW in French, Lifebox French courses, MOOC RéaCTIF, TOUBK@l theses, GastricUltrasound, USRA, open 3D-printable trainers) | All |
 
 ## 4. Rules that do not change
 
