@@ -77,7 +77,10 @@ const LAST: CrisisProtocol = {
     {
       id: 'epiSmall',
       label: { fr: 'Arrêt cardiaque : adrénaline titrée, débuter à 50 µg', en: 'Cardiac arrest: titrated adrenaline, start at 50 µg' },
-      detail: { fr: 'Faible dose, titrée. Arythmie ventriculaire : amiodarone uniquement. Arrêt réfractaire : envisager l’ECMO.', en: 'Low, titrated dose. Ventricular arrhythmia: amiodarone only. Refractory arrest: consider ECMO.' },
+      detail: {
+        fr: 'Faible dose, titrée. Arythmie ventriculaire : amiodarone uniquement. Arrêt réfractaire : envisager l’ECMO. Check-list ASRA 2020 : dose plus faible que d’habitude, commencer à moins de 1 µg/kg ; sous 50 kg, 50 µg dépasse déjà 1 µg/kg.',
+        en: 'Low, titrated dose. Ventricular arrhythmia: amiodarone only. Refractory arrest: consider ECMO. ASRA 2020 checklist: smaller than normal dose, start below 1 µg/kg; under 50 kg, 50 µg is already more than 1 µg/kg.',
+      },
       critical: false,
       phase: 2,
       dose: { fixed: 50, unit: 'µg', route: { fr: 'IV, puis titrer', en: 'IV, then titrate' } },

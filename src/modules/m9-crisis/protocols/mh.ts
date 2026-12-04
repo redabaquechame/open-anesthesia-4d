@@ -44,8 +44,8 @@ export const MH: CrisisProtocol = {
       id: 'dantrolene',
       label: { fr: 'Dantrolène 2,5 mg/kg IVD', en: 'Dantrolene 2.5 mg/kg IV push' },
       detail: {
-        fr: 'Attention : Dantrium ≠ Agilus. Dantrium : flacon de 20 mg dans une seringue de 60 mL (70 kg : 175 mg, soit 8,75 flacons). Agilus : flacon de 120 mg dans une seringue de 20 mL. La RPP SFAR 2019 donne 2 à 3 mg/kg. L’EMHG 2024 calcule sur le poids réel et plafonne chaque dose à 300 mg : l’outil applique ce plafond (au-delà de 120 kg).',
-        en: 'Caution: Dantrium ≠ Agilus. Dantrium: 20 mg vial in a 60 mL syringe (70 kg: 175 mg, i.e. 8.75 vials). Agilus: 120 mg vial in a 20 mL syringe. The 2019 SFAR RPP gives 2 to 3 mg/kg. EMHG 2024 uses actual body weight and caps each dose at 300 mg: the tool applies this cap (above 120 kg).',
+        fr: 'Attention : Dantrium ≠ Agilus. Dantrium : flacon de 20 mg dans une seringue de 60 mL (70 kg : 175 mg, soit 8,75 flacons). Agilus : flacon de 120 mg dans une seringue de 20 mL. La RPP SFAR 2019 donne 2 à 3 mg/kg. L’EMHG 2024 calcule sur le poids réel et plafonne chaque dose à 300 mg : l’outil applique ce plafond (au-delà de 120 kg). Reconstitution (RCP) : eau pour préparations injectables, 60 mL par flacon de Dantrium (filtrer avec le dispositif fourni) ou 20 mL par flacon d’Agilus ; ne pas mélanger à d’autres médicaments ; Agilus ni à d’autres solutions, ni par la même voie veineuse.',
+        en: 'Caution: Dantrium ≠ Agilus. Dantrium: 20 mg vial in a 60 mL syringe (70 kg: 175 mg, i.e. 8.75 vials). Agilus: 120 mg vial in a 20 mL syringe. The 2019 SFAR RPP gives 2 to 3 mg/kg. EMHG 2024 uses actual body weight and caps each dose at 300 mg: the tool applies this cap (above 120 kg). Reconstitution (label): water for injections, 60 mL per Dantrium vial (filter with the device supplied) or 20 mL per Agilus vial; do not mix with other medicines; Agilus not with other solutions or through the same venous access.',
       },
       critical: true,
       phase: 2,
@@ -93,8 +93,8 @@ export const MH: CrisisProtocol = {
       id: 'hyperK',
       label: { fr: 'Hyperkaliémie : insuline 30 UI + glucosé 30 % 300 mL', en: 'Hyperkalaemia: insulin 30 IU + 300 mL of 30% glucose' },
       detail: {
-        fr: 'Dose de l’aide cognitive SFAR, retenue ici. La fiche britannique QRH 3-8 donne une autre dose : 10 UI d’insuline avec 50 mL de glucosé à 50 %. Suivez le protocole de votre service et contrôlez la glycémie.',
-        en: 'Dose of the SFAR cognitive aid, used here. The UK QRH 3-8 card gives another dose: 10 IU of insulin with 50 mL of 50% glucose. Follow your unit’s protocol and check blood glucose.',
+        fr: 'Dose de l’aide cognitive SFAR, retenue ici. La fiche britannique QRH 3-8 donne une autre dose : 10 UI d’insuline avec 50 mL de glucosé à 50 %, plus bicarbonate de sodium 50 mmol (50 mL à 8,4 %) et calcium 0,1 mmol/kg en extrême urgence. Suivez le protocole de votre service et contrôlez la glycémie.',
+        en: 'Dose of the SFAR cognitive aid, used here. The UK QRH 3-8 card gives another dose: 10 IU of insulin with 50 mL of 50% glucose, plus sodium bicarbonate 50 mmol (50 mL of 8.4%) and calcium 0.1 mmol/kg in extremis. Follow your unit’s protocol and check blood glucose.',
       },
       critical: false,
       phase: 3,
@@ -157,7 +157,7 @@ export const MH: CrisisProtocol = {
     return issues;
   },
   durationSec: 600,
-  claimIds: ['m9-fr-hm-ac', 'm9-mh-steps', 'm9-mh-causality', 'm9-dynamics'],
+  claimIds: ['m9-fr-hm-ac', 'm9-mh-dantrolene-rcp', 'm9-mh-qrh-complications', 'm9-mh-steps', 'm9-mh-causality', 'm9-dynamics'],
   evidenceId: 'sfar-ac-hm',
   localNotes: [
     { region: 'fr', resourceId: 'fr-sfar-hm-2019', text: { fr: 'France (RPP SFAR 2019) : stock d’urgence de 18 flacons de 20 mg ; 36 flacons peuvent être nécessaires pour traiter une crise.', en: 'France (SFAR 2019): emergency stock of 18 × 20 mg vials; 36 vials may be needed to treat a crisis.' } },
