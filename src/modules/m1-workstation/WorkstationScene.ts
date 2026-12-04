@@ -15,11 +15,13 @@ import type {
   SimulationSnapshot,
   VentilatorDriveType,
 } from '../../physics/circuitLungKernel';
+import { alarmLabel } from '../../standards/alarmLabels';
 
 /**
  * M1 anaesthesia workstation, drawn on the shared stage (image-based light, soft shadows, bloom,
- * adaptive quality). Geometry is procedural but follows the real parts: Thorpe flowmeter tubes
- * with floats, Bourdon pipeline gauges, a dial vaporizer, accordion bellows in a graduated
+ * adaptive quality). Geometry is procedural but follows the real parts and the layout of one real machine
+ * (Mindray WATO EX-65, see buildWorkstationAndCircuit): a total flowmeter with its float, electronic
+ * flowmeters, Bourdon pipeline gauges, a dial vaporizer, accordion bellows in a graduated
  * housing, corrugated breathing limbs, a granular CO₂ absorber, a lathe-turned reservoir bag and
  * a test lung on the Y-piece that inflates with the simulated lung volume.
  * Everything that moves reads the physics snapshot; nothing here computes physiology.
@@ -40,10 +42,37 @@ const O2_COLOR = new THREE.Color(0x38bdf8);
 const CO2_COLOR = new THREE.Color(0xf43f5e);
 const ARGON_COLOR = new THREE.Color(0xc084fc);
 
-const BAY = new THREE.Vector3(-1.25, 0.55, 0);
-const ABSORBER = new THREE.Vector3(0.32, -0.92, 0);
+// Layout of the Mindray WATO EX-65 (Operator's Manual § 2.2 and B-3), 3.6 scene units per metre, floor at y = -2.62:
+// 1355 mm high, 700 mm wide (950 mm with the breathing system), 610 mm deep, worktable at 860 mm.
+/** Centre of the machine body (x). */
+const X0 = 0.9;
+/** Ventilator drive above the breathing-system block (left of the body), drawn at DRIVE_SCALE. */
+const BAY = new THREE.Vector3(-1.35, 1.06, -0.05);
+const DRIVE_SCALE = 0.55;
+/** CO₂ absorber canister hanging under the breathing-system block. */
+const ABSORBER = new THREE.Vector3(-1.05, -0.05, 0.3);
+const ABSORBER_SCALE = 0.62;
+const VALVE_SCALE = 0.6;
+const INSP_VALVE = new THREE.Vector3(-0.6, 0.665, 0.55);
+const EXP_VALVE = new THREE.Vector3(-0.92, 0.665, 0.55);
+const APL = new THREE.Vector3(-0.62, 0.63, 0.0);
+/** Reservoir bag on the bag arm (arm 1045 mm high). */
+const BAG_MOUNT = new THREE.Vector3(-2.28, 1.06, 0.35);
+/** AGSS transfer and receiving unit, left side under the worktable. */
+const AGSS = new THREE.Vector3(-0.36, -0.5, 0.45);
+const Y_PIECE = new THREE.Vector3(-2.55, 0.55, 1.6);
+/** Centre of the ventilator screen (10.4-inch, 4:3), top left of the front. */
+const SCREEN_POS = new THREE.Vector3(0.44, 1.64, 0.911);
+const SCREEN_BG = '#020617';
+/** Waveform area of the 1024 × 768 screen canvas. */
+const TRACE_X0 = 262;
+const TRACE_X1 = 862;
+const WAVES = { paw: { y: 84, h: 170 }, flow: { y: 290, h: 170 }, co2: { y: 494, h: 160 } };
 /** Test-lung volume (mL above its empty state) shown as a full bag. Display choice, not a measured value. */
 const TEST_LUNG_FULL_ML = 1000;
+/** Default view: front-left three-quarter, as in the manual's front view. */
+const HOME_POS = new THREE.Vector3(-3.3, 1.5, 8.4);
+const HOME_TARGET = new THREE.Vector3(-0.55, -0.1, 0.3);
 
 // ── Geometry helpers ────────────────────────────────────────────────────────
 
@@ -114,7 +143,7 @@ function knurledCylinder(r: number, h: number, ridges: number): THREE.BufferGeom
   return geo;
 }
 
-function gaugeFaceTexture(label: string, ring: string): THREE.CanvasTexture {
+function gaugeFaceTexture(label: string, ring: string, band = true): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d')!;
@@ -130,11 +159,13 @@ function gaugeFaceTexture(label: string, ring: string): THREE.CanvasTexture {
   // 270° scale with a green operating band (no numbers: the needle is qualitative)
   const a0 = Math.PI * 0.75;
   const a1 = Math.PI * 2.25;
-  g.lineWidth = 14;
-  g.strokeStyle = '#22c55e';
-  g.beginPath();
-  g.arc(128, 128, 92, a0 + (a1 - a0) * 0.5, a0 + (a1 - a0) * 0.72);
-  g.stroke();
+  if (band) {
+    g.lineWidth = 14;
+    g.strokeStyle = '#22c55e';
+    g.beginPath();
+    g.arc(128, 128, 92, a0 + (a1 - a0) * 0.5, a0 + (a1 - a0) * 0.72);
+    g.stroke();
+  }
   g.strokeStyle = '#0f172a';
   for (let i = 0; i <= 20; i++) {
     const a = a0 + ((a1 - a0) * i) / 20;
@@ -166,7 +197,7 @@ export class WorkstationScene {
 
   // Peel-away outer shell
   private shellMaterials: THREE.MeshStandardMaterial[] = [];
-  private shellWireframe: THREE.LineSegments | null = null;
+  private shellWires: THREE.LineSegments[] = [];
 
   // Clinical colour materials
   private o2PipeMat!: THREE.MeshStandardMaterial;
@@ -177,7 +208,8 @@ export class WorkstationScene {
   private vaporizerLiquidMat!: THREE.MeshStandardMaterial;
   private sodaLimeMat!: THREE.MeshStandardMaterial;
   private fgdIndicatorMat!: THREE.MeshStandardMaterial;
-  private scavengingBagMat!: THREE.MeshStandardMaterial;
+  private agssFloatMat!: THREE.MeshStandardMaterial;
+  private alarmLampMat!: THREE.MeshStandardMaterial;
   private gaugeRings: Record<GasKey, THREE.MeshStandardMaterial> = {} as Record<GasKey, THREE.MeshStandardMaterial>;
 
   // Mechanics
@@ -194,9 +226,12 @@ export class WorkstationScene {
   private expValveMat!: THREE.MeshStandardMaterial;
   private manualBagMesh!: THREE.Mesh;
   private aplKnobMesh!: THREE.Mesh;
-  private scavengingBagMesh!: THREE.Mesh;
+  private agssFloat!: THREE.Mesh;
+  private pawNeedle!: THREE.Group;
+  private flushButton!: THREE.Mesh;
   private vapDial!: THREE.Group;
-  private bobbins: { mesh: THREE.Mesh; gas: GasKey; y0: number; h: number }[] = [];
+  private totalFloat!: { mesh: THREE.Mesh; y0: number; h: number };
+  private flowDisplay!: { canvas: HTMLCanvasElement; g: CanvasRenderingContext2D; tex: THREE.CanvasTexture; acc: number };
   private needles: { pivot: THREE.Object3D; gas: GasKey; a: number }[] = [];
   // HIGH/MID: shader absorbent and gas-flow ribbons (Sprint 2A). LOW: flat colour and particles.
   private useFlowShaders = false;
@@ -213,13 +248,11 @@ export class WorkstationScene {
     g: CanvasRenderingContext2D;
     tex: THREE.CanvasTexture;
     x: number;
-    prev: [number, number] | null;
+    prev: [number, number, number] | null;
     acc: number;
     numAcc: number;
-    peak: number;
-    peakShown: number;
-    wasInsp: boolean;
   } | null = null;
+  private screenMesh: THREE.Mesh | null = null;
 
   // Particles
   private splines!: Record<'fgf' | 'insp' | 'exp' | 'return', THREE.CatmullRomCurve3>;
@@ -237,6 +270,7 @@ export class WorkstationScene {
   private latestParams: MachineAndPatientParams | null = null;
   private activeAgent: VolatileAgentId = 'sevoflurane';
   private xrayOpacity = 0.72;
+  private blind = false;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -248,14 +282,18 @@ export class WorkstationScene {
     initialDrive: VentilatorDriveType
   ): Promise<{ tier: string; backend: string } | null> {
     this.activeAgent = initialAgent;
+    // Portrait or narrow viewports (phones): start further back so the whole machine and test lung fit.
+    const aspect = this.container.clientWidth / Math.max(1, this.container.clientHeight);
+    const back = aspect < 1.05 ? Math.min(1.9, 1.05 / aspect) : 1;
+    const home = HOME_POS.clone().sub(HOME_TARGET).multiplyScalar(back).add(HOME_TARGET);
     const stage = await createStage({
       container: this.container,
       background: '#070b14',
       fov: 42,
       near: 0.1,
       far: 80,
-      home: { position: [0.3, 2.3, 9.8], target: [0.15, 0.15, 0] },
-      controls: { minDistance: 3.0, maxDistance: 17, maxPolarAngle: Math.PI * 0.82 },
+      home: { position: home.toArray(), target: HOME_TARGET.toArray() },
+      controls: { minDistance: 0.9, maxDistance: 18, maxPolarAngle: Math.PI * 0.82 },
       bloom: { strength: 0.22, radius: 0.45, threshold: 0.95 },
       shadows: true,
       envIntensity: 0.75,
@@ -268,13 +306,6 @@ export class WorkstationScene {
     }
     this.stage = stage;
     stage.scene.add(this.root);
-    // Portrait or narrow viewports (phones): back the camera off so the whole machine and patient fit.
-    const aspect = this.container.clientWidth / Math.max(1, this.container.clientHeight);
-    if (aspect < 1.35) {
-      const target = new THREE.Vector3(0.15, 0.15, 0);
-      stage.camera.position.sub(target).multiplyScalar(Math.min(1.7, 1.35 / aspect)).add(target);
-      stage.controls?.update();
-    }
     stage.scene.fog = new THREE.Fog('#070b14', 16, 34);
 
     this.useFlowShaders = stage.tier !== 'LOW';
@@ -322,6 +353,12 @@ export class WorkstationScene {
     // No grid: a plain dark floor that only catches the machine's shadow (studio look, Sprint 2A).
   }
 
+  /**
+   * The machine follows the published layout of the Mindray WATO EX-65 (Operator's Manual, Mindray 2009:
+   * § 2.2 Equipment appearance and B-3 Specifications), the workstation most cited in Moroccan public
+   * hospitals in this app's sources. Sizes are to scale (3.6 scene units per metre); details the manual does
+   * not give (colours, small parts) are drawn plainly. No logo or brand marking.
+   */
   private buildWorkstationAndCircuit(stage: Stage): void {
     const M = stage.materials;
     const glassMat = M.get('glass');
@@ -329,10 +366,17 @@ export class WorkstationScene {
     const darkPlastic = M.get('plasticDark');
     const whitePlastic = M.get('plastic');
     const rubberMat = new THREE.MeshPhysicalMaterial({ color: 0x1f2937, roughness: 0.62, sheen: 0.5, sheenColor: new THREE.Color(0x64748b) });
+    const housingMat = new THREE.MeshPhysicalMaterial({ color: 0xe5e7eb, roughness: 0.45, metalness: 0.02, clearcoat: 0.3, clearcoatRoughness: 0.45 });
+    const panelMat = new THREE.MeshPhysicalMaterial({ color: 0x334155, roughness: 0.5, clearcoat: 0.2 });
+    const add = (o: THREE.Object3D, x: number, y: number, z: number) => {
+      o.position.set(x, y, z);
+      this.root.add(o);
+      return o;
+    };
 
-    // ── 1. Chassis (peel-away shell) ─────────────────────────────────────
+    // ── 1. Housing: upper body and lower column are the peel-away shell ─────
     const shellMat = new THREE.MeshPhysicalMaterial({
-      color: 0xdfe4ea,
+      color: 0xe5e7eb,
       roughness: 0.42,
       metalness: 0.05,
       clearcoat: 0.35,
@@ -344,153 +388,140 @@ export class WorkstationScene {
     this.shellMaterials.push(shellMat);
     // Fresnel rim: the outline stays readable while the X-ray slider clears the panels.
     this.shellRims.push(applyFresnelRim(shellMat, { power: 3.2, rimAlpha: 0.4, strength: 0 }));
-    const chassisGeo = new RoundedBoxGeometry(5.2, 4.1, 2.35, 4, 0.14);
-    const chassis = new THREE.Mesh(chassisGeo, shellMat);
-    chassis.position.set(-1.35, -0.25, 0);
-    this.root.add(chassis);
-    this.shellWireframe = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(5.2, 4.1, 2.35)),
-      new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.3 })
-    );
-    this.shellWireframe.position.copy(chassis.position);
-    this.root.add(this.shellWireframe);
-
-    // Drawer fronts (part of the shell) with steel pulls
-    for (const y of [-1.25, -1.85]) {
-      const drawer = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.52, 0.06, 2, 0.03), shellMat);
-      drawer.position.set(-2.55, y, 1.2);
-      this.root.add(drawer);
-      const pull = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.5, 4, 8), steel);
+    const shellBox = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+      add(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, 0.1), shellMat), x, y, z);
+      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.3 }));
+      add(wire, x, y, z);
+      this.shellWires.push(wire);
+    };
+    // Upper housing: 700 mm wide, from the worktable (860 mm) to just under the top shelf.
+    shellBox(2.52, 1.62, 1.9, X0, 1.29, -0.1);
+    // Lower column with two drawers, on the castor base.
+    shellBox(2.25, 2.27, 1.85, X0, -0.795, -0.03);
+    for (const y of [-0.25, -1.33]) {
+      add(new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.0, 0.06, 2, 0.04), shellMat), X0, y, 0.92);
+      const pull = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.42, 4, 10), darkPlastic);
       pull.rotation.z = Math.PI / 2;
-      pull.position.set(-2.55, y + 0.12, 1.26);
-      this.root.add(pull);
+      add(pull, X0, y + 0.3, 0.97);
     }
 
-    // Work shelf and base with castors
-    const shelf = new THREE.Mesh(new RoundedBoxGeometry(5.6, 0.12, 2.7, 2, 0.05), darkPlastic);
-    shelf.position.set(-1.35, 1.86, 0.08);
-    this.root.add(shelf);
-    const plinth = new THREE.Mesh(new RoundedBoxGeometry(5.4, 0.25, 2.55, 2, 0.06), darkPlastic);
-    plinth.position.set(-1.35, -2.22, 0);
-    this.root.add(plinth);
-    for (const [x, z] of [[-3.75, 1.05], [1.05, 1.05], [-3.75, -1.05], [1.05, -1.05]]) {
-      const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 10), steel);
-      fork.position.set(x, -2.4, z);
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 20), rubberMat);
-      wheel.rotation.x = Math.PI / 2;
-      wheel.position.set(x, -2.49, z);
-      this.root.add(fork, wheel);
-    }
-    // Side handles
-    for (const x of [-4.08, 1.38]) {
-      const handle = new THREE.Mesh(
-        new THREE.TubeGeometry(
-          new THREE.CatmullRomCurve3([
-            new THREE.Vector3(x * 0.985, 1.55, 0.9),
-            new THREE.Vector3(x, 1.55, 0.75),
-            new THREE.Vector3(x, 1.55, -0.75),
-            new THREE.Vector3(x * 0.985, 1.55, -0.9),
-          ]),
-          24,
-          0.035,
-          8
-        ),
-        steel
-      );
-      this.root.add(handle);
+    // Worktable (860 mm), side rails, pull-out writing tray, top shelf.
+    add(new THREE.Mesh(new RoundedBoxGeometry(2.75, 0.13, 2.3, 3, 0.05), housingMat), X0, 0.41, 0.05);
+    for (const x of [X0 - 1.4, X0 + 1.4]) add(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 1.9), steel), x, 0.41, 0.05);
+    add(new THREE.Mesh(new RoundedBoxGeometry(1.5, 0.04, 0.62, 2, 0.015), housingMat), X0 - 0.45, 0.31, 1.33);
+    add(new THREE.Mesh(new RoundedBoxGeometry(2.7, 0.12, 2.15, 3, 0.05), housingMat), X0, 2.17, -0.08);
+
+    // Base and four castors (125 mm, all with brakes).
+    add(new THREE.Mesh(new RoundedBoxGeometry(2.85, 0.16, 2.3, 3, 0.06), new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.55 })), X0, -2.01, 0);
+    for (const [x, z] of [[X0 - 1.22, 1.0], [X0 + 1.22, 1.0], [X0 - 1.22, -1.0], [X0 + 1.22, -1.0]]) {
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 10), steel), x, -2.18, z);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.11, 24), rubberMat);
+      wheel.rotation.z = Math.PI / 2;
+      add(wheel, x, -2.395, z);
+      add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.16), darkPlastic), x + 0.12, -2.22, z + Math.sign(z) * 0.2);
     }
 
-    // ── 2. Pipeline supply: hoses, inlets and Bourdon gauges ──────────────
+    // ── 2. Pipeline hoses at the rear ──────────────────────────────────────
     this.o2PipeMat = new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.35, clearcoat: 0.4 });
     this.airPipeMat = new THREE.MeshPhysicalMaterial({ color: 0x111827, roughness: 0.35, clearcoat: 0.4 });
     this.n2oPipeMat = new THREE.MeshPhysicalMaterial({ color: 0x2563eb, roughness: 0.35, clearcoat: 0.4 });
     this.wagdPipeMat = new THREE.MeshPhysicalMaterial({ color: 0xeab308, roughness: 0.4, clearcoat: 0.3 });
     const pipeMats: Record<GasKey, THREE.MeshStandardMaterial> = { o2: this.o2PipeMat, air: this.airPipeMat, n2o: this.n2oPipeMat };
-    const inletZ: Record<GasKey, number> = { o2: 0.55, air: 0, n2o: -0.55 };
-    (Object.keys(inletZ) as GasKey[]).forEach((gas, i) => {
-      const z = inletZ[gas];
+    (['o2', 'n2o', 'air'] as GasKey[]).forEach((gas, i) => {
+      const x = X0 + 0.35 + i * 0.32;
       const hose = new THREE.Mesh(
         new THREE.TubeGeometry(
           new THREE.CatmullRomCurve3([
-            new THREE.Vector3(-4.05, 0.15, z),
-            new THREE.Vector3(-4.55, -0.2, z),
-            new THREE.Vector3(-4.85, -1.6, z * 1.2),
-            new THREE.Vector3(-5.2, -2.5, z * 1.5 - 0.3),
-            new THREE.Vector3(-6.6, -2.56, z * 2 - 1.2 - i * 0.2),
+            new THREE.Vector3(x, 0.15, -1.08),
+            new THREE.Vector3(x, 0.05, -1.5),
+            new THREE.Vector3(x + 0.1, -1.6, -1.9),
+            new THREE.Vector3(x + 0.25, -2.55, -2.6),
+            new THREE.Vector3(x + 0.6 + i * 0.2, -2.56, -4.4),
           ]),
           60,
-          0.065,
+          0.055,
           12
         ),
         pipeMats[gas]
       );
-      const fitting = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.18, 6), steel);
-      fitting.rotation.z = Math.PI / 2;
-      fitting.position.set(-4.02, 0.15, z);
+      const fitting = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 6), steel);
+      fitting.rotation.x = Math.PI / 2;
+      fitting.position.set(x, 0.15, -1.08);
       this.root.add(hose, fitting);
     });
 
-    const gaugeX: Record<GasKey, number> = { n2o: -3.55, air: -3.15, o2: -2.75 };
+    // ── 3. Front panel under the screen: total flowmeter, electronic flowmeters, flow controls,
+    //       pipeline gauges, system switch, O₂ flush, cylinder gauges (manual § 2.2.1). ─────────
+    const FZ = 0.86;
+    add(new THREE.Mesh(new RoundedBoxGeometry(1.5, 0.58, 0.05, 2, 0.02), panelMat), 0.42, 0.82, FZ);
+    // Total flowmeter: one glass tube with a float, mixed gas.
+    const tubeGlass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.3, clearcoat: 1, depthWrite: false });
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.034, 0.44, 20, 1, true), tubeGlass), -0.18, 0.83, FZ + 0.06);
+    for (const y of [0.6, 1.06]) add(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 16), steel), -0.18, y, FZ + 0.06);
+    for (let k = 0; k <= 5; k++) add(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.005, 0.004), whitePlastic), -0.11, 0.64 + k * 0.075, FZ + 0.05);
+    const float = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.05, 14), steel);
+    float.rotation.x = Math.PI;
+    add(float, -0.18, 0.64, FZ + 0.06);
+    this.totalFloat = { mesh: float, y0: 0.64, h: 0.38 };
+
+    // Electronic flowmeters: one small display per gas, above its control.
+    const fmCanvas = document.createElement('canvas');
+    fmCanvas.width = 512;
+    fmCanvas.height = 80;
+    const fmTex = new THREE.CanvasTexture(fmCanvas);
+    fmTex.colorSpace = THREE.SRGBColorSpace;
+    const fmPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.122), new THREE.MeshBasicMaterial({ map: fmTex, toneMapped: false }));
+    fmPanel.userData.noCast = true;
+    add(fmPanel, 0.42, 1.0, FZ + 0.03);
+    this.flowDisplay = { canvas: fmCanvas, g: fmCanvas.getContext('2d')!, tex: fmTex, acc: 1 };
+
+    // Flow controls and pipeline gauges, O₂ · N₂O · AIR (the order of the on-screen flow bars).
     const gaugeLabel: Record<GasKey, string> = { o2: 'O₂', air: 'AIR', n2o: 'N₂O' };
-    (Object.keys(gaugeX) as GasKey[]).forEach((gas) => {
+    const gauge = (x: number, y: number, label: string, ring: THREE.MeshStandardMaterial) => {
       const g = new THREE.Group();
-      g.position.set(gaugeX[gas], 1.47, 1.2);
-      const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 32), steel);
+      g.position.set(x, y, FZ + 0.03);
+      const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 32), steel);
       bezel.rotation.x = Math.PI / 2;
+      const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.01, 8, 32), ring);
+      ringMesh.position.z = 0.02;
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.076, 32), new THREE.MeshBasicMaterial({ map: gaugeFaceTexture(label, '#94a3b8'), toneMapped: false }));
+      face.position.z = 0.021;
+      const pivot = new THREE.Group();
+      pivot.position.z = 0.026;
+      const needle = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.062, 0.004), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+      needle.position.y = 0.026;
+      pivot.add(needle);
+      pivot.rotation.z = Math.PI * 0.75;
+      g.add(bezel, ringMesh, face, pivot);
+      this.root.add(g);
+      return pivot;
+    };
+    (['o2', 'n2o', 'air'] as GasKey[]).forEach((gas, i) => {
+      const x = 0.16 + i * 0.26;
+      const knob = new THREE.Mesh(knurledCylinder(0.055, 0.08, gas === 'o2' ? 10 : 18), pipeMats[gas]);
+      knob.rotation.x = Math.PI / 2;
+      add(knob, x, 0.85, FZ + 0.07);
       const ringMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
       this.gaugeRings[gas] = ringMat;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 8, 32), ringMat);
-      ring.position.z = 0.03;
-      const face = new THREE.Mesh(
-        new THREE.CircleGeometry(0.15, 32),
-        new THREE.MeshBasicMaterial({ map: gaugeFaceTexture(gaugeLabel[gas], '#94a3b8'), toneMapped: false })
-      );
-      face.position.z = 0.032;
-      const pivot = new THREE.Group();
-      pivot.position.z = 0.04;
-      const needle = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.12, 0.006), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
-      needle.position.y = 0.05;
-      pivot.add(needle);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.01, 12), darkPlastic);
-      hub.rotation.x = Math.PI / 2;
-      hub.position.z = 0.045;
-      g.add(bezel, ring, face, pivot, hub);
-      this.root.add(g);
-      this.needles.push({ pivot, gas, a: 0 });
+      this.needles.push({ pivot: gauge(x, 0.65, gaugeLabel[gas], ringMat), gas, a: 0 });
     });
+    // System switch and O₂ flush button, right of the controls.
+    const sysSwitch = new THREE.Mesh(knurledCylinder(0.07, 0.06, 12), M.get('plastic'));
+    sysSwitch.rotation.x = Math.PI / 2;
+    add(sysSwitch, 0.98, 0.92, FZ + 0.06);
+    const flush = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 24), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+    flush.rotation.x = Math.PI / 2;
+    add(flush, 0.98, 0.68, FZ + 0.06);
+    this.flushButton = flush;
+    // Two cylinder gauges under the vaporizer (cylinders closed: needles at rest).
+    const cylRing = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4 });
+    for (const x of [1.4, 1.66]) gauge(x, 0.66, '', cylRing);
 
-    // ── 3. Flowmeter bank (Thorpe tubes, O₂ furthest downstream) ─────────
-    const fmBack = new THREE.Mesh(new RoundedBoxGeometry(1.3, 1.05, 0.08, 2, 0.03), darkPlastic);
-    fmBack.position.set(-3.15, 0.68, 1.17);
-    this.root.add(fmBack);
-    const tubeGlass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.28, clearcoat: 1, depthWrite: false });
-    (Object.keys(gaugeX) as GasKey[]).forEach((gas) => {
-      const x = gaugeX[gas];
-      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.045, 0.82, 20, 1, true), tubeGlass);
-      tube.position.set(x, 0.72, 1.25);
-      const capT = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 16), steel);
-      capT.position.set(x, 1.15, 1.25);
-      const capB = capT.clone();
-      capB.position.y = 0.29;
-      // Graduations
-      for (let k = 0; k <= 6; k++) {
-        const tick = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.006, 0.004), whitePlastic);
-        tick.position.set(x + 0.09, 0.34 + k * 0.125, 1.22);
-        this.root.add(tick);
-      }
-      const bob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 12), gas === 'o2' ? steel : M.get('steel'));
-      bob.position.set(x, 0.36, 1.25);
-      this.bobbins.push({ mesh: bob, gas, y0: 0.36, h: 0.74 });
-      // Colour-coded flow-control knob (O₂ knob is fluted in real machines)
-      const knob = new THREE.Mesh(knurledCylinder(0.075, 0.11, gas === 'o2' ? 10 : 18), pipeMats[gas]);
-      knob.rotation.x = Math.PI / 2;
-      knob.position.set(x, 0.12, 1.28);
-      this.root.add(tube, capT, capB, bob, knob);
-    });
-
-    // ── 4. Vaporizer on the back bar (dial, ISO 5360 collar, sight glass) ─
+    // ── 4. Vaporizer on the right of the upper body (Selectatec-type bar) ──
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.08), steel), 1.62, 1.58, FZ + 0.02);
     const vap = new THREE.Group();
-    vap.position.set(-3.0, 1.92, 0.15);
+    vap.position.set(1.62, 0.98, 1.1);
+    vap.scale.setScalar(0.72);
     const vapBody = new THREE.Mesh(new RoundedBoxGeometry(0.78, 1.05, 0.72, 3, 0.08), M.get('steel'));
     vapBody.position.y = 0.55;
     this.vaporizerCollarMat = new THREE.MeshPhysicalMaterial({ color: 0xfacc15, roughness: 0.3, clearcoat: 0.6 });
@@ -515,33 +546,50 @@ export class WorkstationScene {
     vap.add(vapBody, collar, this.vapDial, release, sightFrame, sight, filler);
     this.root.add(vap);
 
-    // ── 5. Ventilator drive bay (only the active drive is visible) ────────
-    const housingGlass = glassMat;
-    const housing = (r: number, h: number) => {
+    // ── 5. Breathing system on the left, at worktable height (manual § 2.2.2) ─
+    // Its block is a shell too, so the X-ray slider shows the gas paths inside.
+    const blockMat = shellMat.clone();
+    blockMat.color.set(0xa8b3c2);
+    this.shellMaterials.push(blockMat);
+    this.shellRims.push(applyFresnelRim(blockMat, { power: 3.2, rimAlpha: 0.4, strength: 0 }));
+    add(new THREE.Mesh(new RoundedBoxGeometry(1.35, 0.16, 1.55, 3, 0.05), blockMat), -1.075, 0.5, 0.225);
+    // Mounting arm into the side of the machine.
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.3), steel), -0.32, 0.42, 0.1);
+
+    // Ventilator drive above the block (only the active drive is visible). The default, an ascending
+    // bellows in an amber housing, is the one the manual shows; the others are for comparison.
+    const amberGlass = (glassMat as THREE.MeshPhysicalMaterial).clone();
+    amberGlass.color.set(0xfbbf24);
+    const housing = (r: number, h: number, mat: THREE.Material = glassMat) => {
       const g = new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40, 1, true), housingGlass));
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40, 1, true), mat));
       for (let k = 1; k <= 5; k++) {
-        const tick = new THREE.Mesh(new THREE.TorusGeometry(r + 0.004, 0.004, 4, 40, 0.5), whitePlastic);
+        const tick = new THREE.Mesh(new THREE.TorusGeometry(r + 0.004, 0.006, 4, 40, 0.5), whitePlastic);
         tick.rotation.set(Math.PI / 2, 0, Math.PI / 2 - 0.25);
         tick.position.y = -h / 2 + (k * h) / 6;
         g.add(tick);
       }
       return g;
     };
+    const bay = (g: THREE.Group) => {
+      g.position.copy(BAY);
+      g.scale.setScalar(DRIVE_SCALE);
+      this.root.add(g);
+      return g;
+    };
     const bellowsMat = new THREE.MeshPhysicalMaterial({ color: 0x9fb7cf, roughness: 0.55, sheen: 0.4, sheenColor: new THREE.Color(0xdbeafe), side: THREE.DoubleSide });
 
     const asc = new THREE.Group();
-    asc.position.copy(BAY);
     const ascBase = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.7, 0.14, 40), darkPlastic);
     ascBase.position.y = -0.9;
-    this.ascendingBellowsMesh = new THREE.Mesh(bellowsGeometry(0.5, 0.42, 1.55, 11, false), bellowsMat);
+    this.ascendingBellowsMesh = new THREE.Mesh(bellowsGeometry(0.5, 0.42, 1.55, 8, false), bellowsMat);
     this.ascendingBellowsMesh.position.y = -0.83;
-    asc.add(housing(0.62, 1.75), ascBase, this.ascendingBellowsMesh);
-    this.root.add(asc);
-    this.driveGroups.ascending_bellows = asc;
+    const ascLid = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 0.06, 40), darkPlastic);
+    ascLid.position.y = 0.9;
+    asc.add(housing(0.62, 1.75, amberGlass), ascBase, ascLid, this.ascendingBellowsMesh);
+    this.driveGroups.ascending_bellows = bay(asc);
 
     const desc = new THREE.Group();
-    desc.position.copy(BAY);
     const descTop = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.68, 0.14, 40), darkPlastic);
     descTop.position.y = 0.9;
     const descBellowsMat = bellowsMat.clone();
@@ -553,11 +601,9 @@ export class WorkstationScene {
     this.descendingBellowsMesh.add(weight);
     weight.position.y = -1.5;
     desc.add(housing(0.62, 1.75), descTop, this.descendingBellowsMesh);
-    this.root.add(desc);
-    this.driveGroups.descending_bellows = desc;
+    this.driveGroups.descending_bellows = bay(desc);
 
     const piston = new THREE.Group();
-    piston.position.copy(BAY);
     this.pistonHeadMesh = new THREE.Group();
     const head = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.18, 40), steel);
     const seal = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.02, 8, 40), rubberMat);
@@ -571,11 +617,9 @@ export class WorkstationScene {
     const fgd = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.26, 0.42, 2, 0.04), this.fgdIndicatorMat);
     fgd.position.set(0.72, 0.55, 0);
     piston.add(housing(0.56, 1.7), this.pistonHeadMesh, motor, fgd);
-    this.root.add(piston);
-    this.driveGroups.piston_fgd = piston;
+    this.driveGroups.piston_fgd = bay(piston);
 
     const turbine = new THREE.Group();
-    turbine.position.copy(BAY);
     const volute = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.16, 16, 48), M.get('glass'));
     const backPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.04, 40), darkPlastic);
     backPlate.rotation.x = Math.PI / 2;
@@ -592,22 +636,18 @@ export class WorkstationScene {
       this.turbineBladeGroup.add(blade);
     }
     turbine.add(volute, backPlate, this.turbineBladeGroup);
-    this.root.add(turbine);
-    this.driveGroups.turbine = turbine;
+    this.driveGroups.turbine = bay(turbine);
 
     const vr = new THREE.Group();
-    vr.position.copy(BAY);
     const channel = new THREE.Mesh(new RoundedBoxGeometry(0.9, 1.7, 0.55, 3, 0.08), M.get('glass'));
     this.vriGasFrontMesh = new THREE.Mesh(
       new RoundedBoxGeometry(0.76, 0.85, 0.42, 2, 0.05),
       new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.45, transparent: true, opacity: 0.72 })
     );
     vr.add(channel, this.vriGasFrontMesh);
-    this.root.add(vr);
-    this.driveGroups.volume_reflector = vr;
+    this.driveGroups.volume_reflector = bay(vr);
 
     const glost = new THREE.Group();
-    glost.position.copy(BAY);
     const conc = new THREE.Mesh(new RoundedBoxGeometry(1.15, 1.45, 0.85, 3, 0.08), new THREE.MeshPhysicalMaterial({ color: 0x0f766e, roughness: 0.45, clearcoat: 0.4 }));
     conc.position.set(-0.08, -0.35, 0);
     this.glostaventLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.2 });
@@ -615,144 +655,156 @@ export class WorkstationScene {
     led.position.set(0.28, 0.2, 0.44);
     const resTube = new THREE.Mesh(corrugatedTube(new THREE.LineCurve3(new THREE.Vector3(-0.9, 0.62, 0), new THREE.Vector3(0.5, 0.62, 0)), 0.11, 0.06, 0.12), new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, roughness: 0.5 }));
     glost.add(conc, led, resTube);
-    this.root.add(glost);
-    this.driveGroups.glostavent_drawover = glost;
+    this.driveGroups.glostavent_drawover = bay(glost);
 
-    // ── 6. CO₂ absorber: clear canister, steel end caps, granules ─────────
+    // CO₂ absorber canister hanging under the block: clear canister, steel end caps, granules.
+    const absorber = new THREE.Group();
+    absorber.position.copy(ABSORBER);
+    absorber.scale.setScalar(ABSORBER_SCALE);
     const can = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.3, 40, 1, true), glassMat);
-    can.position.copy(ABSORBER);
     const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 40), steel);
-    capTop.position.copy(ABSORBER).add(new THREE.Vector3(0, 0.69, 0));
+    capTop.position.y = 0.69;
     const capBot = capTop.clone();
-    capBot.position.copy(ABSORBER).add(new THREE.Vector3(0, -0.69, 0));
-    const latch = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.38, 0.06), darkPlastic);
-    latch.position.copy(ABSORBER).add(new THREE.Vector3(0.5, 0, 0));
+    capBot.position.y = -0.69;
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 8, 24, Math.PI), darkPlastic);
+    handle.rotation.set(0, Math.PI / 2, -Math.PI / 2);
+    handle.position.set(-0.5, 0, 0);
     this.sodaLimeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 });
     // HIGH/MID: procedural granules with an indicator front moving down from the inlet at the top
     // (claim m1-soda-lime-indicator, illustrative). LOW: one flat colour.
     if (stage.tier !== 'LOW') this.sodaLime = new SodaLimeCanisterController(SODA_FRESH, SODA_EXHAUSTED);
     const core = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.12, 40), this.sodaLime?.material ?? this.sodaLimeMat);
-    core.position.copy(ABSORBER);
-    this.root.add(can, capTop, capBot, latch, core);
+    absorber.add(can, capTop, capBot, handle, core);
+    this.root.add(absorber);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 12), steel), ABSORBER.x, 0.4, ABSORBER.z);
 
-    // ── 7. Unidirectional valves: clear domes over discs ──────────────────
-    const domeGeo = new THREE.SphereGeometry(0.28, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.55);
-    const discGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.02, 32);
+    // Unidirectional valves: clear domes over discs, on top of the block.
     const valve = (pos: THREE.Vector3, color: number, emissive: number) => {
-      const dome = new THREE.Mesh(domeGeo, glassMat);
-      dome.position.copy(pos);
+      const g = new THREE.Group();
+      g.position.copy(pos);
+      g.scale.setScalar(VALVE_SCALE);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), glassMat);
       const seat = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 10, 32), steel);
       seat.rotation.x = Math.PI / 2;
-      seat.position.copy(pos).add(new THREE.Vector3(0, -0.02, 0));
+      seat.position.y = -0.02;
       const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 32), darkPlastic);
-      cage.position.copy(pos).add(new THREE.Vector3(0, -0.09, 0));
+      cage.position.y = -0.09;
       const mat = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.35, roughness: 0.3 });
-      const disc = new THREE.Mesh(discGeo, mat);
-      disc.position.copy(pos).add(new THREE.Vector3(0, 0.02, 0));
-      this.root.add(dome, seat, cage, disc);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.02, 32), mat);
+      disc.position.y = 0.02;
+      g.add(dome, seat, cage, disc);
+      this.root.add(g);
       return { disc, mat };
     };
-    const iv = valve(new THREE.Vector3(0.55, 0.88, 0.22), 0x38bdf8, 0x0284c7);
+    const iv = valve(INSP_VALVE, 0x38bdf8, 0x0284c7);
     this.inspValveDisc = iv.disc;
     this.inspValveMat = iv.mat;
-    const ev = valve(new THREE.Vector3(0.55, 0.08, -0.22), 0xf97316, 0xea580c);
+    const ev = valve(EXP_VALVE, 0xf97316, 0xea580c);
     this.expValveDisc = ev.disc;
     this.expValveMat = ev.mat;
+    // Inspiratory and expiratory ports, pointing forward.
+    for (const x of [INSP_VALVE.x, EXP_VALVE.x]) {
+      const port = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 18), whitePlastic);
+      port.rotation.x = Math.PI / 2;
+      add(port, x, 0.5, 1.07);
+    }
 
-    // ── 8. APL valve, reservoir bag, scavenging ───────────────────────────
-    const apl = new THREE.Vector3(-0.35, -0.35, 1.3);
-    const aplBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.2, 24), darkPlastic);
-    aplBody.rotation.x = Math.PI / 2;
-    aplBody.position.copy(apl).add(new THREE.Vector3(0, 0, -0.1));
-    this.aplKnobMesh = new THREE.Mesh(knurledCylinder(0.2, 0.18, 20), new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, roughness: 0.35, clearcoat: 0.5 }));
-    this.aplKnobMesh.rotation.x = Math.PI / 2;
-    this.aplKnobMesh.position.copy(apl).add(new THREE.Vector3(0, 0, 0.06));
-    const aplMark = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.02), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-    aplMark.position.set(0, 0.09, 0.1);
+    // Airway pressure gauge (dial, no numbers: the needle is qualitative) and bag/ventilator switch.
+    const pg = new THREE.Group();
+    pg.position.set(-1.42, 0.72, 0.78);
+    pg.rotation.x = -0.55;
+    const pgBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 32), steel);
+    pgBezel.rotation.x = Math.PI / 2;
+    const pgFace = new THREE.Mesh(new THREE.CircleGeometry(0.115, 32), new THREE.MeshBasicMaterial({ map: gaugeFaceTexture('cmH₂O', '#334155', false), toneMapped: false }));
+    pgFace.position.z = 0.026;
+    this.pawNeedle = new THREE.Group();
+    this.pawNeedle.position.z = 0.03;
+    const pgNeedle = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.095, 0.004), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    pgNeedle.position.y = 0.04;
+    this.pawNeedle.add(pgNeedle);
+    pg.add(pgBezel, pgFace, this.pawNeedle);
+    this.root.add(pg);
+    const lever = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.06, 0.1, 2, 0.02), darkPlastic);
+    add(lever, -1.08, 0.62, 0.86);
+
+    // APL valve on the block.
+    this.aplKnobMesh = new THREE.Mesh(knurledCylinder(0.11, 0.1, 20), new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, roughness: 0.35, clearcoat: 0.5 }));
+    add(this.aplKnobMesh, APL.x, APL.y, APL.z);
+    const aplMark = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.09), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    aplMark.position.set(0, 0.055, 0.05);
     this.aplKnobMesh.add(aplMark);
-    aplMark.rotation.x = -Math.PI / 2;
-    this.root.add(aplBody, this.aplKnobMesh);
 
-    const bagMount = new THREE.Vector3(-0.9, -0.7, 1.45);
-    const bagArm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 16), steel);
-    bagArm.rotation.x = Math.PI / 2;
-    bagArm.position.copy(bagMount).add(new THREE.Vector3(0, 0, -0.2));
-    this.manualBagMesh = new THREE.Mesh(bagGeometry(0.95), new THREE.MeshPhysicalMaterial({ color: 0x1e293b, roughness: 0.55, sheen: 0.6, sheenColor: new THREE.Color(0x475569), clearcoat: 0.15 }));
-    this.manualBagMesh.position.copy(bagMount);
-    this.root.add(bagArm, this.manualBagMesh);
+    // Bag arm (1045 mm high, 320 mm long) and the reservoir bag hanging from it.
+    const armPts = [new THREE.Vector3(-1.62, 0.58, -0.45), new THREE.Vector3(-1.62, 1.14, -0.45), new THREE.Vector3(-1.7, 1.17, -0.35), new THREE.Vector3(BAG_MOUNT.x, 1.14, BAG_MOUNT.z)];
+    add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(armPts, false, 'catmullrom', 0.1), 40, 0.045, 12, false), steel), 0, 0, 0);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 16), steel), BAG_MOUNT.x, BAG_MOUNT.y + 0.05, BAG_MOUNT.z);
+    this.manualBagMesh = new THREE.Mesh(bagGeometry(0.95), new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.78, metalness: 0, side: THREE.DoubleSide }));
+    add(this.manualBagMesh, BAG_MOUNT.x, BAG_MOUNT.y, BAG_MOUNT.z);
 
-    this.scavengingBagMat = new THREE.MeshPhysicalMaterial({ color: 0xeab308, roughness: 0.55, sheen: 0.4 });
-    this.scavengingBagMesh = new THREE.Mesh(bagGeometry(0.62), this.scavengingBagMat);
-    this.scavengingBagMesh.position.set(-2.35, -0.85, -0.75);
-    const wagdHose = new THREE.Mesh(
+    // ── 6. AGSS transfer and receiving unit, left side under the worktable: a float in a sight
+    //       glass shows the extraction flow; it drops below « MIN » when the flow is too low. ─────
+    add(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.85, 0.3, 2, 0.04), whitePlastic), AGSS.x, AGSS.y, AGSS.z);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 16, 1, true), tubeGlass), AGSS.x, AGSS.y, AGSS.z + 0.17);
+    const minMark = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.012, 0.004), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+    add(minMark, AGSS.x, AGSS.y - 0.12, AGSS.z + 0.225);
+    this.agssFloatMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x000000, roughness: 0.4 });
+    this.agssFloat = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 12), this.agssFloatMat);
+    add(this.agssFloat, AGSS.x, AGSS.y + 0.1, AGSS.z + 0.17);
+    const hoseMat = new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, roughness: 0.3, transparent: true, opacity: 0.55 });
+    const transfer = new THREE.Mesh(
       corrugatedTube(
-        new THREE.CatmullRomCurve3([
-          apl.clone().add(new THREE.Vector3(0, 0, -0.2)),
-          new THREE.Vector3(-0.9, -0.5, 0.6),
-          new THREE.Vector3(-1.8, -0.6, -0.2),
-          new THREE.Vector3(-2.35, -0.85, -0.75),
-        ]),
-        0.055,
-        0.045,
-        0.14,
-        10
+        new THREE.CatmullRomCurve3([new THREE.Vector3(-0.72, 0.42, -0.1), new THREE.Vector3(-0.7, 0.2, -0.05), new THREE.Vector3(-0.45, 0.0, 0.1), new THREE.Vector3(AGSS.x, AGSS.y + 0.43, AGSS.z)]),
+        0.04, 0.035, 0.14, 10
+      ),
+      hoseMat
+    );
+    const disposal = new THREE.Mesh(
+      corrugatedTube(
+        new THREE.CatmullRomCurve3([new THREE.Vector3(AGSS.x, AGSS.y - 0.43, AGSS.z), new THREE.Vector3(AGSS.x - 0.08, -1.45, 0.05), new THREE.Vector3(-0.78, -2.2, -0.9), new THREE.Vector3(-1.1, -2.56, -2.8)]),
+        0.045, 0.04, 0.14, 10
       ),
       this.wagdPipeMat
     );
-    this.root.add(this.scavengingBagMesh, wagdHose);
+    this.root.add(transfer, disposal);
 
-    // ── 9. Gas paths ─────────────────────────────────────────────────────
+    // ── 7. Gas paths ─────────────────────────────────────────────────────
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    const insp = INSP_VALVE.clone().setY(0.7);
+    const exp = EXP_VALVE.clone().setY(0.7);
     this.splines = {
+      // Flow controls → total flowmeter → inside the body → vaporizer → inside the body → breathing system.
       fgf: new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-2.75, 1.18, 1.22),
-        new THREE.Vector3(-2.9, 1.7, 0.7),
-        new THREE.Vector3(-3.0, 2.15, 0.15),
-        new THREE.Vector3(-3.0, 2.75, 0.15),
-        new THREE.Vector3(-2.55, 2.2, 0.1),
-        new THREE.Vector3(-1.6, 1.4, 0.12),
-        new THREE.Vector3(0.55, 0.9, 0.22),
+        V(0.42, 0.84, 0.9), V(0.1, 0.63, 0.92), V(-0.18, 0.64, 0.92), V(-0.18, 1.02, 0.92), V(0.2, 1.15, 0.5),
+        V(1.3, 1.2, 0.55), V(1.62, 1.22, 1.0), V(1.62, 1.6, 1.08), V(1.45, 1.05, 0.5), V(0.5, 0.6, 0.2),
+        V(-0.36, 0.52, 0.3), V(-0.5, 0.54, 0.45), insp,
       ]),
-      insp: new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.55, 0.9, 0.22),
-        new THREE.Vector3(1.55, 1.15, 0.35),
-        new THREE.Vector3(2.45, 0.82, 0.18),
-        new THREE.Vector3(3.15, 0.45, 0.0),
-      ]),
-      exp: new THREE.CatmullRomCurve3([
-        new THREE.Vector3(3.15, 0.45, 0.0),
-        new THREE.Vector3(2.45, -0.15, -0.22),
-        new THREE.Vector3(1.45, -0.08, -0.26),
-        new THREE.Vector3(0.55, 0.1, -0.22),
-      ]),
+      insp: new THREE.CatmullRomCurve3([insp, V(INSP_VALVE.x, 0.5, 0.95), V(-0.65, 0.5, 1.3), V(-1.2, 0.64, 1.72), V(-1.95, 0.64, 1.75), Y_PIECE]),
+      exp: new THREE.CatmullRomCurve3([Y_PIECE, V(-1.95, 0.42, 1.5), V(-1.35, 0.4, 1.42), V(-0.95, 0.45, 1.25), V(EXP_VALVE.x, 0.5, 0.95), exp]),
+      // Expiratory valve → absorber → bellows → inspiratory valve.
       return: new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.55, 0.1, -0.22),
-        new THREE.Vector3(0.32, -0.25, -0.1),
-        new THREE.Vector3(0.32, -1.45, 0.0),
-        new THREE.Vector3(-0.9, -0.65, 0.2),
-        new THREE.Vector3(-1.25, 0.55, 0.0),
-        new THREE.Vector3(0.55, 0.9, 0.22),
+        exp, V(-0.95, 0.5, 0.45), V(ABSORBER.x + 0.1, 0.3, ABSORBER.z), V(ABSORBER.x + 0.1, -0.35, ABSORBER.z), V(ABSORBER.x - 0.1, -0.35, ABSORBER.z - 0.05),
+        V(ABSORBER.x - 0.15, 0.3, 0.1), V(BAY.x, 0.55, BAY.z), V(BAY.x, 0.75, BAY.z), V(-1.0, 0.52, 0.3), insp,
       ]),
     };
-    // Corrugated patient limbs; internal manifold ducts are smooth and thinner.
+    // Corrugated patient limbs (22 mm, drawn a little thicker); internal ducts are smooth and thinner.
     // Thinner wall when gas ribbons are drawn inside (HIGH/MID), so the gas stays visible.
     const limbMat = new THREE.MeshPhysicalMaterial({ color: 0xd6ecff, roughness: 0.22, clearcoat: 1, transparent: true, opacity: this.useFlowShaders ? 0.16 : 0.36, depthWrite: false });
     const ductMat = new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, roughness: 0.3, transparent: true, opacity: 0.18, depthWrite: false });
     const walls = [
-      new THREE.Mesh(corrugatedTube(this.splines.insp, 0.11, 0.07, 0.09), limbMat),
-      new THREE.Mesh(corrugatedTube(this.splines.exp, 0.11, 0.07, 0.09), limbMat),
-      new THREE.Mesh(new THREE.TubeGeometry(this.splines.fgf, 80, 0.06, 10, false), ductMat),
-      new THREE.Mesh(new THREE.TubeGeometry(this.splines.return, 80, 0.08, 10, false), ductMat),
+      new THREE.Mesh(corrugatedTube(this.splines.insp, 0.075, 0.05, 0.1), limbMat),
+      new THREE.Mesh(corrugatedTube(this.splines.exp, 0.075, 0.05, 0.1), limbMat),
+      new THREE.Mesh(new THREE.TubeGeometry(this.splines.fgf, 120, 0.045, 10, false), ductMat),
+      new THREE.Mesh(new THREE.TubeGeometry(this.splines.return, 100, 0.06, 10, false), ductMat),
     ];
     // Walls draw first; the gas ribbons (renderOrder 3) draw over them so the tint is not washed out by the white wall.
     for (const w of walls) w.renderOrder = 2;
     this.root.add(...walls);
 
-    // Y-piece, angle connector and tracheal tube
+    // Y-piece, pointing to the patient side.
     const yMat = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, roughness: 0.15, transparent: true, opacity: 0.7, clearcoat: 1 });
-    const yBody = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.42, 20), yMat);
+    const yBody = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.3, 20), yMat);
     yBody.rotation.z = Math.PI / 2;
-    yBody.position.set(3.28, 0.45, 0);
-    this.root.add(yBody);
+    add(yBody, Y_PIECE.x - 0.08, Y_PIECE.y, Y_PIECE.z);
   }
 
   /**
@@ -762,54 +814,84 @@ export class WorkstationScene {
    */
   private buildTestLung(): void {
     const steel = this.stage!.materials.get('steel');
+    const x = Y_PIECE.x - 0.6;
+    const { y, z } = Y_PIECE;
     // Filter (HME), then an elbow down to the bag neck.
-    const filter = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 28), new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.3, clearcoat: 0.6 }));
+    const filter = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 28), new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.3, clearcoat: 0.6 }));
     filter.rotation.z = Math.PI / 2;
-    filter.position.set(3.62, 0.45, 0);
+    filter.position.set(Y_PIECE.x - 0.3, y, z);
     const elbow = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(3.45, 0.45, 0), new THREE.Vector3(3.86, 0.45, 0), new THREE.Vector3(3.95, 0.36, 0), new THREE.Vector3(3.95, 0.18, 0)]), 24, 0.05, 14, false),
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(Y_PIECE.x - 0.22, y, z), new THREE.Vector3(x + 0.08, y, z), new THREE.Vector3(x, y - 0.08, z), new THREE.Vector3(x, y - 0.24, z)]), 24, 0.04, 14, false),
       new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, roughness: 0.15, transparent: true, opacity: 0.7, clearcoat: 1 })
     );
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.1, 20), steel);
-    collar.position.set(3.95, 0.16, 0);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 20), steel);
+    collar.position.set(x, y - 0.26, z);
     this.testLungMesh = new THREE.Mesh(
-      bagGeometry(1.15),
-      new THREE.MeshPhysicalMaterial({ color: 0x27272a, roughness: 0.6, sheen: 0.5, sheenColor: new THREE.Color(0x52525b), clearcoat: 0.1 })
+      bagGeometry(0.8),
+      new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.78, metalness: 0, side: THREE.DoubleSide })
     );
-    this.testLungMesh.position.set(3.95, 0.12, 0);
+    this.testLungMesh.position.set(x, y - 0.29, z);
     this.root.add(filter, elbow, collar, this.testLungMesh);
   }
 
+  /**
+   * Ventilator display built into the upper body, top left of the front (10.4-inch, 4:3), with the keys on its
+   * right and below it, the control knob bottom right and the alarm lamp top right (manual § 2.2.1).
+   */
   private buildScreen(): void {
     const canvas = document.createElement('canvas');
-    canvas.width = 640;
-    canvas.height = 384;
+    canvas.width = 1024;
+    canvas.height = 768;
     const g = canvas.getContext('2d')!;
-    g.fillStyle = '#020617';
+    g.fillStyle = SCREEN_BG;
     g.fillRect(0, 0, canvas.width, canvas.height);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 12), this.stage!.materials.get('steel'));
-    arm.position.set(-1.35, 2.2, 0.35);
-    const bezel = new THREE.Mesh(new RoundedBoxGeometry(2.05, 1.3, 0.1, 3, 0.05), this.stage!.materials.get('plasticDark'));
-    bezel.position.set(-1.35, 2.85, 0.45);
-    bezel.rotation.x = -0.1;
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.14), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-    panel.position.set(0, 0, 0.052);
-    bezel.add(panel);
+    tex.anisotropy = 8;
+    const M = this.stage!.materials;
+    const bezel = new THREE.Group();
+    bezel.position.set(0.5, 1.6, 0.87);
+    const frame = new THREE.Mesh(new RoundedBoxGeometry(1.2, 1.0, 0.08, 3, 0.04), M.get('plasticDark'));
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.585), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    panel.position.set(SCREEN_POS.x - 0.5, SCREEN_POS.y - 1.6, 0.041);
     panel.userData.noCast = true;
-    this.root.add(arm, bezel);
-    this.screen = { canvas, g, tex, x: 12, prev: null, acc: 0, numAcc: 1, peak: 0, peakShown: 0, wasInsp: false };
+    bezel.add(frame, panel);
+    const keyMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 });
+    const keyGeo = new RoundedBoxGeometry(0.075, 0.055, 0.025, 2, 0.01);
+    for (let i = 0; i < 6; i++) {
+      const k = new THREE.Mesh(keyGeo, keyMat);
+      k.position.set(0.47, 0.33 - i * 0.1, 0.045);
+      bezel.add(k);
+    }
+    for (let i = 0; i < 7; i++) {
+      const k = new THREE.Mesh(keyGeo, keyMat);
+      k.position.set(-0.4 + i * 0.1, -0.33, 0.045);
+      bezel.add(k);
+    }
+    for (let i = 0; i < 4; i++) {
+      const k = new THREE.Mesh(keyGeo, keyMat);
+      k.position.set(-0.4 + i * 0.1, -0.43, 0.045);
+      bezel.add(k);
+    }
+    const knob = new THREE.Mesh(knurledCylinder(0.06, 0.05, 16), M.get('plastic'));
+    knob.rotation.x = Math.PI / 2;
+    knob.position.set(0.46, -0.38, 0.06);
+    this.alarmLampMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000, roughness: 0.3 });
+    const lamp = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.04, 0.03, 2, 0.01), this.alarmLampMat);
+    lamp.position.set(0.47, 0.44, 0.045);
+    bezel.add(knob, lamp);
+    this.root.add(bezel);
+    this.screenMesh = panel;
+    this.screen = { canvas, g, tex, x: TRACE_X0, prev: null, acc: 0, numAcc: 1 };
   }
 
   /** One gas ribbon inside each circuit path (HIGH/MID). Radii sit just inside the tube walls. */
   private buildFlowRibbons(): void {
     const spec: { seg: 'fgf' | 'insp' | 'exp' | 'return'; r: number; repeat: number }[] = [
-      { seg: 'fgf', r: 0.045, repeat: 14 },
-      { seg: 'insp', r: 0.085, repeat: 6 },
-      { seg: 'exp', r: 0.085, repeat: 6 },
-      { seg: 'return', r: 0.06, repeat: 12 },
+      { seg: 'fgf', r: 0.034, repeat: 14 },
+      { seg: 'insp', r: 0.058, repeat: 6 },
+      { seg: 'exp', r: 0.058, repeat: 6 },
+      { seg: 'return', r: 0.046, repeat: 12 },
     ];
     for (const { seg, r, repeat } of spec) {
       const ctrl = new GasFlowTubeController(0.085, repeat);
@@ -849,7 +931,7 @@ export class WorkstationScene {
 
     for (const { seg, ctrl } of this.flowTubes) {
       if (seg === 'fgf') {
-        ctrl.update({ flowLpm: fgf, upstream: fresh, downstream: freshWithAgent, split: 0.4 }, dt);
+        ctrl.update({ flowLpm: fgf, upstream: fresh, downstream: freshWithAgent, split: 0.55 }, dt);
       } else if (seg === 'insp') {
         const back = !s.isInspiration && p.faults.stuckInspiratoryValve;
         const flow = s.isInspiration ? patientLpm : back ? -0.5 * patientLpm : 0;
@@ -886,22 +968,24 @@ export class WorkstationScene {
 
   private buildLabels(): void {
     const add = (anchor: THREE.Vector3, offset: THREE.Vector3, fr: string, en: string, color?: string) => {
-      const l = createLabel({ anchor, offset, text: this.fr ? fr : en, color, dotRadius: 0.035 });
+      const l = createLabel({ anchor, offset, text: this.fr ? fr : en, color, dotRadius: 0.03 });
       this.root.add(l.group);
       this.labels.push({ l, fr, en });
       return l;
     };
-    add(new THREE.Vector3(-3.15, 0.95, 1.28), new THREE.Vector3(-1.0, -0.9, 0.3), 'Débitmètres', 'Flowmeters', '#38bdf8');
-    add(new THREE.Vector3(-3.15, 1.47, 1.24), new THREE.Vector3(-1.1, 0.35, 0.2), 'Manomètres réseau', 'Pipeline gauges', '#e2e8f0');
-    add(new THREE.Vector3(-3.0, 3.1, 0.15), new THREE.Vector3(-0.9, 0.35, 0), 'Évaporateur', 'Vaporizer', '#facc15');
-    add(new THREE.Vector3(-0.6, 1.0, 0.3), new THREE.Vector3(0.1, 0.0, 1.0), 'Ventilateur', 'Ventilator drive', '#a5b4fc');
-    add(new THREE.Vector3(0.55, 1.05, 0.22), new THREE.Vector3(0.45, 0.75, 0.3), 'Valve inspiratoire', 'Inspiratory valve', '#38bdf8');
-    add(new THREE.Vector3(0.75, 0.1, -0.22), new THREE.Vector3(0.9, -0.25, 0.5), 'Valve expiratoire', 'Expiratory valve', '#f97316');
-    add(new THREE.Vector3(0.32, -1.3, 0.4), new THREE.Vector3(0.9, -0.55, 0.6), 'Absorbeur de CO₂', 'CO₂ absorber', '#c084fc');
-    add(new THREE.Vector3(-0.35, -0.35, 1.45), new THREE.Vector3(0.6, 0.45, 0.4), 'Valve APL', 'APL valve', '#e2e8f0');
-    add(new THREE.Vector3(-0.9, -1.4, 1.55), new THREE.Vector3(-0.8, -0.45, 0.3), 'Ballon réservoir', 'Reservoir bag', '#94a3b8');
-    add(new THREE.Vector3(-2.35, -1.2, -0.75), new THREE.Vector3(-1.2, -0.5, 0.8), 'Évacuation (AGSS)', 'Scavenging (AGSS)', '#eab308');
-    add(new THREE.Vector3(4.3, -0.55, 0.3), new THREE.Vector3(0.6, 0.5, 0.4), 'Poumon test (poumon simulé)', 'Test lung (simulated lung)', '#d4d4d8');
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    add(V(0.44, 1.95, 0.92), V(0.2, 0.6, 0.3), 'Écran du ventilateur', 'Ventilator screen', '#e2e8f0');
+    add(V(0.42, 1.0, 0.9), V(1.05, -0.35, 0.8), 'Débitmètres (total et électroniques)', 'Flowmeters (total and electronic)', '#38bdf8');
+    add(V(0.42, 0.66, 0.92), V(0.9, -0.75, 0.7), 'Manomètres réseau', 'Pipeline gauges', '#e2e8f0');
+    add(V(1.62, 1.85, 1.1), V(0.75, 0.4, 0.3), 'Évaporateur', 'Vaporizer', '#facc15');
+    add(V(BAY.x, BAY.y + 0.45, BAY.z), V(-0.8, 0.75, 0.2), 'Ventilateur (soufflet)', 'Ventilator (bellows)', '#a5b4fc');
+    add(V(INSP_VALVE.x, 0.8, INSP_VALVE.z), V(0.55, 0.85, 0.6), 'Valve inspiratoire', 'Inspiratory valve', '#38bdf8');
+    add(V(EXP_VALVE.x, 0.8, EXP_VALVE.z), V(-0.35, 0.3, 1.1), 'Valve expiratoire', 'Expiratory valve', '#f97316');
+    add(V(APL.x, 0.7, APL.z), V(0.25, 1.35, -0.5), 'Valve APL', 'APL valve', '#e2e8f0');
+    add(V(ABSORBER.x, -0.3, ABSORBER.z + 0.28), V(-0.55, -0.55, 0.6), 'Absorbeur de CO₂', 'CO₂ absorber', '#c084fc');
+    add(V(BAG_MOUNT.x, 0.3, BAG_MOUNT.z + 0.4), V(-0.6, -0.2, 0.4), 'Ballon réservoir', 'Reservoir bag', '#94a3b8');
+    add(V(AGSS.x, AGSS.y, AGSS.z + 0.2), V(0.55, -0.65, 0.8), 'Évacuation (AGSS)', 'Scavenging (AGSS)', '#eab308');
+    add(V(Y_PIECE.x - 0.6, -0.25, Y_PIECE.z + 0.3), V(-0.45, -0.5, 0.4), 'Poumon test (poumon simulé)', 'Test lung (simulated lung)', '#d4d4d8');
   }
 
   private enableShadows(root: THREE.Object3D): void {
@@ -924,7 +1008,6 @@ export class WorkstationScene {
     this.airPipeMat.color.set(std.gases.AIR.hex);
     this.n2oPipeMat.color.set(std.gases.N2O.hex);
     this.wagdPipeMat.color.set(std.gases.WAGD.hex);
-    this.scavengingBagMat.color.set(std.gases.WAGD.hex);
     this.gaugeRings.o2?.color.set(std.gases.O2.hex);
     this.gaugeRings.air?.color.set(std.gases.AIR.hex);
     this.gaugeRings.n2o?.color.set(std.gases.N2O.hex);
@@ -958,15 +1041,35 @@ export class WorkstationScene {
     });
     // The rim grows with the X-ray level, so 0 % stays the plain opaque machine.
     for (const r of this.shellRims) r.setStrength(this.xrayOpacity);
-    if (this.shellWireframe) {
-      (this.shellWireframe.material as THREE.LineBasicMaterial).opacity = THREE.MathUtils.lerp(0.04, 0.16, this.xrayOpacity);
-    }
+    for (const w of this.shellWires) (w.material as THREE.LineBasicMaterial).opacity = THREE.MathUtils.lerp(0.04, 0.16, this.xrayOpacity);
   }
 
   /** Label language: French for fr-FR / fr-CA, English otherwise. */
   public setLanguage(fr: boolean): void {
     this.fr = fr;
     for (const { l, fr: f, en } of this.labels) l.setText(fr ? f : en);
+  }
+
+  /** Camera straight in front of the ventilator screen, close enough to read it (phones included). */
+  public showScreen(): void {
+    const st = this.stage;
+    if (!st) return;
+    const aspect = this.container.clientWidth / Math.max(1, this.container.clientHeight);
+    const half = Math.tan(THREE.MathUtils.degToRad(st.camera.fov / 2));
+    // Screen (0.78 × 0.585) fills about three quarters of the view height, or of the width on a phone.
+    const dist = Math.max(0.39 / half, 0.88 / (2 * half * aspect));
+    const p = SCREEN_POS;
+    st.rig.flyTo({ position: [p.x, p.y + 0.04, p.z + dist], target: [p.x, p.y, p.z] });
+  }
+
+  /** Back to the whole machine. */
+  public showMachine(): void {
+    this.stage?.rig.reset();
+  }
+
+  /** Blind OSCE: alarms that would name the cause are shown by their symptom only. */
+  public setBlindMode(b: boolean): void {
+    this.blind = b;
   }
 
   public setLabelsVisible(v: boolean): void {
@@ -1007,10 +1110,10 @@ export class WorkstationScene {
     this.glostaventLedMat.emissive.set(argonHigh ? 0xf59e0b : 0x22c55e);
 
     // Valve discs lift with flow; a stuck valve tilts and turns red.
-    this.inspValveDisc.position.y = 0.9 + s.inspValveOpenNorm * 0.14;
+    this.inspValveDisc.position.y = 0.02 + s.inspValveOpenNorm * 0.14;
     this.inspValveDisc.rotation.z = p.faults.stuckInspiratoryValve ? 0.42 : 0;
     this.inspValveMat.color.set(p.faults.stuckInspiratoryValve ? 0xef4444 : 0x38bdf8);
-    this.expValveDisc.position.y = 0.1 + s.expValveOpenNorm * 0.14;
+    this.expValveDisc.position.y = 0.02 + s.expValveOpenNorm * 0.14;
     this.expValveDisc.rotation.z = p.faults.stuckExpiratoryValve ? -0.42 : 0;
     this.expValveMat.color.set(p.faults.stuckExpiratoryValve ? 0xef4444 : 0xf97316);
 
@@ -1019,30 +1122,53 @@ export class WorkstationScene {
     this.sodaLimeMat.color.lerpColors(SODA_FRESH, SODA_EXHAUSTED, ex);
     this.sodaLime?.update(ex, dt);
 
-    // Flowmeter floats (display scale only) and pipeline gauges.
-    const flows: Record<GasKey, number> = { o2: p.fgfO2Lpm, air: p.fgfAirLpm, n2o: p.fgfN2OLpm };
-    for (const b of this.bobbins) {
-      const f = Math.max(0, flows[b.gas]);
-      const target = b.y0 + b.h * Math.min(1, Math.log1p(f * 2) / Math.log1p(30));
-      b.mesh.position.y += (target - b.mesh.position.y) * Math.min(1, dt * 6) + (f > 0 ? Math.sin(performance.now() / 90 + b.y0) * 0.0015 : 0);
-      b.mesh.rotation.y += dt * f * 2;
-    }
+    // Fresh gas actually flowing (the O₂ failure cuts O₂ and, by the fail-safe, N₂O: same rule as the kernel).
+    const o2Failed = p.faults.wallO2Failure && p.o2Source !== 'concentrator';
+    const flows: Record<GasKey, number> = {
+      o2: o2Failed ? 0 : Math.max(0, p.fgfO2Lpm),
+      n2o: o2Failed ? 0 : Math.max(0, p.fgfN2OLpm),
+      air: Math.max(0, p.fgfAirLpm),
+    };
+    // Total flowmeter float (display scale only).
+    const total = flows.o2 + flows.n2o + flows.air;
+    const tf = this.totalFloat;
+    const target = tf.y0 + tf.h * Math.min(1, Math.log1p(total * 2) / Math.log1p(30));
+    tf.mesh.position.y += (target - tf.mesh.position.y) * Math.min(1, dt * 6) + (total > 0 ? Math.sin(performance.now() / 90) * 0.001 : 0);
+    tf.mesh.rotation.y += dt * total * 2;
+    this.drawFlowDisplay(flows, dt);
+
     const supplied: Record<GasKey, boolean> = { o2: !p.faults.wallO2Failure, air: true, n2o: true };
     for (const n of this.needles) {
-      const target = supplied[n.gas] ? 0.6 : 0;
-      n.a += (target - n.a) * Math.min(1, dt * 2.5);
+      const t = supplied[n.gas] ? 0.6 : 0;
+      n.a += (t - n.a) * Math.min(1, dt * 2.5);
       n.pivot.rotation.z = Math.PI * 0.75 - n.a * Math.PI * 1.5;
     }
+    // Airway pressure gauge on the breathing system (qualitative dial).
+    const pawA = THREE.MathUtils.clamp((s.pawCmH2O + 10) / 70, 0, 1);
+    this.pawNeedle.rotation.z = Math.PI * 0.75 - pawA * Math.PI * 1.5;
     this.vapDial.rotation.y += (-Math.min(p.vaporizerDialPct, 18) * 0.22 - this.vapDial.rotation.y) * Math.min(1, dt * 5);
+    this.flushButton.position.z = p.faults.o2FlushActive ? 0.9 : 0.92;
 
-    // Bag, APL, scavenging
+    // Bag and APL
     const fill = s.bagFillNorm;
     this.manualBagMesh.scale.set(0.72 + fill * 0.42, 0.92 + fill * 0.12, 0.72 + fill * 0.42);
     this.aplKnobMesh.rotation.y = (p.aplCmH2O / 70) * Math.PI * 1.8;
-    const scav = p.faults.scavengingObstruction ? 1.45 : 0.9;
-    this.scavengingBagMesh.scale.set(scav, 0.9 + (scav - 0.9) * 0.4, scav);
-    this.scavengingBagMat.emissive.set(p.faults.scavengingObstruction ? 0xdc2626 : 0x000000);
-    this.scavengingBagMat.emissiveIntensity = p.faults.scavengingObstruction ? 0.65 : 0;
+
+    // AGSS receiver: the float drops below « MIN » when the extraction is blocked. It moves in blind mode
+    // too (looking at the receiver is how the cause is found); only the red glow is kept for the open mode.
+    const blocked = p.faults.scavengingObstruction;
+    const fy = AGSS.y + (blocked ? -0.24 : 0.1);
+    this.agssFloat.position.y += (fy - this.agssFloat.position.y) * Math.min(1, dt * 2);
+    const glow = blocked && !this.blind;
+    this.agssFloatMat.color.set(glow ? 0xef4444 : 0x22c55e);
+    this.agssFloatMat.emissive.set(glow ? 0xdc2626 : 0x000000);
+    this.agssFloatMat.emissiveIntensity = glow ? 0.8 : 0;
+
+    // Alarm lamp above the screen: blinks red while an alarm is active.
+    const on = s.alarms.length > 0 && Math.floor(performance.now() / 500) % 2 === 0;
+    this.alarmLampMat.color.set(on ? 0xef4444 : 0x334155);
+    this.alarmLampMat.emissive.set(on ? 0xdc2626 : 0x000000);
+    this.alarmLampMat.emissiveIntensity = on ? 1.4 : 0;
 
     // Test lung: one bag for the whole simulated lung (both compartments), filled in proportion to its
     // volume. Bronchospasm shows on the curves (slow expiration, shark-fin capnogram), not as a lopsided lung.
@@ -1050,86 +1176,199 @@ export class WorkstationScene {
     this.testLungMesh.scale.set(0.55 + lungFill * 0.5, 0.85 + lungFill * 0.15, 0.55 + lungFill * 0.5);
   }
 
+  /** Electronic flowmeters above the flow controls (L/min). */
+  private drawFlowDisplay(flows: Record<GasKey, number>, dt: number): void {
+    const fd = this.flowDisplay;
+    fd.acc += dt;
+    if (fd.acc < 0.3) return;
+    fd.acc = 0;
+    const g = fd.g;
+    g.fillStyle = '#1e293b';
+    g.fillRect(0, 0, 512, 80);
+    (['o2', 'n2o', 'air'] as GasKey[]).forEach((gas, i) => {
+      const x = 8 + i * 168;
+      g.fillStyle = SCREEN_BG;
+      g.fillRect(x, 6, 156, 68);
+      g.fillStyle = '#94a3b8';
+      g.font = '600 18px Inter, system-ui, sans-serif';
+      g.fillText(gas === 'o2' ? 'O₂' : gas === 'n2o' ? 'N₂O' : 'AIR', x + 8, 28);
+      g.fillText('L/min', x + 100, 28);
+      g.fillStyle = '#f8fafc';
+      g.font = '700 34px ui-monospace, monospace';
+      g.fillText(this.num(flows[gas], 1), x + 10, 66);
+    });
+    fd.tex.needsUpdate = true;
+  }
+
+  private num(v: number, d: number): string {
+    const t = v.toFixed(d);
+    return this.fr ? t.replace('.', ',') : t;
+  }
+
+  /**
+   * The ventilator screen, laid out like the main screen in the manual (§ 3): mode and alarms on the top bar,
+   * measured values on the left, waveforms in the centre (pressure on top), menu keys on the right and the
+   * settings along the bottom. Labels in French; numbers come from the simulation.
+   */
   private updateScreen(s: SimulationSnapshot, p: MachineAndPatientParams, dt: number): void {
     const sc = this.screen;
     if (!sc) return;
     const g = sc.g;
-    const W = sc.canvas.width;
-    const traceW = 440;
-    // Peak pressure of the last breath
-    if (s.isInspiration && !sc.wasInsp) {
-      sc.peakShown = sc.peak;
-      sc.peak = 0;
-    }
-    sc.wasInsp = s.isInspiration;
-    sc.peak = Math.max(sc.peak, s.pawCmH2O);
+    const fr = this.fr;
+    const clamp = THREE.MathUtils.clamp;
 
-    const dx = dt * 70;
-    const yPaw = 40 + (1 - THREE.MathUtils.clamp(s.pawCmH2O / 40, 0, 1)) * 140;
-    const yFlow = 270 - THREE.MathUtils.clamp(s.flowLps, -1.2, 1.2) * 70;
-    g.fillStyle = '#020617';
-    g.fillRect(sc.x, 30, 16, 330);
+    // Waveforms sweep left to right, erasing just ahead of the cursor.
+    const dx = dt * 95;
+    const yPaw = WAVES.paw.y + WAVES.paw.h - clamp(s.pawCmH2O / 40, 0, 1) * WAVES.paw.h;
+    const yFlow = WAVES.flow.y + WAVES.flow.h / 2 - clamp(s.flowLps / 1.2, -1, 1) * (WAVES.flow.h / 2);
+    const yCo2 = WAVES.co2.y + WAVES.co2.h - clamp(s.capnoMmHg / 60, 0, 1) * WAVES.co2.h;
+    g.fillStyle = SCREEN_BG;
+    g.fillRect(sc.x, WAVES.paw.y - 4, 24, WAVES.co2.y + WAVES.co2.h - WAVES.paw.y + 8);
     if (sc.prev) {
-      g.lineWidth = 2.5;
-      g.strokeStyle = '#facc15';
-      g.beginPath();
-      g.moveTo(sc.x - dx, sc.prev[0]);
-      g.lineTo(sc.x, yPaw);
-      g.stroke();
-      g.strokeStyle = '#4ade80';
-      g.beginPath();
-      g.moveTo(sc.x - dx, sc.prev[1]);
-      g.lineTo(sc.x, yFlow);
-      g.stroke();
+      g.lineWidth = 3;
+      const seg = (y0: number, y1: number, c: string) => {
+        g.strokeStyle = c;
+        g.beginPath();
+        g.moveTo(sc.x - dx, y0);
+        g.lineTo(sc.x, y1);
+        g.stroke();
+      };
+      seg(sc.prev[0], yPaw, '#facc15');
+      seg(sc.prev[1], yFlow, '#4ade80');
+      seg(sc.prev[2], yCo2, '#e2e8f0');
     }
-    sc.prev = [yPaw, yFlow];
+    sc.prev = [yPaw, yFlow, yCo2];
     sc.x += dx;
-    if (sc.x > traceW) {
-      sc.x = 12;
+    if (sc.x > TRACE_X1) {
+      sc.x = TRACE_X0;
       sc.prev = null;
     }
 
     sc.numAcc += dt;
     if (sc.numAcc > 0.33) {
       sc.numAcc = 0;
-      const fr = this.fr;
-      g.fillStyle = '#020617';
-      g.fillRect(0, 0, W, 30);
-      g.fillRect(traceW + 18, 30, W - traceW - 18, 354);
-      g.font = '600 15px Inter, system-ui, sans-serif';
-      g.fillStyle = '#facc15';
-      g.fillText('Paw cmH₂O', 14, 50);
-      g.fillStyle = '#4ade80';
-      g.fillText(fr ? 'Débit L/s' : 'Flow L/s', 14, 214);
-      g.strokeStyle = '#1e293b';
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(12, 270);
-      g.lineTo(traceW + 12, 270);
-      g.stroke();
-      const alarm = s.alarms[0];
-      g.fillStyle = alarm ? '#dc2626' : '#0f172a';
-      g.fillRect(0, 0, W, 28);
+      const W = sc.canvas.width;
+      const H = sc.canvas.height;
+      const font = (w: number, px: number, mono = false) => `${w} ${px}px ${mono ? 'ui-monospace, monospace' : 'Inter, system-ui, sans-serif'}`;
+
+      // Top bar: mode, alarm, clock.
+      g.fillStyle = '#0b1220';
+      g.fillRect(0, 0, W, 62);
+      g.fillStyle = '#1d4ed8';
+      g.fillRect(8, 8, 170, 46);
       g.fillStyle = '#f8fafc';
-      g.font = '700 15px Inter, system-ui, sans-serif';
-      g.fillText(alarm ?? (fr ? 'Ventilation · ' : 'Ventilation · ') + p.ventMode.toUpperCase(), 12, 19);
-      const rows: [string, string, string][] = [
-        [fr ? 'Ppic' : 'Ppeak', sc.peakShown.toFixed(0), '#facc15'],
-        [fr ? 'PEP' : 'PEEP', s.peepBaseCmH2O.toFixed(0), '#facc15'],
-        ['VTe', s.deliveredVtMl.toFixed(0), '#4ade80'],
-        [fr ? 'FR' : 'RR', p.rrBpm.toFixed(0), '#4ade80'],
-        ['FiO₂', s.circuitFiO2Pct.toFixed(0), '#e2e8f0'],
-        ['EtCO₂', s.etco2MmHg.toFixed(0), '#fde047'],
-        [VOLATILE_AGENTS[this.activeAgent].name.slice(0, 4), s.circuitAgentPct.toFixed(1), '#' + this.agentColor.getHexString()],
+      g.font = font(700, 26);
+      const mode = p.ventMode === 'MANUAL_APL_SPONT' ? (fr ? 'Manuel' : 'Manual') : p.ventMode;
+      g.fillText(mode, 22, 41);
+      const code = s.alarms[0];
+      if (code) {
+        const shown = this.blind && code.includes('SCAVENGING') ? 'HIGH_PEEP_ALARM' : code;
+        g.fillStyle = '#dc2626';
+        g.fillRect(190, 8, 640, 46);
+        g.fillStyle = '#ffffff';
+        g.font = font(700, 26);
+        const more = s.alarms.length > 1 ? `  (+${s.alarms.length - 1})` : '';
+        g.fillText(alarmLabel(shown, fr) + more, 206, 41);
+      }
+      g.fillStyle = '#94a3b8';
+      g.font = font(600, 24, true);
+      g.fillText(new Date().toTimeString().slice(0, 5), 900, 41);
+
+      // Left: measured values.
+      g.fillStyle = SCREEN_BG;
+      g.fillRect(0, 62, TRACE_X0 - 14, H - 62 - 96);
+      const agent = VOLATILE_AGENTS[this.activeAgent].name;
+      const rows: [string, string, string, string][] = [
+        ['VTe', 'mL', s.deliveredVtMl.toFixed(0), '#4ade80'],
+        [fr ? 'VM' : 'MV', 'L/min', this.num(s.minuteVolumeLpm, 1), '#4ade80'],
+        [fr ? 'FR' : 'RR', fr ? 'c/min' : 'bpm', p.rrBpm.toFixed(0), '#4ade80'],
+        [fr ? 'Ppic' : 'Ppeak', 'cmH₂O', s.peakPawCmH2O.toFixed(0), '#facc15'],
+        [fr ? 'PEP' : 'PEEP', 'cmH₂O', s.peepBaseCmH2O.toFixed(0), '#facc15'],
+        ['FiO₂', '%', s.circuitFiO2Pct.toFixed(0), '#e2e8f0'],
+        ['EtCO₂', 'mmHg', s.etco2MmHg.toFixed(0), '#e2e8f0'],
+        [agent.length > 8 ? agent.slice(0, 4) + '.' : agent, '%', this.num(s.circuitAgentPct, 1), '#' + this.agentColor.getHexString()],
       ];
-      rows.forEach(([k, v, c], i) => {
-        const y = 62 + i * 46;
+      rows.forEach(([k, unit, v, c], i) => {
+        const y = 76 + i * 62;
+        g.fillStyle = '#94a3b8';
+        g.font = font(600, 18);
+        g.fillText(k, 14, y + 16);
         g.fillStyle = '#64748b';
-        g.font = '500 13px Inter, system-ui, sans-serif';
-        g.fillText(k, traceW + 30, y - 14);
+        g.font = font(500, 15);
+        g.fillText(unit, 150, y + 16);
         g.fillStyle = c;
-        g.font = '700 28px ui-monospace, monospace';
-        g.fillText(v, traceW + 30, y + 14);
+        g.font = font(700, 36, true);
+        g.fillText(v, 14, y + 54);
+        g.strokeStyle = '#1e293b';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(10, y + 61);
+        g.lineTo(TRACE_X0 - 24, y + 61);
+        g.stroke();
+      });
+
+      // Waveform titles and baselines (redrawn over the sweep).
+      g.font = font(600, 18);
+      const title = (t: string, y: number, c: string) => {
+        g.fillStyle = SCREEN_BG;
+        g.fillRect(TRACE_X0, y - 18, 190, 24);
+        g.fillStyle = c;
+        g.fillText(t, TRACE_X0 + 4, y);
+      };
+      title('Paw (cmH₂O)', WAVES.paw.y + 2, '#facc15');
+      title(fr ? 'Débit (L/s)' : 'Flow (L/s)', WAVES.flow.y + 2, '#4ade80');
+      title('CO₂ (mmHg)', WAVES.co2.y + 2, '#e2e8f0');
+
+      // Right: menu keys.
+      g.fillStyle = '#0b1220';
+      g.fillRect(TRACE_X1 + 26, 62, W - TRACE_X1 - 26, H - 62 - 96);
+      const keys = fr ? ['Mode vent.', 'Alarmes', 'Écrans', 'Réglages', 'Maintenance'] : ['Vent mode', 'Alarms', 'Screens', 'User setup', 'Maintenance'];
+      keys.forEach((k, i) => {
+        const y = 80 + i * 112;
+        g.fillStyle = '#1e293b';
+        g.fillRect(TRACE_X1 + 34, y, W - TRACE_X1 - 42, 92);
+        g.fillStyle = '#cbd5e1';
+        g.font = font(600, k.length > 9 ? 15 : 18);
+        g.fillText(k, TRACE_X1 + 42, y + 52);
+      });
+
+      // Bottom: settings of the current mode.
+      g.fillStyle = '#0b1220';
+      g.fillRect(0, H - 96, W, 96);
+      const ie = `1:${this.num(p.ieExpiratoryPart, 1)}`;
+      const settings: [string, string][] =
+        p.ventMode === 'VCV'
+          ? [['VT (mL)', p.vtMl.toFixed(0)], [fr ? 'FR (c/min)' : 'Rate', p.rrBpm.toFixed(0)], ['I:E', ie], [fr ? 'PEP (cmH₂O)' : 'PEEP', p.peepSetCmH2O.toFixed(0)]]
+          : p.ventMode === 'PCV'
+            ? [['Pinsp (cmH₂O)', p.pcvPinspCmH2O.toFixed(0)], [fr ? 'FR (c/min)' : 'Rate', p.rrBpm.toFixed(0)], ['I:E', ie], [fr ? 'PEP (cmH₂O)' : 'PEEP', p.peepSetCmH2O.toFixed(0)]]
+            : [['APL (cmH₂O)', p.aplCmH2O.toFixed(0)]];
+      settings.forEach(([k, v], i) => {
+        const x = 8 + i * 200;
+        g.fillStyle = '#1e293b';
+        g.fillRect(x, H - 90, 190, 84);
+        g.fillStyle = '#94a3b8';
+        g.font = font(600, 17);
+        g.fillText(k, x + 10, H - 64);
+        g.fillStyle = '#f8fafc';
+        g.font = font(700, 34, true);
+        g.fillText(v, x + 10, H - 22);
+      });
+      // Flow bars (electronic flowmeters), bottom right.
+      const o2Failed = p.faults.wallO2Failure && p.o2Source !== 'concentrator';
+      const bars: [string, number][] = [
+        ['O₂', o2Failed ? 0 : p.fgfO2Lpm],
+        ['N₂O', o2Failed ? 0 : p.fgfN2OLpm],
+        ['AIR', p.fgfAirLpm],
+      ];
+      bars.forEach(([k, v], i) => {
+        const y = H - 84 + i * 26;
+        g.fillStyle = '#94a3b8';
+        g.font = font(600, 16);
+        g.fillText(k, 820, y + 16);
+        g.fillStyle = '#1e293b';
+        g.fillRect(870, y + 4, 140, 14);
+        g.fillStyle = '#38bdf8';
+        g.fillRect(870, y + 4, 140 * clamp(v / 10, 0, 1), 14);
       });
     }
     sc.acc += dt;
@@ -1181,7 +1420,7 @@ export class WorkstationScene {
         this.tmpColor.copy(CO2_COLOR);
       } else if (s.circuitArgonPct > 6 && i % 6 === 0) {
         this.tmpColor.copy(ARGON_COLOR);
-      } else if (pt.segment === 'fgf' && pt.t < 0.4) {
+      } else if (pt.segment === 'fgf' && pt.t < 0.55) {
         this.tmpColor.copy(O2_COLOR); // upstream of the vaporizer: no agent yet
       } else {
         this.tmpColor.copy(O2_COLOR).lerp(this.agentColor, Math.min(agentMix, 0.65));
@@ -1196,6 +1435,7 @@ export class WorkstationScene {
     this.disposed = true;
     this.unsubFrame?.();
     this.screen?.tex.dispose();
+    this.flowDisplay?.tex.dispose();
     for (const { ctrl } of this.flowTubes) ctrl.dispose();
     this.flowTubes = [];
     this.sodaLime?.dispose();
