@@ -13,6 +13,7 @@ import { rngFor } from '../../lesson/roomOfErrors';
 import { Lab } from './labs';
 import { SourceList } from '../../components/SourceList';
 import { ORIGIN_LABEL, originOf } from '../../standards/provenance';
+import { EditorialRecord } from '../../components/EditorialRecord';
 
 export type Step = 'predict' | 'learn' | 'example' | 'compute' | 'practice' | 'prove' | 'debrief';
 const STEP_LABEL: Record<Step, string> = { predict: 'Prédire', learn: 'Comprendre', example: 'Exemple', compute: 'Calculer', practice: 'Manipuler', prove: 'Prouver', debrief: 'Bilan' };
@@ -272,6 +273,11 @@ export function LessonView({ lesson, progress: lp, update, onTestDone, onNextLes
           </div>
         </div>
       )}
+      <EditorialRecord
+        moduleTab="M14"
+        page={`Leçon : ${lesson.title}`}
+        claimIds={[...lesson.levels.essentiel, ...lesson.levels.clinique, ...lesson.levels.preuves].flatMap((b) => b.claimIds)}
+      />
     </>
   );
 }

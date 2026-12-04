@@ -12,6 +12,10 @@ import { resolveLine } from '../../standards/sheetLine';
 import { DRUG_CARDS, DRUG_GROUPS, rcpLines, type DrugCard } from './drugCards';
 import { LocalAnaestheticCalculator } from './LocalAnaestheticCalculator';
 import { useRouteItem } from '../../utils/hashRoute';
+import { EditorialRecord } from '../../components/EditorialRecord';
+import type { SheetLine } from '../../standards/sheetLine';
+
+const claimsOf = (lines: SheetLine[]) => lines.flatMap((l) => ('claim' in l ? [l.claim] : []));
 
 const URL_RE = /https?:\/\/[^\s)]+/;
 
@@ -209,6 +213,12 @@ function CardView({ d, onBack, onPractice }: { d: DrugCard; onBack: () => void; 
         </ul>
         <span className="block mt-1">Outil pédagogique : suivez toujours le protocole de votre établissement et la notice du produit utilisé. Fiche non relue par un clinicien.</span>
       </footer>
+      <EditorialRecord
+        moduleTab="M16"
+        page={`Médicament : ${d.name}`}
+        claimIds={claimsOf([...d.ma, ...rcpLines(d.id).flatMap((s) => s.lines), ...(d.compare?.lines ?? [])])}
+        applicability="Adulte, sauf mention contraire. RCP français et liste AMMPS : vérifiez la présentation disponible dans votre établissement. Formation uniquement ; suivez le protocole écrit de votre service."
+      />
     </article>
   );
 }

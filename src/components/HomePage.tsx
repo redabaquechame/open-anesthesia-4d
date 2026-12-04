@@ -11,8 +11,8 @@ import { GROUPS, MODULE_GUIDES, type RoomId } from '../standards/moduleGuides';
 import { ErrorBoundary } from './ErrorBoundary';
 const HomeHero3D = lazy(() => import('./HomeHero3D').then((m) => ({ default: m.HomeHero3D })));
 // Results table of `npm run benchmark`, loaded only when the learner opens it.
-const BenchmarkPanel = lazy(() => import('./BenchmarkPanel').then((m) => ({ default: m.BenchmarkPanel })));
 // Who wrote it, who reviewed it, where the texts come from: pulls every claim, so loaded on demand.
+const TrustPages = lazy(() => import('./TrustPages').then((m) => ({ default: m.TrustPages })));
 const TransparencyPanel = lazy(() => import('./TransparencyPanel').then((m) => ({ default: m.TransparencyPanel })));
 
 interface Props {
@@ -394,12 +394,12 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
 
         <details className="border border-oa-hairline rounded bg-oa-surface" onToggle={(e) => (e.currentTarget.open ? setBench(true) : undefined)}>
           <summary className="min-h-11 px-4 py-2 flex items-center text-sm text-oa-text-dim hover:text-white cursor-pointer">
-            Banc d’essai public : ce que nos modèles reproduisent, et ce qu’ils ratent
+            Méthode, validation, corrections, confidentialité, conditions, IA
           </summary>
           <div className="px-4 pb-4">
             {bench && (
               <Suspense fallback={<p className="text-xs text-slate-500">Chargement…</p>}>
-                <BenchmarkPanel />
+                <TrustPages />
               </Suspense>
             )}
           </div>

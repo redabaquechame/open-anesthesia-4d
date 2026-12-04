@@ -18,6 +18,7 @@ import { formatDose } from '../m9-crisis/crisisEngine';
 import { ShortageList } from '../m9-crisis/ShortageList';
 import { requestCrisis } from '../../utils/practiceLog';
 import { useRouteItem } from '../../utils/hashRoute';
+import { EditorialRecord } from '../../components/EditorialRecord';
 
 const MY_KEY = (id: string) => `oa.myProtocol.${id}`;
 const REGION_ORDER: LocalNote['region'][] = ['ma', 'fr', 'eu', 'ca'];
@@ -227,6 +228,11 @@ function RoutineSheetView({ s, onBack, onPractice }: { s: RoutineSheet; onBack: 
         </ul>
         <span className="block mt-1">Outil pédagogique : suivez toujours le protocole de votre établissement. Fiche non relue par un clinicien.</span>
       </footer>
+      <EditorialRecord
+        moduleTab="M15"
+        page={`Fiche : ${s.title}`}
+        claimIds={s.sections.flatMap((x) => x.lines.flatMap((l) => ('claim' in l ? [l.claim] : [])))}
+      />
     </article>
   );
 }
@@ -331,6 +337,7 @@ function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; 
           <span className="block mt-1">Outil pédagogique : suivez toujours le protocole de votre établissement. Fiche non relue par un clinicien.</span>
         </footer>
       )}
+      <EditorialRecord moduleTab="M15" page={`Fiche de crise : ${p.title.fr}`} claimIds={[...p.claimIds, ...p.actions.map((a) => a.claimId)]} />
     </article>
   );
 }
