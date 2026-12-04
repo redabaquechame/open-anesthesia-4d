@@ -38,6 +38,46 @@ function entry(kind: SearchKind, title: string, sub: string, module: AppModuleId
   return { kind, title, sub, module, item, key: norm(title), body: norm(`${title} ${sub} ${body.join(' ')}`) };
 }
 
+/**
+ * Abbreviations and other names a learner types, expanded to the words the pages use. Only names and
+ * abbreviations, never a clinical value. Brand names come from the sources themselves (product names
+ * in each card's RCP and AMMPS lines), not from this list.
+ */
+export const SYNONYMS: Record<string, string[]> = {
+  hm: ['hyperthermie maligne'],
+  acr: ['arret cardiaque'],
+  rcp: ['arret cardiaque', 'resume des caracteristiques'],
+  hpp: ['hemorragie du post-partum', 'post-partum'],
+  pph: ['hemorragie du post-partum', 'post-partum'],
+  last: ['toxicite systemique des anesthesiques locaux', 'anesthesiques locaux'],
+  al: ['anesthesique local', 'anesthesiques locaux'],
+  alr: ['locoregionale', 'bloc'],
+  isr: ['sequence rapide', 'induction rapide'],
+  iot: ['intubation'],
+  vad: ['voies aeriennes difficiles', 'intubation difficile'],
+  cico: ['ni intuber ni oxygener', 'cico'],
+  tof: ['train de quatre', 'curare'],
+  sspi: ['salle de surveillance post-interventionnelle', 'reveil'],
+  aivoc: ['aivoc', 'anesthesie intraveineuse a objectif de concentration'],
+  tci: ['aivoc'],
+  nvpo: ['nausees', 'vomissements'],
+  pbm: ['epargne sanguine', 'patient blood management'],
+  atb: ['antibioprophylaxie'],
+  txa: ['acide tranexamique'],
+  hbpm: ['enoxaparine', 'heparine de bas poids moleculaire'],
+  sux: ['suxamethonium'],
+  succinylcholine: ['suxamethonium'],
+  celocurine: ['suxamethonium'],
+  adrenaline: ['adrenaline', 'epinephrine'],
+  epinephrine: ['adrenaline'],
+  norepinephrine: ['noradrenaline'],
+  rachi: ['rachianesthesie'],
+  peri: ['peridurale'],
+  cesar: ['cesarienne'],
+  iade: ['infirmier anesthesiste'],
+  iar: ['infirmier anesthesiste', 'iar'],
+};
+
 let cache: SearchEntry[] | null = null;
 
 export function searchEntries(): SearchEntry[] {
@@ -46,8 +86,11 @@ export function searchEntries(): SearchEntry[] {
 
   for (const d of DRUG_CARDS) {
     const group = DRUG_GROUPS.find((g) => g.ids.includes(d.id))?.title ?? '';
-    const lines = [...d.ma, ...rcpLines(d.id).flatMap((s) => s.lines)].map((l) => resolveLine(l)?.text ?? '');
-    out.push(entry('Médicament', d.name, group, 'M16', d.id, [d.iso?.nameFr ?? '', ...lines]));
+    const resolved = [...d.ma, ...rcpLines(d.id).flatMap((s) => s.lines)].map((l) => resolveLine(l));
+    const lines = resolved.map((r) => r?.text ?? '');
+    // Product names (Diprivan, Xylocaïne…) are in the sources the card quotes: index them too.
+    const products = [...new Set(resolved.map((r) => r?.source.split(',')[0] ?? ''))];
+    out.push(entry('Médicament', d.name, group, 'M16', d.id, [d.iso?.nameFr ?? '', ...products, ...lines]));
   }
   out.push(
     entry('Outil', 'Dose maximale d’anesthésiques locaux', 'Calculateur : lidocaïne, bupivacaïne, ropivacaïne', 'M16', 'calculateur', [
@@ -81,13 +124,19 @@ export function search(query: string, limit = 30): SearchEntry[] {
   const words = norm(query).trim().split(' ').filter(Boolean);
   if (words.length === 0) return [];
   const scored: { e: SearchEntry; score: number }[] = [];
+  // Each word matches as typed or through one of its expansions (« hm » finds « hyperthermie maligne »).
+  const alts = words.map((w) => [w, ...(SYNONYMS[w] ?? [])]);
   for (const e of searchEntries()) {
-    if (!words.every((w) => e.body.includes(w))) continue;
+    if (!alts.every((a) => a.some((w) => e.body.includes(w)))) continue;
     let score = 0;
-    for (const w of words) {
-      if (e.key.startsWith(w)) score += 4;
-      else if (e.key.split(/[ '(-]/).some((t) => t.startsWith(w))) score += 3;
-      else if (e.key.includes(w)) score += 2;
+    for (const a of alts) {
+      let best = 0;
+      for (const w of a) {
+        if (e.key.startsWith(w)) best = Math.max(best, 4);
+        else if (e.key.split(/[ '(-]/).some((t) => t.startsWith(w))) best = Math.max(best, 3);
+        else if (e.key.includes(w)) best = Math.max(best, 2);
+      }
+      score += best;
     }
     scored.push({ e, score });
   }

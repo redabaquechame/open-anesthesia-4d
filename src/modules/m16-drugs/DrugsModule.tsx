@@ -13,6 +13,7 @@ import { DRUG_CARDS, DRUG_GROUPS, rcpLines, type DrugCard } from './drugCards';
 import { LocalAnaestheticCalculator } from './LocalAnaestheticCalculator';
 import { useRouteItem } from '../../utils/hashRoute';
 import { EditorialRecord } from '../../components/EditorialRecord';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 import type { SheetLine } from '../../standards/sheetLine';
 
 const claimsOf = (lines: SheetLine[]) => lines.flatMap((l) => ('claim' in l ? [l.claim] : []));
@@ -123,7 +124,8 @@ function CardView({ d, onBack, onPractice }: { d: DrugCard; onBack: () => void; 
   ma.forEach((r) => sources.set(r.source, r.url));
   return (
     <article className="oa-protocol-sheet">
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <Breadcrumbs trail={[{ label: 'Médicaments', onClick: onBack }]} page={{ module: 'M16', item: d.id, label: d.name, kind: 'Médicament' }} />
+      <div className="mt-1 flex flex-wrap items-center gap-2 print:hidden">
         <button onClick={onBack} className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-sm flex items-center gap-1.5 cursor-pointer">
           <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Tous les médicaments
         </button>

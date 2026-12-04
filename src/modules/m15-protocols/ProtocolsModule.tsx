@@ -19,6 +19,7 @@ import { ShortageList } from '../m9-crisis/ShortageList';
 import { requestCrisis } from '../../utils/practiceLog';
 import { useRouteItem } from '../../utils/hashRoute';
 import { EditorialRecord } from '../../components/EditorialRecord';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const MY_KEY = (id: string) => `oa.myProtocol.${id}`;
 const REGION_ORDER: LocalNote['region'][] = ['ma', 'fr', 'eu', 'ca'];
@@ -171,7 +172,8 @@ function RoutineSheetView({ s, onBack, onPractice }: { s: RoutineSheet; onBack: 
   const sources = new Map<string, string | undefined>();
   return (
     <article className="oa-protocol-sheet">
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <Breadcrumbs trail={[{ label: 'Protocoles', onClick: onBack }]} page={{ module: 'M15', item: s.id, label: s.title, kind: 'Fiche' }} />
+      <div className="mt-1 flex flex-wrap items-center gap-2 print:hidden">
         <button onClick={onBack} className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-sm flex items-center gap-1.5 cursor-pointer">
           <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Toutes les fiches
         </button>
@@ -243,7 +245,8 @@ function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; 
   const notes = [...(p.localNotes ?? [])].sort((a, b) => REGION_ORDER.indexOf(a.region) - REGION_ORDER.indexOf(b.region));
   return (
     <article className="oa-protocol-sheet">
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <Breadcrumbs trail={[{ label: 'Protocoles', onClick: onBack }]} page={{ module: 'M15', item: p.id, label: p.title.fr, kind: 'Fiche de crise' }} />
+      <div className="mt-1 flex flex-wrap items-center gap-2 print:hidden">
         <button onClick={onBack} className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-sm flex items-center gap-1.5 cursor-pointer">
           <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Toutes les fiches
         </button>

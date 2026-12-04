@@ -4,6 +4,7 @@ import type { LocaleCode } from '../../standards/clinicalStandards';
 import { CLAIMS } from '../../standards/claimRegistry';
 import { SourceList } from '../../components/SourceList';
 import { buildScenario, CHECKS, grade, PASS_SHARE, STATIONS, type Decisions, type StationId } from '../../lesson/roomOfErrors';
+import { parseHash, routeHash } from '../../utils/hashRoute';
 
 const PANE = 'bg-oa-surface border border-oa-hairline rounded';
 const BTN = 'px-3 py-2 rounded border text-sm transition-colors min-h-11 disabled:opacity-40';
@@ -17,9 +18,10 @@ const MODES: { id: Mode; title: string; text: string }[] = [
   { id: 'exam', title: 'Examen', text: 'Aucun critère ni correction avant la fin, chronomètre affiché. Pour vous tester.' },
 ];
 
-/** Shared rooms: « …#M13:1234 » opens room 1234. */
+/** Shared rooms: « …#/chambre-des-erreurs/1234 » (or the old « #M13:1234 ») opens room 1234. */
 function seedFromHash(): number | null {
-  const m = typeof window === 'undefined' ? null : window.location.hash.match(/^#M13:(\d{1,6})$/i);
+  const r = typeof window === 'undefined' ? null : parseHash();
+  const m = r?.module === 'M13' ? (r.item ?? '').match(/^(\d{1,6})$/) : null;
   return m ? Number(m[1]) : null;
 }
 const randomSeed = () => 1 + Math.floor(Math.random() * 9999);
@@ -62,7 +64,7 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
     setDecisions((d) => (mode !== 'exam' && d[id] !== undefined ? d : { ...d, [id]: ok }));
   };
   const share = async () => {
-    const url = `${window.location.href.split('#')[0]}#M13:${seed}`;
+    const url = `${window.location.href.split('#')[0]}${routeHash('M13', String(seed))}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -76,7 +78,7 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
   const title = (id: string) => CHECKS.find((c) => c.id === id)!.title;
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <main className="flex-1 overflow-y-auto">
       <div ref={topRef} className="max-w-3xl mx-auto p-4 space-y-4">
         <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
           <SearchCheck className="w-5 h-5 text-cyan-300" /> Chambre des erreurs
@@ -256,6 +258,6 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 }

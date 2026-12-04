@@ -9,6 +9,32 @@ import { PROGRAMMES } from '../standards/programmes';
 import { GROUPS, MODULE_GUIDES, type RoomId } from '../standards/moduleGuides';
 // The 3D hero is loaded after the page, so the first paint needs no three.js (phone budget).
 import { ErrorBoundary } from './ErrorBoundary';
+import { useFavourites, useRecent, type Bookmark } from '../utils/bookmarks';
+import { pushRoute } from '../utils/hashRoute';
+
+/** « Mes favoris » / « Consultés récemment »: pages kept on this device (utils/bookmarks.ts). */
+function PageList({ id, title, list }: { id: string; title: string; list: Bookmark[] }) {
+  if (list.length === 0) return null;
+  return (
+    <div>
+      <h2 id={id} className="text-sm font-semibold text-slate-200">{title}</h2>
+      <ul aria-labelledby={id} className="mt-2 flex flex-wrap gap-2">
+        {list.map((b) => (
+          <li key={`${b.module}:${b.item}`}>
+            <button
+              type="button"
+              onClick={() => pushRoute(b.module, b.item)}
+              className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-start text-sm text-slate-200 cursor-pointer"
+            >
+              <span className="block text-[11px] text-oa-text-dim">{b.kind}</span>
+              {b.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 const HomeHero3D = lazy(() => import('./HomeHero3D').then((m) => ({ default: m.HomeHero3D })));
 // Results table of `npm run benchmark`, loaded only when the learner opens it.
 // Who wrote it, who reviewed it, where the texts come from: pulls every claim, so loaded on demand.
@@ -110,6 +136,8 @@ const ROOM_FOCUS: Partial<Record<RoomId, string>> = { procedures: 'object-left',
  * then why it can be trusted. No module codes, no per-module bookkeeping.
  */
 export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onTeacher }: Props) {
+  const favourites = useFavourites();
+  const recent = useRecent();
   const [bench, setBench] = useState(false);
   // Read once: what this device practised before (nothing leaves the device).
   const [practice] = useState(() => readPractice());
@@ -267,6 +295,13 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
                 </ul>
               </div>
             )}
+          </section>
+        )}
+
+        {(favourites.length > 0 || recent.length > 0) && (
+          <section aria-label="Mes pages" className="bg-oa-surface border border-oa-hairline rounded p-4 space-y-4">
+            <PageList id="favoris" title="Mes favoris" list={favourites} />
+            <PageList id="recents" title="Consultés récemment" list={recent} />
           </section>
         )}
 

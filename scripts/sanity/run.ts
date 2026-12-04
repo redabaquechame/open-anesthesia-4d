@@ -28,6 +28,7 @@ import { runCourseLabChecks } from './courseLabs';
 import { runProvenanceChecks } from './provenance';
 import { runDrugChecks } from './drugs';
 import { runTrustChecks } from './trust';
+import { runNavigationChecks } from './navigation';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail: string) {
@@ -141,6 +142,7 @@ runProvenanceChecks(check);
 runCourseLabChecks(check);
 runDrugChecks(check);
 runTrustChecks(check);
+runNavigationChecks(check);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll sanity checks passed');
 process.exit(failures ? 1 : 0);

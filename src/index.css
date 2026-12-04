@@ -17,7 +17,7 @@
   --color-oa-border-strong: #2e3a4d;
   --color-oa-text: #edf2f7;
   --color-oa-text-dim: #94a3b8;
-  --color-oa-text-muted: #5a677a;
+  --color-oa-text-muted: #7f8c9d; /* ≥ 4.6:1 on every dark surface (WCAG AA) */
 
   /* Physiological signals (monitor and telemetry only) */
   --color-sig-ecg: #00e676;
@@ -37,7 +37,7 @@
   --color-slate-200: #dde3ea;
   --color-slate-300: #c2cad4;
   --color-slate-400: #97a2b0;
-  --color-slate-500: #6b7785;
+  --color-slate-500: #7f8c9d; /* text on dark: ≥ 4.6:1 (WCAG AA) */
   --color-slate-600: #4a5463;
   --color-slate-700: #2e3a4d;
   --color-slate-800: #1e2633;
@@ -241,6 +241,17 @@ input[type="range"]:disabled {
   --color-cyan-100: #142b42;
   --color-cyan-200: #1c3045;
   --color-cyan-300: #33404e;
+
+  /* Dark tinted panels (…-900/950 with opacity) become light tints, so their dark text stays AA. */
+  --color-amber-900: #f3dfae;
+  --color-amber-950: #f6e6bd;
+  --color-rose-900: #f2c9c4;
+  --color-rose-950: #f6d6d2;
+  --color-emerald-900: #c4e3dc;
+  --color-emerald-950: #d3ebe5;
+  --color-sky-900: #c9dcf1;
+  --color-sky-950: #d6e5f5;
+  --color-violet-900: #ddd3f3;
 }
 .oa-paper ::selection {
   background: #c9dbef;

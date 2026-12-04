@@ -60,7 +60,7 @@ const SearchDialog = lazy(() => import('./components/search/SearchDialog'));
 import { GROUPS, MODULE_GUIDES } from './standards/moduleGuides';
 import { openPrintableDebriefCard, queueOfflineXapiEvent } from './utils/lmsAndDebrief';
 import { recordModule } from './utils/practiceLog';
-import { onRouteChange, parseHash, pushRoute } from './utils/hashRoute';
+import { canonicaliseHash, onRouteChange, parseHash, pushRoute } from './utils/hashRoute';
 import type { AppModuleId } from './standards/programmeTypes';
 
 type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15' | 'M16';
@@ -71,8 +71,9 @@ function initialModule(): ModuleId {
   if (typeof window === 'undefined') return 'HOME';
   const h = window.location.hash;
   if (h.startsWith('#state=')) return 'M1_M2';
-  // « #M13:1234 » carries a scenario number after the module id.
-  const id = h.slice(1).split(':')[0].toUpperCase().replace('+', '_');
+  // « #/chambre-des-erreurs/1234 » (or the old « #M13:1234 ») carries an item after the room.
+  canonicaliseHash();
+  const id = parseHash().module ?? '';
   return (MODULE_IDS as readonly string[]).includes(id) ? (id as ModuleId) : 'HOME';
 }
 type CognitiveMode = 'guided' | 'sandbox' | 'blind_crisis';

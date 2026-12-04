@@ -10,6 +10,7 @@ import { BTN, BTN_OFF, PANE } from '../../revision/QuestionCard';
 import { Catalogue, masteredCount } from './Catalogue';
 import { isVital, LessonView, questionById } from './LessonView';
 import { useRouteItem } from '../../utils/hashRoute';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const TRACK_KEY = 'oa4d.courses.track';
 
@@ -89,8 +90,17 @@ export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCo
   const nextLesson = course && lesson ? course.lessons[course.lessons.indexOf(lesson) + 1] : undefined;
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <main className="flex-1 overflow-y-auto">
       <div ref={topRef} className="max-w-3xl mx-auto p-4 space-y-4">
+        {course && (
+          <Breadcrumbs
+            trail={[
+              { label: 'Cours', onClick: () => open({ course: null, lesson: null }) },
+              ...(lesson ? [{ label: course.title, onClick: () => open({ course: course.id, lesson: null }) }] : []),
+            ]}
+            page={lesson ? { module: 'M14', item: lesson.id, label: lesson.title, kind: 'Leçon' } : { module: 'M14', item: course.id, label: course.title, kind: 'Cours' }}
+          />
+        )}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-cyan-300 shrink-0" /> {lesson ? lesson.title : course ? course.title : 'Cursus d’anesthésie-réanimation'}
@@ -143,6 +153,6 @@ export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCo
           />
         )}
       </div>
-    </div>
+    </main>
   );
 }

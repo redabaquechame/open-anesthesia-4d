@@ -29,7 +29,9 @@ function commitId(): string {
  */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  // 'wasm-unsafe-eval': three.js decodes the compressed anatomy models (meshopt) with WebAssembly. It allows
+  // compiling WebAssembly only; JavaScript eval stays forbidden.
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",

@@ -129,7 +129,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
   );
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <main className="flex-1 overflow-y-auto">
       <div className="max-w-3xl mx-auto p-4 space-y-4">
         {header}
 
@@ -304,6 +304,6 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }

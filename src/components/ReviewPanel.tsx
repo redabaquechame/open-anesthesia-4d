@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { BadgeCheck, BookMarked, Flag, Shapes, X } from 'lucide-react';
 import { CLAIM_FR } from '../standards/claimFr';
 import { claimsForModule, statusCounts, type ClaimStatus, type ClinicalClaim } from '../standards/claimRegistry';
@@ -58,12 +58,16 @@ export function ReviewStatusChip({ moduleTab, locale, onOpen }: { moduleTab: str
   const L = lang(locale);
   const DOT: Record<ClaimStatus, string> = { sourced: 'bg-emerald-500', 'from-memory': 'bg-amber-500', illustrative: 'bg-slate-500' };
   const title = (Object.keys(STATUS_META) as ClaimStatus[]).map((s) => `${counts[s]} ${STATUS_META[s].label[L]}`).join(' · ');
+  // WCAG 2.5.3: the spoken name is the visible numbers; what they count is the description.
+  const descId = useId();
   return (
+    <>
+    <span id={descId} className="sr-only">{`${title}. Ouvre la fiabilité de la salle.`}</span>
     <button
       onClick={onOpen}
       className="shrink-0 flex items-center gap-2 px-2 h-6 rounded border border-oa-hairline hover:border-slate-500 text-[10px] font-mono text-slate-300 cursor-pointer"
       title={title}
-      aria-label={title}
+      aria-describedby={descId}
     >
       {(Object.keys(STATUS_META) as ClaimStatus[]).map((s) => (
         <span key={s} className="flex items-center gap-1">
@@ -72,6 +76,7 @@ export function ReviewStatusChip({ moduleTab, locale, onOpen }: { moduleTab: str
         </span>
       ))}
     </button>
+    </>
   );
 }
 
