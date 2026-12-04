@@ -20,6 +20,8 @@ import { requestCrisis } from '../../utils/practiceLog';
 import { useRouteItem } from '../../utils/hashRoute';
 import { EditorialRecord } from '../../components/EditorialRecord';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { StudyBox } from '../../components/StudyBox';
+import { STUDY_BOXES } from '../../standards/courseClaims/maStudies';
 
 const MY_KEY = (id: string) => `oa.myProtocol.${id}`;
 const REGION_ORDER: LocalNote['region'][] = ['ma', 'fr', 'eu', 'ca'];
@@ -132,6 +134,13 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
             ))}
           </ul>
           {list.length === 0 && routine.length === 0 && <p className="mt-3 text-sm text-oa-text-dim">Aucune fiche ne correspond.</p>}
+          {!query.trim() && (
+            <div className="mt-6">
+              <StudyBox title="Ce qu’une étude a mesuré dans un CHU marocain" ids={STUDY_BOXES.protocols}>
+                <p className="mt-2">La fiche « Check-list » de cette salle détaille ses trois temps. La consultation pré-anesthésique, la salle de réveil et le monitorage n’ont pas encore de fiche ici.</p>
+              </StudyBox>
+            </div>
+          )}
           <p className="mt-6 text-[12px] text-oa-text-muted">
             Les fiches suivent les textes marocains ouverts (SMAAR, CHU Hassan II de Fès, AMMPS), puis français et internationaux. Une fiche manque ? Notez le protocole de votre service dans « Dans mon service ».
           </p>

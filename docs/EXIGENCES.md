@@ -11,11 +11,11 @@
 | A1 | Free, no account, works offline. Give the most value possible, with no profit motive. | ✅ | PWA, no login |
 | A2 | Remove the gatekeepers: do better than paid courses, diplomas and tools that cost $100,000 or more. | 🟡 | Every step |
 | A3 | **Users:** anaesthesia students (ISPITS) and residents, not nurses. | ✅ | PR 39 (home page and labels), guides fixed in PR 40 |
-| A4 | Morocco first. France and Europe stay as the reference, in a smaller section. Canada and other countries come later. | ✅ | Morocco library, Moroccan notes first |
+| A4 | Morocco first. France and Europe stay as the reference, in a smaller section. Canada and other countries come later. | ✅ | Morocco library, Moroccan notes first; three Moroccan studies shown where they apply (Laâyoune error room in M13, CHU medication errors in M16, Rabat WHO-WFSA standards in M15) and five more Moroccan sources (SMAAR nutrition 2024, ICU hyperglycaemia protocol 2018, SMMU–SMAAR disaster 2023, Ministry paediatric emergency guide 2018, UM6SS résidanat 2026) (PR 44) |
 | A5 | 100 % French, no Arabic. | ✅ | — |
-| A6 | Real, official data only. Every claim has a source that was actually opened. Never mislead. | ✅ | Claim registry (506 claims), "0 relue" label |
+| A6 | Real, official data only. Every claim has a source that was actually opened. Never mislead. | ✅ | Claim registry (817 claims), "0 relue" label; where sources disagree, the page shows a « Les sources ne disent pas la même chose » box (PR 44) |
 | A7 | Medical, production and engineering grade. Correct physics. Nothing generic. | 🟡 | Audit fixed (sanity, adversarial); the look still needs work (step 10) |
-| A8 | Clear: the user knows straight away what it is and how to use it. | 🟡 | "Commencer ici", guides; search still missing (step 11) |
+| A8 | Clear: the user knows straight away what it is and how to use it. | 🟡 | "Commencer ici", guides, search, readable addresses, breadcrumbs, favourites and recent pages (PR 44); a usability test with learners is still missing |
 | A9 | Users come back every time. | 🟡 | "Votre entraînement", spaced repetition; daily goal per exam (step 8) |
 | A10 | Do not depend on the brother or on "ask a doctor". Search for answers online; ask the owner for named files. | ✅ | Working rule |
 | A11 | Up to date, like the journals the brother trusts. | ❌ | Step 9, Veille |
@@ -39,7 +39,7 @@
 | C1 | "Everything is by protocol": one sheet per situation, Moroccan first. | ✅ | M15: 8 crisis sheets and 15 routine sheets in 5 groups (before / during / after / blood and anticoagulants / obstetrics), Fès CHU, SMAAR and AMMPS first. New Moroccan texts read: SMAR-SMACOT post-op pain 2018, SMAAR PBM, SMAAR anticoagulant reversal 2019 |
 | C2 | Each crisis gives the full CHU standard **and** what to do in a provincial hospital (CHP/CHR) when a drug or device is missing. | ✅ | « Si un médicament ou un matériel manque » on all 8 crisis sheets and in the crisis room (14 items, AMMPS 3 Dec 2026, antidote survey, SMAR 2016) |
 | C3 | A free bedside companion like MAPAR: drug cards for the drugs used every day in Morocco, with dilutions and ISO colours. | ✅ | « Médicaments » room (M16, 3 Dec 2026): 31 cards in 7 groups. Each card shows what AMMPS lists in Morocco and the CHU Hassan II de Fès sheets, then the French label (ANSM; sugammadex: EMA) by section with the exact label sentence, and the ISO 26825 / AAGBI syringe class. Includes halogenated agents, suxamethonium, dobutamine, céfazoline, tranexamic acid, heparin, enoxaparin, ondansetron and dexamethasone |
-| C4 | Capped calculators: children (airway, fluids, emergency doses), local anaesthetic maximum dose, anticoagulant stop times, fasting. | 🟡 | Fasting and pre-op scores exist (M10). Local anaesthetic maximum dose ✅ (M16, adult): lidocaine, bupivacaine and ropivacaine added up for the chosen technique against the French label limits. Children and anticoagulant stop times → step 5 and the step 11 toolbox |
+| C4 | Capped calculators: children (airway, fluids, emergency doses), local anaesthetic maximum dose, anticoagulant stop times, fasting. | 🟡 | Fasting and pre-op scores exist (M10). Local anaesthetic maximum dose ✅ (M16, adult): weight required; for each agent the lower of the French label limit and mg/kg × weight, added up across agents; pregnancy and older-patient rules shown with their sources (PR 44). Children and anticoagulant stop times → step 5 and the step 11 toolbox |
 | C5 | "Mon protocole de service". | ✅ | M15 |
 
 ## D. Simulators and tools
@@ -65,15 +65,15 @@
 | # | What she asked | Status | Where / step |
 |---|---|---|---|
 | E1 | Simple French rooms, no "M1–M11" codes. | ✅ | Rooms in the navigation |
-| E2 | Quick search (Ctrl+K). | ❌ | Step 11 |
+| E2 | Quick search (Ctrl+K). | ✅ | PR 44: drugs, sheets, crises, lessons, rooms; abbreviations (HM, LAST, HPP…) and product names |
 | E3 | Teacher mode: projector, hidden answers, printable debrief. | 🟡 | A "Pour enseigner" line in each guide, printable debrief → step 11 |
 | E4 | Three levels: Essentiel / Clinique / Preuves. | 🟡 | The Evidence drawer exists; one level switch → step 11 |
 | E5 | Free-resource library, linked to each module: WFSA ATOTW (French), Lifebox French courses, MOOC RéaCTIF, TOUBK@l theses, GastricUltrasound, USRA, open 3D-printable trainers. | 🟡 | Morocco and France libraries exist; the free-course vault → step 11 |
-| E6 | Professional look that is not generic: machine, monitors, 3D. | 🟡 | Step 10 |
+| E6 | Professional look that is not generic: machine, monitors, 3D. | 🟡 | Light reading theme for courses, sheets and drugs; accessibility 100 on Lighthouse for 6 screens (PR 44). Machine and lungs realism → step 10 |
 
 ## F. Proof
 
 | # | What she asked | Status | Where / step |
 |---|---|---|---|
-| F1 | Clinical review by named reviewers. | ❌ | Not a blocker; the "0 relue" label stays |
+| F1 | Clinical review by named reviewers. | ❌ | Not a blocker. Ready for it (PR 44): every page shows « Relecture clinique : en attente », a status computed from the claims, its corrections and « Signaler une erreur »; a reviewer's name appears only once entered on the claims |
 | F2 | Pilot study with a Moroccan cohort, measured locally and anonymously. | ❌ | Once the packs are done |

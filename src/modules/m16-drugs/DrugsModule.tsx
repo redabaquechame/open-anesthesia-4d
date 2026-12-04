@@ -14,6 +14,8 @@ import { LocalAnaestheticCalculator } from './LocalAnaestheticCalculator';
 import { useRouteItem } from '../../utils/hashRoute';
 import { EditorialRecord } from '../../components/EditorialRecord';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { StudyBox } from '../../components/StudyBox';
+import { STUDY_BOXES } from '../../standards/courseClaims/maStudies';
 import type { SheetLine } from '../../standards/sheetLine';
 
 const claimsOf = (lines: SheetLine[]) => lines.flatMap((l) => ('claim' in l ? [l.claim] : []));
@@ -109,6 +111,15 @@ export function DrugsModule({ locale, onNavigate }: { locale: LocaleCode; onNavi
             );
           })}
           {q && DRUG_CARDS.every((d) => !index.get(d.id)!.includes(q)) && <p className="mt-3 text-sm text-oa-text-dim">Aucune fiche ne correspond.</p>}
+          {!q && (
+            <div className="mt-6">
+              <StudyBox title="Pourquoi l’étiquette de la seringue compte : une enquête dans les CHU marocains" ids={STUDY_BOXES.drugs}>
+                <p className="mt-2">
+                  Chaque fiche montre la classe d’étiquette de seringue (ISO 26825) du médicament : une couleur par classe, pour qu’un hypnotique ne soit pas pris pour un autre produit.
+                </p>
+              </StudyBox>
+            </div>
+          )}
           <p className="mt-6 text-[12px] text-oa-text-muted">
             Les RCP sont ceux de la base publique française (ANSM) ; le produit marocain peut différer (laboratoire, présentation) : vérifiez la notice de la boîte utilisée dans votre service.
           </p>
