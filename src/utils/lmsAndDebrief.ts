@@ -89,9 +89,12 @@ export async function flushXapiQueueToLrs(lrsEndpoint: string, authHeader: strin
   });
   if (!res.ok) throw new Error(`LRS sync failed (${res.status})`);
 
+  // Delete only the statements that were sent: one queued while the upload ran stays for the next flush.
+  const sent = items.map((s) => s.id);
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).clear();
+    const store = tx.objectStore(STORE_NAME);
+    for (const id of sent) store.delete(id);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -128,7 +131,7 @@ export function openPrintableDebriefCard(moduleId: string, locale: LocaleCode): 
   const isFr = locale !== 'en-INT';
 
   const html = `<!doctype html><html lang="${isFr ? 'fr' : 'en'}"><head><meta charset="utf-8"/>
-  <title>Debriefing Card — Open Anesthesia 4D (${moduleId})</title>
+  <title>${isFr ? 'Fiche de débriefing' : 'Debriefing card'} — Open Anesthésie 4D (${moduleId})</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; color: #111; max-width: 780px; margin: 24px auto; padding: 0 16px; line-height: 1.45; }
     h1 { font-size: 18px; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 10px; }
@@ -136,9 +139,10 @@ export function openPrintableDebriefCard(moduleId: string, locale: LocaleCode): 
     .box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: #f8fafc; font-size: 12px; }
     .warn { border-left: 4px solid #d97706; background: #fffbeb; padding: 8px 12px; font-size: 11px; margin-bottom: 12px; }
     ul { margin: 4px 0 0 18px; padding: 0; font-size: 12px; }
-    @media print { button { display: none; } }
+    .hint { float: right; font-size: 11px; color: #475569; }
+    @media print { .hint { display: none; } }
   </style></head><body>
-  <button onclick="window.print()" style="float:right;padding:6px 12px;background:#0284c7;color:#fff;border:0;border-radius:4px;cursor:pointer;">Print / PDF</button>
+  <p class="hint">${isFr ? 'Imprimer ou enregistrer en PDF : Ctrl+P, ou menu du navigateur › Imprimer' : 'Print or save as PDF: Ctrl+P, or the browser menu › Print'}</p>
   <h1>${isFr ? 'Fiche de briefing & débriefing structuré' : 'Structured Briefing & Debriefing Card'} — ${moduleId}</h1>
   <div class="warn">${isFr ? 'Simulation numérique pédagogique uniquement (patients fictifs) — Ne pas utiliser pour les soins réels.' : 'Educational digital simulation only (fictional avatars) — Not for real clinical decision-making.'}</div>
   <h2>1. ${isFr ? 'Briefing & Sécurité Psychologique (2 min)' : 'Briefing & Psychological Safety (2 min)'}</h2>

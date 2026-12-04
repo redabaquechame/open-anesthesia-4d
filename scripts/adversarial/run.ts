@@ -366,6 +366,18 @@ const CASES_LIST: Case[] = [
     },
   },
   {
+    id: 'stale-answer-index-is-unknown', finding: 'F36', status: 'fixed',
+    run: () => {
+      // A saved answer that points to no option (old data, options changed) must not count as 0 points.
+      const leaks = SCORES.filter((s) => {
+        const picks = Object.fromEntries(s.items.map((it) => [it.id, 0]));
+        picks[s.items[0].id] = 99;
+        return scoreTotal(s, picks) !== null || bandForPicks(s, picks) !== undefined;
+      });
+      return { ok: leaks.length === 0, detail: leaks.length ? `invalid index scored on ${leaks.map((s) => s.id).join(',')}` : 'an answer with no matching option is unanswered' };
+    },
+  },
+  {
     id: 'case-marking-unanswered-wrong', finding: 'F36', status: 'fixed',
     run: () => {
       // An empty answer sheet must score 0 on every case (before: unanswered counted as correct when the key was option 0).
