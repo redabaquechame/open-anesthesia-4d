@@ -9,6 +9,11 @@ import { IV_EXERCISES } from './iv/exercises';
 import { DEROULEMENT_EXERCISES } from './deroulement/exercises';
 import { AIRWAY_EXERCISES } from './airway/exercises';
 import { CRISES_EXERCISES } from './crises/exercises';
+import { REA_EXERCISES } from './rea/exercises';
+import { TERRAIN_EXERCISES } from './terrain/exercises';
+import { DOULEUR_EXERCISES } from './douleur/exercises';
+import { PATHOLOGIES_EXERCISES } from './pathologies/exercises';
+import { QUALITE_EXERCISES } from './qualite/exercises';
 
 export const EXERCISES: Record<string, Exercise> = {
   ...MACHINE_EXERCISES,
@@ -17,6 +22,11 @@ export const EXERCISES: Record<string, Exercise> = {
   ...DEROULEMENT_EXERCISES,
   ...AIRWAY_EXERCISES,
   ...CRISES_EXERCISES,
+  ...REA_EXERCISES,
+  ...TERRAIN_EXERCISES,
+  ...DOULEUR_EXERCISES,
+  ...PATHOLOGIES_EXERCISES,
+  ...QUALITE_EXERCISES,
 };
 
 export { fmt, isRight, parseAnswer } from './helpers';

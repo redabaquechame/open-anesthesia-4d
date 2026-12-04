@@ -100,12 +100,12 @@ const PROFILES: Profile[] = [
   {
     id: 'concours',
     title: 'Préparer le concours de résidanat',
-    body: 'Ventilation, transport des gaz, loi de Poiseuille, plexus brachial, nerf sciatique : des notions du programme de résidanat à manipuler en direct.',
+    body: 'Le concours de résidanat est un concours de médecine générale, pas d’anesthésie (programme UM6SS 2026). Son épreuve d’admission porte sur les conduites à tenir en urgence : arrêt cardiaque, chocs septique, anaphylactique et hypovolémique, polytraumatisme, brûlures. Ces urgences sont travaillées ici ; l’anatomie, la biologie et la pathologie générale ne le sont qu’en partie.',
     Icon: Trophy,
     actions: [
+      { label: 'Urgences en simulation : arrêt cardiaque, anaphylaxie, hémorragie', target: 'M9' },
+      { label: 'Cours : réanimation, choc, sepsis, polytraumatisé, brûlé', target: 'M14' },
       { label: 'Concours blanc et révision', target: 'M12' },
-      { label: 'Ventilation et circuit', target: 'M1_M2' },
-      { label: 'Anatomie échographique', target: 'M6' },
     ],
   },
   {

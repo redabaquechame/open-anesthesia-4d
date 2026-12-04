@@ -12,6 +12,11 @@ import { CRISES_CLAIMS } from './crises';
 import { DRUG_CLAIMS } from './drugs';
 import { LA_DOSING_CLAIMS } from './laDosing';
 import { MA_STUDY_CLAIMS } from './maStudies';
+import { REA_CLAIMS } from './rea';
+import { TERRAIN_CLAIMS } from './terrain';
+import { DOULEUR_CLAIMS } from './douleur';
+import { PATHOLOGIES_CLAIMS } from './pathologies';
+import { QUALITE_CLAIMS } from './qualite';
 
 export type { CourseClaim, CourseClaimSet };
 
@@ -24,6 +29,11 @@ export const COURSE_CLAIM_SETS: CourseClaimSet[] = [
   { course: 'medicaments', title: 'Fiches médicaments (RCP)', claims: DRUG_CLAIMS },
   { course: 'medicaments-al', title: 'Dose maximale d’anesthésiques locaux (poids et terrain)', claims: LA_DOSING_CLAIMS },
   { course: 'etudes-maroc', title: 'Études marocaines utilisées dans l’enseignement', claims: MA_STUDY_CLAIMS },
+  { course: 'rea', title: 'Réanimation : gaz du sang, choc, sepsis, SDRA', claims: REA_CLAIMS },
+  { course: 'terrain', title: 'Anesthésie selon le terrain et chez l’enfant', claims: TERRAIN_CLAIMS },
+  { course: 'douleur', title: 'Évaluer et traiter la douleur', claims: DOULEUR_CLAIMS },
+  { course: 'pathologies', title: 'Pathologies médicales, infectieuses et chirurgicales', claims: PATHOLOGIES_CLAIMS },
+  { course: 'qualite', title: 'Qualité, sécurité et situations d’exception', claims: QUALITE_CLAIMS },
 ];
 
 export const COURSE_CLAIMS: CourseClaim[] = COURSE_CLAIM_SETS.flatMap((s) => s.claims);

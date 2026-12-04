@@ -14,15 +14,15 @@ Generated 2026-12-04. One checklist per module; each takes about an hour.
 
 | Checklist | Claims | Sourced | To verify | Illustrative |
 |---|---|---|---|---|
-| [M1 + M2 — Anaesthesia workstation, ventilation & capnography](M1-M2.md) | 29 | 19 | 2 | 8 |
+| [M1 + M2 — Anaesthesia workstation, ventilation & capnography](M1-M2.md) | 30 | 20 | 2 | 8 |
 | [M3 — Volatile agents, low flow & climate](M3.md) | 16 | 10 | 1 | 5 |
-| [M4 — Propofol / remifentanil TCI, EEG & BIS](M4.md) | 14 | 6 | 4 | 4 |
-| [M5 — Neuromuscular monitoring & reversal](M5.md) | 11 | 9 | 0 | 2 |
-| [M6 — Ultrasound-guided block, LAST & cardiac loops](M6.md) | 15 | 8 | 0 | 7 |
-| [M7 — Thoracic & lumbar epidural](M7.md) | 8 | 5 | 0 | 3 |
+| [M4 — Propofol / remifentanil TCI, EEG & BIS](M4.md) | 15 | 7 | 4 | 4 |
+| [M5 — Neuromuscular monitoring & reversal](M5.md) | 15 | 13 | 0 | 2 |
+| [M6 — Ultrasound-guided block, LAST & cardiac loops](M6.md) | 20 | 13 | 0 | 7 |
+| [M7 — Thoracic & lumbar epidural](M7.md) | 13 | 10 | 0 | 3 |
 | [M8 — Bronchoscopy & double-lumen tube](M8.md) | 17 | 10 | 0 | 7 |
-| [M9 — Crisis management](M9.md) | 40 | 33 | 0 | 7 |
-| [M10 — Pre-operative assessment](M10.md) | 11 | 10 | 0 | 1 |
+| [M9 — Crisis management](M9.md) | 43 | 36 | 0 | 7 |
+| [M10 — Pre-operative assessment](M10.md) | 52 | 51 | 0 | 1 |
 | [M11 — Official curriculum & library](M11.md) | 80 | 80 | 0 | 0 |
 | [Cours — Les halogénés et le protoxyde d’azote](cours-volatils.md) | 55 | 55 | 0 | 0 |
 | [Cours — L’anesthésie intraveineuse](cours-iv.md) | 48 | 48 | 0 | 0 |
@@ -32,6 +32,11 @@ Generated 2026-12-04. One checklist per module; each takes about an hour.
 | [Cours — Fiches médicaments (RCP)](cours-medicaments.md) | 301 | 300 | 0 | 1 |
 | [Cours — Dose maximale d’anesthésiques locaux (poids et terrain)](cours-medicaments-al.md) | 7 | 7 | 0 | 0 |
 | [Cours — Études marocaines utilisées dans l’enseignement](cours-etudes-maroc.md) | 8 | 8 | 0 | 0 |
+| [Cours — Réanimation : gaz du sang, choc, sepsis, SDRA](cours-rea.md) | 55 | 55 | 0 | 0 |
+| [Cours — Anesthésie selon le terrain et chez l’enfant](cours-terrain.md) | 52 | 52 | 0 | 0 |
+| [Cours — Évaluer et traiter la douleur](cours-douleur.md) | 61 | 61 | 0 | 0 |
+| [Cours — Pathologies médicales, infectieuses et chirurgicales](cours-pathologies.md) | 49 | 49 | 0 | 0 |
+| [Cours — Qualité, sécurité et situations d’exception](cours-qualite.md) | 45 | 45 | 0 | 0 |
 
 ## How corrections flow back
 

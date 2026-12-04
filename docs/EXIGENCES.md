@@ -26,9 +26,9 @@
 | # | What she asked | Status | Where / step |
 |---|---|---|---|
 | B1 | "The most important thing is the programme": the full Moroccan anaesthesia programme. | 🟡 | ISPITS S1–S6 and SMAAR milestones are listed; content per module is still thin |
-| B2 | Pass every exam: ISPITS modules, résidanat (Biologie, Urgences), the resident milestones, the specialty diploma. | 🟡 | 330 questions; IAR16/17/33 empty, IAR22/24/28 thin → steps 2–8 |
-| B3 | Full courses, in French, at the highest level, better than the paid ones. | 🟡 | 6 courses → steps 2–7 |
-| B4 | Mock exams in the real format of each exam. | 🟡 | A 20-question mock exam exists; one per exam is missing (step 8) |
+| B2 | Pass every exam: ISPITS modules, résidanat (Biologie, Urgences), the resident milestones, the specialty diploma. | 🟡 | 745 questions (4 Dec 2026): every ISPITS anaesthesia module has questions; IAR16/17/21 have 31 each and IAR33 has 39, under the 40 target. Résidanat card re-aimed at the real exam (general medicine; admission = emergencies) |
+| B3 | Full courses, in French, at the highest level, better than the paid ones. | 🟡 | 11 courses, 68 lessons (4 Dec 2026): réanimation, terrain et enfant, douleur, pathologies, qualité et secourisme added. Physiology pack (step 4) still missing |
+| B4 | Mock exams in the real format of each exam. | 🟡 | Mock exam per ISPITS semester (S3–S6) and per module, with weak topics at the end (4 Dec 2026). Not calibrated on real candidates; no ISPITS past papers |
 | B5 | A bridge to the French EVC and EDAIC exams, with spot-the-waveform drills. | ❌ | Step 8 |
 | B6 | Spaced repetition. | ✅ | M12 |
 
@@ -54,8 +54,8 @@
 | D6 | Ultrasound academy: knobology, blocks, POCUS (heart, lung, gastric antrum). | 🟡 | M6 does blocks and haemodynamics; POCUS lung and gastric → step 6 |
 | D7 | Spine and epidural with C-arm; bronchoscopy and double-lumen tube. | ✅ | M7, M8 |
 | D8 | Obstetrics: postpartum haemorrhage, eclampsia, spinal hypotension at caesarean. | 🟡 | PPH and eclampsia crises; spinal hypotension → step 5 |
-| D9 | Children: dosing by age and weight, tube size, laryngospasm. | ❌ | Step 5 |
-| D10 | Intensive care: ARDS ventilation, septic shock, acid-base. | 🟡 | Physiology is in the kernels; a réanimation pack → step 3 |
+| D9 | Children: dosing by age and weight, tube size, laryngospasm. | 🟡 | Course « terrain et enfant » (4 Dec 2026): tube size, Holliday-Segar and adrenaline drills from the Moroccan paediatric emergency guide 2018 and SFAR/ADARPEF; no paediatric crisis simulation yet |
+| D10 | Intensive care: ARDS ventilation, septic shock, acid-base. | 🟡 | Réanimation course (4 Dec 2026): acid–base with a blood-gas lab (SRLF/SFMU 2019), shock, sepsis (HAS 2025, SMAAR 2025), ARDS (SRLF 2019), electrolytes, transfusion and nutrition (SMAAR 2024). No ICU ventilator simulation beyond M1 |
 | D11 | One patient across modules (propofol lowers blood pressure, and so on). | 🟡 | Ventilation linked to blood gases (F09); the rest → step 10 |
 | D12 | Replay of real anaesthetic records (VitalDB, CC BY 4.0). | ❌ | Step 10 |
 | D13 | Real monitor waveforms (ECG, arterial line). | 🟡 | ECGSYN monitor → step 10 |

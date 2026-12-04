@@ -3,6 +3,7 @@ import { DIAL_MAX, DIAL_STEP, ECONOMY_REFERENCE, economyRun, LAB_AGENTS, mac, wa
 import { DOSING_START, dosingRun, DURATIONS_MIN, halvingAfter, PATIENTS } from '../../src/courses/iv/labs';
 import { DOSE_CHOICES, EXPECTED, monitorView, reversalCase, reverse, type Depth } from '../../src/courses/curares/labs';
 import { rngFor } from '../../src/lesson/roomOfErrors';
+import { classify, correctedGap, gasCase, phOf } from '../../src/courses/rea/labs';
 
 type Check = (name: string, ok: boolean, detail: string) => void;
 
@@ -45,4 +46,17 @@ export function runCourseLabChecks(check: Check) {
     if (DOSE_CHOICES.filter((d) => reverse(c, d).correct).length !== 1) bad.push(`${c.depth}#${seed}: not exactly one right dose`);
   }
   check('Lab reversal: the monitor shows the depth, one dose is right and it restores TOF 0.9', bad.length === 0 && depths.size === 4, bad.slice(0, 3).join('; ') || `${depths.size} depths`);
+
+  // ── Blood gas (SRLF/SFMU 2019 reading rules) ─────────────────────────────
+  const kinds = new Set<string>();
+  let hiddenGap = 0;
+  const wrongGas: string[] = [];
+  for (let seed = 1; seed <= 400; seed++) {
+    const c = gasCase(rngFor(seed));
+    kinds.add(c.intended);
+    const cg = correctedGap(c);
+    if (cg > 12 && c.na - c.cl - c.hco3 <= 12) hiddenGap++;
+    if (classify(c) !== c.intended || phOf(c.hco3, c.paco2) !== c.ph || (cg > 11 && cg < 14)) wrongGas.push(`seed ${seed}`);
+  }
+  check('Lab blood gas: every case reads as intended, gap never borderline, all three disorders and the albumin trap occur', wrongGas.length === 0 && kinds.size === 3 && hiddenGap > 0, wrongGas.slice(0, 4).join(', ') || `${kinds.size} disorders, ${hiddenGap}/400 gaps hidden by low albumin`);
 }

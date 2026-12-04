@@ -8,8 +8,13 @@ import { IV_COURSE } from './iv/course';
 import { DEROULEMENT_COURSE } from './deroulement/course';
 import { AIRWAY_COURSE } from './airway/course';
 import { CRISES_COURSE } from './crises/course';
+import { REA_COURSE } from './rea/course';
+import { TERRAIN_COURSE } from './terrain/course';
+import { DOULEUR_COURSE } from './douleur/course';
+import { PATHOLOGIES_COURSE } from './pathologies/course';
+import { QUALITE_COURSE } from './qualite/course';
 
-export const COURSES: Course[] = [MACHINE_COURSE, VOLATILS_COURSE, IV_COURSE, DEROULEMENT_COURSE, AIRWAY_COURSE, CRISES_COURSE];
+export const COURSES: Course[] = [MACHINE_COURSE, VOLATILS_COURSE, IV_COURSE, DEROULEMENT_COURSE, AIRWAY_COURSE, CRISES_COURSE, REA_COURSE, TERRAIN_COURSE, DOULEUR_COURSE, PATHOLOGIES_COURSE, QUALITE_COURSE];
 
 export const LESSONS: Lesson[] = COURSES.flatMap((c) => c.lessons);
 export const courseById = (id: string) => COURSES.find((c) => c.id === id);
