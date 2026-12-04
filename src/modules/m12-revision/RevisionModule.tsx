@@ -1,4 +1,4 @@
-import { ISPITS_MODULES, ispitsModule, type IspitsId } from '../../courses/curriculum';
+import { ISPITS_MODULES, ispitsModule, type IspitsId, type Semester } from '../../courses/curriculum';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, CheckCircle2, Clock, GraduationCap, RotateCcw, Timer, XCircle } from 'lucide-react';
 import type { LocaleCode } from '../../standards/clinicalStandards';
@@ -28,8 +28,22 @@ type AudienceFilter = Audience | 'all';
 type Screen =
   | { kind: 'home' }
   | { kind: 'session'; mode: LogEntry['mode']; title: string; queue: Question[]; index: number; results: boolean[] }
-  | { kind: 'concours'; st: ConcoursState; current: Question | null; answers: { q: Question; ok: boolean; picked: string | null }[] }
-  | { kind: 'done'; mode: LogEntry['mode']; results: boolean[]; review?: { q: Question; ok: boolean; picked: string | null }[]; level?: number };
+  | { kind: 'concours'; title: string; pool: Question[]; st: ConcoursState; current: Question | null; answers: { q: Question; ok: boolean; picked: string | null }[] }
+  | { kind: 'done'; mode: LogEntry['mode']; title?: string; results: boolean[]; review?: { q: Question; ok: boolean; picked: string | null }[]; level?: number };
+
+/** Mock exam scope: the whole bank, one ISPITS semester, or one ISPITS module. */
+type ExamScope = '' | `sem:${Semester}` | `mod:${IspitsId}`;
+const EXAM_SEMESTERS: Semester[] = ['S3', 'S4', 'S5', 'S6'];
+
+/** Score per topic, weakest first: what to revise after a mock exam. */
+export function weakTopics(review: { q: Question; ok: boolean }[]) {
+  const by = new Map<Topic, { ok: number; n: number }>();
+  for (const { q, ok } of review) {
+    const t = by.get(q.topic) ?? { ok: 0, n: 0 };
+    by.set(q.topic, { ok: t.ok + (ok ? 1 : 0), n: t.n + 1 });
+  }
+  return [...by.entries()].map(([topic, v]) => ({ topic, ...v })).sort((a, b) => a.ok / a.n - b.ok / b.n || b.n - a.n);
+}
 
 function storage(): Storage | null {
   try {
@@ -44,6 +58,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
   const [audience, setAudience] = useState<AudienceFilter>('all');
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [lastDue, setLastDue] = useState<string>('');
+  const [examScope, setExamScope] = useState<ExamScope>('');
   const deadlineRef = useRef<number | undefined>(undefined);
   /** The deck as it was before the current answer, so a later « Difficile / Facile » regrades it once. */
   const baseRef = useRef<{ key: string; deck: Deck } | null>(null);
@@ -58,6 +73,16 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
   const stats = deckStats(deck, pool, now);
   const todayQueue = buildQueue(deck, pool, now, NEW_PER_DAY);
   const topics = (Object.keys(TOPIC_LABEL) as Topic[]).filter((t) => pool.some((q) => q.topic === t));
+  const inSemester = (q: Question, sem: Semester) => q.ispits.some((id) => ispitsModule(id).semester === sem);
+  const examPoolFor = (scope: ExamScope) =>
+    scope.startsWith('sem:') ? pool.filter((q) => inSemester(q, scope.slice(4) as Semester))
+      : scope.startsWith('mod:') ? pool.filter((q) => q.ispits.includes(scope.slice(4) as IspitsId))
+        : pool;
+  const examTitle = (scope: ExamScope) =>
+    scope.startsWith('sem:') ? `Examen blanc ISPITS ${scope.slice(4)}`
+      : scope.startsWith('mod:') ? `Examen blanc · ${ispitsModule(scope.slice(4) as IspitsId).title}`
+        : 'Concours blanc';
+  const examPool = examPoolFor(examScope);
 
   const startSession = (mode: LogEntry['mode'], title: string, queue: Question[]) => {
     baseRef.current = null;
@@ -72,7 +97,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
   const startConcours = () => {
     const st: ConcoursState = { asked: [], correct: 0, level: 2 };
     deadlineRef.current = Date.now() + CONCOURS_SECONDS * 1000;
-    setScreen({ kind: 'concours', st, current: nextConcoursItem(pool, st, Math.random), answers: [] });
+    setScreen({ kind: 'concours', title: examTitle(examScope), pool: examPool, st, current: nextConcoursItem(examPool, st, Math.random), answers: [] });
   };
 
   const onSessionAnswer = (ok: boolean, _picked: string | null, grading: Grading) => {
@@ -100,13 +125,13 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
     setDeck((d) => gradeAnswer(d, q, ok, new Date(), 'concours'));
     const st = stepConcours(screen.st, q.id, ok);
     const answers = [...screen.answers, { q, ok, picked }];
-    const next = st.asked.length >= CONCOURS_LENGTH ? null : nextConcoursItem(pool, st, Math.random);
+    const next = st.asked.length >= CONCOURS_LENGTH ? null : nextConcoursItem(screen.pool, st, Math.random);
     if (!next) {
-      setScreen({ kind: 'done', mode: 'concours', results: answers.map((a) => a.ok), review: answers, level: st.level });
+      setScreen({ kind: 'done', mode: 'concours', title: screen.title, results: answers.map((a) => a.ok), review: answers, level: st.level });
       return;
     }
     deadlineRef.current = Date.now() + CONCOURS_SECONDS * 1000;
-    setScreen({ kind: 'concours', st, current: next, answers });
+    setScreen({ ...screen, st, current: next, answers });
   };
 
   const resetAll = () => {
@@ -221,13 +246,29 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
                 <p className="text-[10px] text-slate-500">Rattachement aux jalons SMAAR et aux modules ISPITS (Agadir 2017, version actuelle non vérifiée) proposé par l’application, non officiel.</p>
               </div>
               <div className={`${PANE} p-4 space-y-2`}>
-                <h3 className="text-sm font-semibold text-white inline-flex items-center gap-1.5"><Timer className="w-4 h-4" /> Concours blanc</h3>
+                <h3 className="text-sm font-semibold text-white inline-flex items-center gap-1.5"><Timer className="w-4 h-4" /> Examen blanc</h3>
                 <p className="text-xs text-slate-400">
                   {CONCOURS_LENGTH} questions, {CONCOURS_SECONDS} s chacune. Le niveau monte quand vous réussissez et baisse quand
-                  vous vous trompez. Correction à la fin.
+                  vous vous trompez. Correction et points faibles à la fin.
                 </p>
-                <button type="button" onClick={startConcours} disabled={pool.length < CONCOURS_LENGTH} className={`${BTN} ${BTN_ON} w-full disabled:opacity-40`}>
-                  Lancer le concours blanc
+                <select
+                  aria-label="Choisir le périmètre de l’examen blanc"
+                  className="w-full bg-oa-raised border border-oa-hairline rounded px-2 py-2 text-sm text-slate-200"
+                  value={examScope}
+                  onChange={(e) => setExamScope(e.target.value as ExamScope)}
+                >
+                  <option value="">Toutes les questions ({pool.length})</option>
+                  {EXAM_SEMESTERS.map((sem) => {
+                    const n = examPoolFor(`sem:${sem}`).length;
+                    return n >= CONCOURS_LENGTH ? <option key={sem} value={`sem:${sem}`}>Semestre ISPITS {sem} ({n})</option> : null;
+                  })}
+                  {ISPITS_MODULES.map((m) => {
+                    const n = examPoolFor(`mod:${m.id}`).length;
+                    return n >= CONCOURS_LENGTH ? <option key={m.id} value={`mod:${m.id}`}>{m.semester} · {m.title} ({n})</option> : null;
+                  })}
+                </select>
+                <button type="button" onClick={startConcours} disabled={examPool.length < CONCOURS_LENGTH} className={`${BTN} ${BTN_ON} w-full disabled:opacity-40`}>
+                  Lancer l’examen blanc
                 </button>
               </div>
             </div>
@@ -264,7 +305,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
         {screen.kind === 'concours' && screen.current && (
           <>
             <p className="text-xs text-slate-400 font-mono">
-              Question {screen.st.asked.length + 1}/{CONCOURS_LENGTH} · niveau {screen.st.level}
+              {screen.title} · question {screen.st.asked.length + 1}/{CONCOURS_LENGTH} · niveau {screen.st.level}
             </p>
             <QuestionCard key={screen.current.id} q={screen.current} showFeedback={false} onAnswer={onConcoursAnswer} deadline={deadlineRef.current} />
           </>
@@ -278,10 +319,30 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
               </p>
               <p className="text-sm text-slate-300">
                 {screen.mode === 'concours'
-                  ? `Bonnes réponses au concours blanc. Niveau atteint à la fin : ${screen.level}/3.`
+                  ? `Bonnes réponses · ${screen.title ?? 'Concours blanc'}. Niveau atteint à la fin : ${screen.level}/3.`
                   : 'Bonnes réponses. Chaque question est replanifiée selon votre réponse.'}
               </p>
             </div>
+            {screen.review && (
+              <div className={`${PANE} p-4 space-y-2`}>
+                <h3 className="text-sm font-semibold text-white">Par thème, du plus faible au plus solide</h3>
+                <ul className="space-y-1">
+                  {weakTopics(screen.review).map(({ topic, ok, n }) => (
+                    <li key={topic} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-slate-300">{TOPIC_LABEL[topic]}</span>
+                      <span className="inline-flex items-center gap-2">
+                        <span className={`font-mono ${ok / n < 0.5 ? 'text-rose-300' : ok / n < 0.8 ? 'text-amber-300' : 'text-emerald-300'}`}>{ok}/{n}</span>
+                        {ok < n && (
+                          <button type="button" className="underline text-cyan-300" onClick={() => startTopic(topic)}>
+                            Revoir ce thème
+                          </button>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {screen.review && (
               <ol className="space-y-2">
                 {screen.review.map(({ q, ok, picked }) => (

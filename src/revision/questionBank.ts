@@ -17,6 +17,12 @@ import { IV_ITEMS } from './banks/iv';
 import { DEROULEMENT_ITEMS } from './banks/deroulement';
 import { AIRWAY_ITEMS } from './banks/airway';
 import { CRISES_ITEMS } from './banks/crises';
+import { PHARMACO_ITEMS } from './banks/pharmaco';
+import { REA_ITEMS } from './banks/rea';
+import { TERRAIN_ITEMS } from './banks/terrain';
+import { DOULEUR_ITEMS } from './banks/douleur';
+import { PATHOLOGIES_ITEMS } from './banks/pathologies';
+import { QUALITE_ITEMS } from './banks/qualite';
 
 export type Topic =
   | 'machine'
@@ -30,7 +36,16 @@ export type Topic =
   | 'crises'
   | 'obstetrique'
   | 'preop'
-  | 'conduite';
+  | 'conduite'
+  | 'pharmaco'
+  | 'rea'
+  | 'terrain'
+  | 'pediatrie'
+  | 'douleur'
+  | 'patho-med'
+  | 'patho-chir'
+  | 'qualite'
+  | 'secourisme';
 
 export type Audience = 'iar' | 'mar' | 'concours';
 
@@ -67,6 +82,15 @@ export const TOPIC_JALONS: Record<Topic, number[]> = {
   obstetrique: [2, 9],
   preop: [1, 7],
   conduite: [7, 8, 9],
+  pharmaco: [6],
+  rea: [2, 4],
+  terrain: [1, 7, 8],
+  pediatrie: [1, 8, 10],
+  douleur: [5, 12, 13],
+  'patho-med': [1, 14],
+  'patho-chir': [1, 2],
+  qualite: [16, 17, 18],
+  secourisme: [2, 16],
 };
 
 /** ISPITS Agadir 2017 teaching modules per topic (application's proposal, see src/courses/curriculum.ts). */
@@ -83,6 +107,15 @@ export const TOPIC_ISPITS: Record<Topic, IspitsId[]> = {
   obstetrique: ['iar23'],
   preop: ['iar15', 'iar22'],
   conduite: ['iar15'],
+  pharmaco: ['iar18'],
+  rea: ['iar24', 'iar27'],
+  terrain: ['iar22', 'iar23'],
+  pediatrie: ['iar22', 'iar23'],
+  douleur: ['iar28'],
+  'patho-med': ['iar16'],
+  'patho-chir': ['iar17'],
+  qualite: ['iar33'],
+  secourisme: ['iar34'],
 };
 
 export const TOPIC_LABEL: Record<Topic, string> = {
@@ -98,6 +131,15 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   obstetrique: 'Obstétrique',
   preop: 'Consultation préanesthésique',
   conduite: 'Conduite de l’anesthésie',
+  pharmaco: 'Pharmacologie (fiches médicaments)',
+  rea: 'Réanimation',
+  terrain: 'Anesthésie selon le terrain',
+  pediatrie: 'Enfant',
+  douleur: 'Douleur',
+  'patho-med': 'Pathologies médicales et infectieuses',
+  'patho-chir': 'Pathologies chirurgicales',
+  qualite: 'Qualité et sécurité',
+  secourisme: 'Secourisme et catastrophes',
 };
 
 export const AUDIENCE_LABEL: Record<Audience, string> = {
@@ -561,4 +603,4 @@ const ITEMS: Q[] = [
     answer: 0, why: 'Enfant : liquides clairs 1 h, lait maternel 3 h, lait infantile ou non humain 4 h.' },
 ];
 
-export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS, ...CRISES_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic], ispits: TOPIC_ISPITS[q.topic] }));
+export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS, ...CRISES_ITEMS, ...PHARMACO_ITEMS, ...REA_ITEMS, ...TERRAIN_ITEMS, ...DOULEUR_ITEMS, ...PATHOLOGIES_ITEMS, ...QUALITE_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic], ispits: TOPIC_ISPITS[q.topic] }));
