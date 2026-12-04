@@ -183,6 +183,7 @@ export default function App() {
   const [xrayOpacity, setXrayOpacity] = useState<number>(0.75);
   // DESIGN.md §1.5: 3D labels start off; one toggle in the viewport turns them on.
   const [showLabels3d, setShowLabels3d] = useState(false);
+  const [screenView, setScreenView] = useState(false);
   const [slowMo, setSlowMo] = useState<boolean>(false);
   const [paused, setPaused] = useState<boolean>(false);
   const [showEqZones, setShowEqZones] = useState<boolean>(true);
@@ -341,6 +342,7 @@ export default function App() {
         scene.setXrayLevel(xrayOpacity);
         scene.setLanguage(locale !== 'en-INT');
         scene.setLabelsVisible(showLabels3d);
+        scene.setBlindMode(cogMode === 'blind_crisis' && !mysteryRevealed);
       });
     });
 
@@ -371,6 +373,11 @@ export default function App() {
   useEffect(() => {
     sceneRef.current?.setLabelsVisible(showLabels3d);
   }, [showLabels3d]);
+
+  // Blind OSCE: the machine screen must not name the cause either (same rule as the 2D monitor).
+  useEffect(() => {
+    sceneRef.current?.setBlindMode(cogMode === 'blind_crisis' && !mysteryRevealed);
+  }, [cogMode, mysteryRevealed]);
 
   const handleReset = () => {
     setParams(DEFAULT_PARAMS);
@@ -683,6 +690,18 @@ export default function App() {
                     <input type="checkbox" checked={showLabels3d} onChange={(e) => setShowLabels3d(e.target.checked)} />
                     {L('Légendes', 'Labels')}
                   </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (screenView) sceneRef.current?.showMachine();
+                      else sceneRef.current?.showScreen();
+                      setScreenView(!screenView);
+                    }}
+                    aria-pressed={screenView}
+                    className="ml-1 min-h-9 px-2.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 cursor-pointer"
+                  >
+                    {screenView ? L('Vue d’ensemble', 'Whole machine') : L('Voir l’écran', 'Show screen')}
+                  </button>
                 </div>
 
                 {/* Cognitive Mode Switcher */}
