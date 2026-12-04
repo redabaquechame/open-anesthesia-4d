@@ -79,7 +79,10 @@ export const PPH: CrisisProtocol = {
     {
       id: 'txa',
       label: { fr: 'Acide tranexamique 1 g IV lente (10 min)', en: 'Tranexamic acid 1 g slow IV (10 min)' },
-      detail: { fr: 'Maroc : à 15 min sans réponse. SFAR : avec la sulprostone, renouvelable 1 g sur 4 h. CNGOF 2014 : en cas d’HPP résistant à la sulprostone.', en: 'Morocco: at 15 min without response. SFAR: with sulprostone, repeat 1 g over 4 h. CNGOF 2014: for PPH resistant to sulprostone.' },
+      detail: {
+        fr: 'Maroc : à 15 min sans réponse. SFAR : avec la sulprostone, renouvelable 1 g sur 4 h. CNGOF 2014 : en cas d’HPP résistant à la sulprostone. OMS 2017 : le plus tôt possible, dans les 3 h après la naissance ; 2e dose de 1 g si le saignement continue après 30 min ou reprend dans les 24 h ; l’OMS ne le soutient pas au-delà de 3 h.',
+        en: 'Morocco: at 15 min without response. SFAR: with sulprostone, repeat 1 g over 4 h. CNGOF 2014: for PPH resistant to sulprostone. WHO 2017: as early as possible, within 3 h of birth; second 1 g if bleeding continues after 30 min or restarts within 24 h; WHO does not support it beyond 3 h.',
+      },
       critical: true,
       phase: 3,
       dose: { fixed: 1, unit: 'g', route: { fr: 'IV en 10 min', en: 'IV over 10 min' } },
@@ -150,7 +153,7 @@ export const PPH: CrisisProtocol = {
   },
   modelSequence: ['help', 'cause', 'massage', 'access', 'oxytocin', 'second', 'txa', 'blood'],
   durationSec: 540,
-  claimIds: ['m9-fr-hpp', 'm9-pph-second', 'm9-pph-blood', 'm9-dynamics'],
+  claimIds: ['m9-fr-hpp', 'm9-pph-second', 'm9-pph-txa', 'm9-pph-blood', 'm9-dynamics'],
   evidenceId: 'smaar-sfar-hpp',
   localNotes: [
     {

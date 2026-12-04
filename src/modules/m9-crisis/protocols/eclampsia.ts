@@ -100,7 +100,10 @@ export const ECLAMPSIA: CrisisProtocol = {
     {
       id: 'recur',
       label: { fr: 'Récidive après 15 min : 2 g de sulfate de magnésium IV en 5 min', en: 'Recurrence after 15 min: magnesium sulfate 2 g IV over 5 min' },
-      detail: { fr: 'OMS, encadré S-4 : 2 g de solution à 50 % IV en 5 min si les convulsions reprennent après 15 min.', en: 'WHO Box S-4: 2 g of 50% solution IV over 5 min if convulsions recur after 15 min.' },
+      detail: {
+        fr: 'OMS, encadré S-4 : 2 g de solution à 50 % IV en 5 min si les convulsions reprennent après 15 min. Une solution à 50 % contient 0,5 g par mL. Au Maroc, 3 ampoules = 4,5 g, soit 1,5 g par ampoule : lisez la concentration sur l’étiquette avant de calculer le volume.',
+        en: 'WHO Box S-4: 2 g of 50% solution IV over 5 min if convulsions recur after 15 min. A 50% solution holds 0.5 g per mL. In Morocco, 3 ampoules = 4.5 g, i.e. 1.5 g per ampoule: read the strength on the label before working out the volume.',
+      },
       critical: false,
       dose: { fixed: 2, max: 2, unit: 'g', route: { fr: 'IV en 5 min', en: 'IV over 5 min' } },
       claimId: 'm9-ecl-mg',
