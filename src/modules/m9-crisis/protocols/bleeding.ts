@@ -85,10 +85,13 @@ export const BLEEDING: CrisisProtocol = {
     const blood = after(done, 'mtp', t, 30);
     const support = done.has('pressure');
     const temp = done.has('warm') ? 36.6 : 34.8;
+    // PEA at 5 min if nothing (haemostasis, blood or pressure support) is acting by then. Checked first: once in
+    // arrest the patient stays there, whatever is given afterwards; this scenario has no CPR (audit 2026-12-04).
+    const heldAt300 = after(done, 'surgical', 300, 60) || after(done, 'mtp', 300, 30) || after(done, 'pressure', 300);
+    if (t > 300 && !heldAt300) return { hr: 0, sbp: 0, dbp: 0, spo2: 75, etco2: 10, tempC: temp, rhythm: 'PEA' };
     if (ctrl && blood) return { hr: 96, sbp: 108, dbp: 62, spo2: 98, etco2: 36, tempC: temp, rhythm: 'sinus' };
     if (ctrl) return { hr: 118, sbp: support ? 84 : 76, dbp: 44, spo2: 97, etco2: 32, tempC: temp, rhythm: 'sinusTachy' };
     if (blood) return { hr: 112, sbp: support ? 88 : 82, dbp: 50, spo2: 97, etco2: 33, tempC: temp, rhythm: 'sinusTachy' };
-    if (t > 300 && !support) return { hr: 0, sbp: 0, dbp: 0, spo2: 75, etco2: 10, tempC: temp, rhythm: 'PEA' };
     return { hr: 145, sbp: support ? 62 : 55, dbp: 28, spo2: 95, etco2: 24, tempC: temp, rhythm: 'sinusTachy' };
   },
   durationSec: 480,

@@ -116,7 +116,7 @@ export function LocalAnaestheticCalculator() {
                     )}
                   </li>
                   <li className={L.by === 'weight' ? 'text-slate-200' : ''}>
-                    {L.by === 'weight' ? '▸ ' : ''}Poids : <span className="oa-num">{fmt(a.perKg.mgPerKg)} mg/kg × {fmt(w)} kg = {fmt(L.weightMg)} mg</span> ({a.perKg.source})
+                    {L.by === 'weight' ? '▸ ' : ''}Poids : <span className="oa-num">{fmt(a.perKg.mgPerKg)} mg/kg × {fmt(w)} kg = {fmt(L.rawWeightMg)} mg{L.weightCapped ? `, plafonné à ${fmt(L.weightMg)} mg` : ''}</span> ({a.perKg.source})
                   </li>
                 </ul>
               )}

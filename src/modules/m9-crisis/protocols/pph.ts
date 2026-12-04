@@ -142,8 +142,10 @@ export const PPH: CrisisProtocol = {
     const bloodAt = done.get('blood');
     const warm = done.has('access');
     const temp = warm ? 36.4 : Math.max(35.0, 36.4 - t / 600);
-    const tone = after(done, 'massage', t, 30) && (after(done, 'oxytocin', t, 120) || after(done, 'second', t, 120));
-    if (t > 360 && !tone && (bloodAt === undefined || bloodAt > 360)) return { hr: 0, sbp: 0, dbp: 0, spo2: 70, etco2: 10, tempC: temp, rhythm: 'PEA' };
+    const toneAt = (x: number) => after(done, 'massage', x, 30) && (after(done, 'oxytocin', x, 120) || after(done, 'second', x, 120));
+    const tone = toneAt(t);
+    // Judged at 6 min, not now: once in arrest, tone or blood given later does not restart the heart (audit 2026-12-04).
+    if (t > 360 && !toneAt(360) && (bloodAt === undefined || bloodAt > 360)) return { hr: 0, sbp: 0, dbp: 0, spo2: 70, etco2: 10, tempC: temp, rhythm: 'PEA' };
     const fixed = tone && done.has('cause');
     const blood = after(done, 'blood', t, 60);
     if (fixed) return { hr: blood ? 96 : 104, sbp: blood ? 112 : 104, dbp: 66, spo2: 99, etco2: 35, tempC: temp, rhythm: 'sinus' };

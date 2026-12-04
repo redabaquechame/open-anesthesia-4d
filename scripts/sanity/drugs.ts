@@ -68,9 +68,10 @@ export function runDrugChecks(check: Check) {
   check('M16 calculator limits appear in their sourced claims', badLimits.length === 0, badLimits.join(', ') || 'all limits');
   const badPerKg = LA_AGENTS.filter((id) => {
     const k = LA_LIMITS[id].perKg;
-    return CLAIM_BY_ID.get(k.claim)?.status !== 'sourced' || !(ALL_CLAIM_FR[k.claim]?.claim ?? '').includes(`${frNum(k.mgPerKg)} mg/kg`);
+    const fr = ALL_CLAIM_FR[k.claim]?.claim ?? '';
+    return CLAIM_BY_ID.get(k.claim)?.status !== 'sourced' || !fr.includes(`${frNum(k.mgPerKg)} mg/kg`) || !fr.includes(`${k.maxMg} mg`);
   });
-  check('M16 calculator per-kg maxima appear in their sourced claims', badPerKg.length === 0, badPerKg.join(', ') || 'all per-kg values');
+  check('M16 calculator per-kg maxima and their absolute ceilings appear in their sourced claims', badPerKg.length === 0, badPerKg.join(', ') || 'all per-kg values');
   const missingCalc = LA_CALC_CLAIMS.filter((id) => !CLAIM_BY_ID.has(id) || !ALL_CLAIM_FR[id]?.claim);
   check('M16 calculator: every claim it shows exists with French text', missingCalc.length === 0, missingCalc.join(', ') || `${new Set(LA_CALC_CLAIMS).size} claims`);
   const ammpsLa = OFFICIAL_RESOURCES.find((r) => r.id === 'ma-ammps-liste-medicaments')?.keyPoints?.find((k) => k.startsWith('Anesthésiques locaux')) ?? '';
@@ -81,11 +82,16 @@ export function runDrugChecks(check: Check) {
   check('M16 calculator concentrations are those marketed in Morocco (AMMPS)', badConc.length === 0, badConc.join(', ') || 'all concentrations');
   check('M16 calculator method claim is labelled illustrative', CLAIM_BY_ID.get('rx-la-calc-method')?.status === 'illustrative', String(CLAIM_BY_ID.get('rx-la-calc-method')?.status));
 
-  // Arithmetic, 100 kg (label limits are the lower): 10 ml lidocaine 2 % (200 of 400) + 15 ml bupivacaine 0,5 % (75 of 150) = 100 %.
+  // Arithmetic, 100 kg: lidocaine limit is the US label's 300 mg ceiling (4,5 mg/kg would give 450 mg, French label 400 mg);
+  // 15 ml lidocaine 1 % (150 of 300) + 15 ml bupivacaine 0,5 % (75 of 150) = 100 %.
   const none = { mgPerMl: 7.5, ml: 0 };
   const adult = { weightKg: 100, pregnant: false };
-  const r = laFractions('bloc', { lidocaine: { mgPerMl: 20, ml: 10 }, bupivacaine: { mgPerMl: 5, ml: 15 }, ropivacaine: none }, adult);
-  check('M16 calculator adds fractions (100 kg: lido 200/400 + bupi 75/150 = 100 %)', Math.abs(r.total - 1) < 1e-9, `${(r.total * 100).toFixed(1)} %`);
+  const r = laFractions('bloc', { lidocaine: { mgPerMl: 10, ml: 15 }, bupivacaine: { mgPerMl: 5, ml: 15 }, ropivacaine: none }, adult);
+  check('M16 calculator adds fractions (100 kg: lido 150/300 + bupi 75/150 = 100 %)', Math.abs(r.total - 1) < 1e-9, `${(r.total * 100).toFixed(1)} %`);
+  // Audit 2026-12-04: the weight limit never exceeds the source's absolute ceiling (ropivacaine block at 100 kg was 300 mg).
+  const ropi100 = appliedLimit('ropivacaine', 'bloc', { weightKg: 100, pregnant: false });
+  const lido100 = appliedLimit('lidocaine', 'bloc', { weightKg: 100, pregnant: false });
+  check('M16 calculator caps the weight limit at the source ceiling (100 kg: ropivacaine 200 mg, lidocaine 300 mg)', ropi100.mg === 200 && ropi100.weightCapped && lido100.mg === 300, `ropi ${ropi100.mg} mg / lido ${lido100.mg} mg`);
   // 45 kg: lidocaine limit is 4,5 × 45 = 202,5 mg, so 300 mg is over the limit although it is under the label's 400 mg.
   const light = laFractions('bloc', { lidocaine: { mgPerMl: 20, ml: 15 }, bupivacaine: { mgPerMl: 5, ml: 0 }, ropivacaine: none }, { weightKg: 45, pregnant: false });
   const lp = light.parts.find((p) => p.id === 'lidocaine')!;
@@ -93,7 +99,7 @@ export function runDrugChecks(check: Check) {
   // Pregnancy halves the lidocaine epidural label limit (400 -> 200 mg), not the block limit.
   const pe = appliedLimit('lidocaine', 'peridurale', { weightKg: 100, pregnant: true });
   const pb = appliedLimit('lidocaine', 'bloc', { weightKg: 100, pregnant: true });
-  check('M16 calculator halves lidocaine epidural in pregnancy only', pe.mg === 200 && pe.label?.claim === 'rx-lidocaine-dose-2' && pb.mg === 400, `${pe.mg} / ${pb.mg} mg`);
+  check('M16 calculator halves lidocaine epidural in pregnancy only', pe.mg === 200 && pe.label?.claim === 'rx-lidocaine-dose-2' && pb.label?.mg === 400 && !pb.label?.halved, `${pe.mg} / block label ${pb.label?.mg} mg`);
   // Ropivacaine infiltration: capped at 200 mg (la-review-max-per-kg) for heavier patients, per-kg when lower.
   const infLight = appliedLimit('ropivacaine', 'infiltration', { weightKg: 45, pregnant: false });
   const inf70 = laFractions('infiltration', { lidocaine: { mgPerMl: 10, ml: 0 }, bupivacaine: { mgPerMl: 5, ml: 0 }, ropivacaine: { mgPerMl: 7.5, ml: 20 } }, { weightKg: 70, pregnant: false });

@@ -46,9 +46,9 @@ function useModuleClaims(tab: string) {
 }
 
 export const BETA_NOTICE: Record<LocaleCode, string> = {
-  'fr-FR': 'Bêta — relecture clinique en cours. Chaque donnée indique son niveau de preuve.',
-  'fr-CA': 'Bêta — révision clinique en cours. Chaque donnée indique son niveau de preuve.',
-  'en-INT': 'Beta — clinical review in progress. Every number shows its source status.',
+  'fr-FR': 'Bêta — aucune donnée relue par un clinicien à ce jour. Chaque donnée indique son niveau de preuve.',
+  'fr-CA': 'Bêta — aucune donnée révisée par un clinicien à ce jour. Chaque donnée indique son niveau de preuve.',
+  'en-INT': 'Beta — no data reviewed by a clinician yet. Every number shows its source status.',
 };
 
 /** Compact chip: "12 sourced · 20 to verify · 9 illustrative" for the active module. */

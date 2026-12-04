@@ -158,10 +158,10 @@ export const PHARMACO_ITEMS: Q[] = [
     answer: 0, why: 'RCP français (ANSM), § 4.2 : bloc AV, 0,5 mg IV toutes les 3 à 5 minutes, 3 mg au maximum ; § 4.4 : l’atropine ne doit pas retarder la stimulation externe chez le patient instable.' },
 
   // ── Anesthésiques locaux ─────────────────────────────────────────────────
-  { id: 'q-ph-al-lido-60', claimIds: ['la-review-max-per-kg', 'la-review-low-weight', 'rx-lidocaine-maxDose-2'], topic: 'pharmaco', audience: ALL, level: 2, vital: true, jalons: J_AL,
+  { id: 'q-ph-al-lido-60', claimIds: ['la-review-max-per-kg', 'la-review-low-weight', 'rx-lidocaine-maxDose-2', 'cr-la-label-lidocaine-limits'], topic: 'pharmaco', audience: ALL, level: 2, vital: true, jalons: J_AL,
     stem: 'Bloc du plexus brachial, patiente de 60 kg, lidocaïne sans adrénaline. Dose maximale selon la revue de 2018 (tableau 1) ?',
     options: ['300 mg (5 mg/kg)', '600 mg (10 mg/kg)', '120 mg (2 mg/kg)', '420 mg (7 mg/kg)'],
-    answer: 0, why: 'Revue El-Boghdadly 2018 (tableau 1) : lidocaïne 5 mg/kg sans adrénaline (350 mg), soit 300 mg pour 60 kg ; ces maxima sont à respecter, surtout chez le patient de faible poids. Le RCP français (ANSM, § 4.2) fixe 400 mg en anesthésie régionale : ici, la limite au kilo est la plus basse.' },
+    answer: 0, why: 'Revue El-Boghdadly 2018 (tableau 1) : lidocaïne 5 mg/kg sans adrénaline (350 mg), soit 300 mg pour 60 kg ; ces maxima sont à respecter, surtout chez le patient de faible poids. Le RCP français (ANSM, § 4.2) fixe 400 mg en anesthésie régionale : ici, la limite au kilo est la plus basse. La notice américaine est plus prudente (4,5 mg/kg, en général pas plus de 300 mg, soit 270 mg pour 60 kg) : c’est elle que retient le calculateur de la salle des médicaments.' },
   { id: 'q-ph-al-bupi-vol', claimIds: ['la-review-max-per-kg', 'rx-bupivacaine-presentation-1', 'rx-bupivacaine-maxDose-1'], topic: 'pharmaco', audience: IM, level: 3, vital: true, jalons: J_AL,
     stem: 'Patient de 50 kg, bupivacaïne à 5 mg/mL sans adrénaline. Volume maximal selon la limite de 2 mg/kg (revue de 2018) ?',
     options: ['20 mL (100 mg)', '30 mL (150 mg)', '35 mL (175 mg)', '10 mL (50 mg)'],

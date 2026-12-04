@@ -200,6 +200,9 @@ export const ROUTINE_SHEETS: RoutineSheet[] = [
         ],
       },
     ],
+    // Audit 2026-12-04 (Antigravity): the SMAAR protamine line contradicts itself.
+    compare:
+      'Protamine : le texte SMAAR 2019 écrit « 50 mg au plus par dose », injectés « en 10 min », puis « sans dépasser 30 mg/h ». Ces deux phrases ne vont pas ensemble : 50 mg en 10 min dépasse déjà 30 mg en une heure. La fiche de Fès (carte Protamine de la salle des médicaments) demande une injection lente en 10 min environ et 80 % de la dose d’héparine. Ne retenez pas le chiffre de 30 mg/h sans l’avoir vérifié : lisez la notice de l’ampoule et suivez le protocole de votre service.',
   },
   {
     id: 'preeclampsie',

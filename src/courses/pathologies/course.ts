@@ -191,7 +191,7 @@ export const PATHOLOGIES_COURSE: Course = {
         claimIds: ['pa-esc-ie-high-risk', 'pa-esc-ie-dental', 'pa-esc-ie-regimen', 'pa-ema-ritonavir-midazolam'],
       },
       exercises: ['paAmoxChild'],
-      task: { module: 'M16', text: 'Dans la salle des médicaments, retrouvez le midazolam : notez ce que change un traitement par ritonavir pour la voie orale et pour la voie IV.' },
+      task: { module: 'M16', text: 'Dans la salle des médicaments, ouvrez la carte du midazolam et notez les concentrations disponibles au Maroc. La carte ne traite pas du ritonavir : avec cette leçon, dites ce que ce traitement change pour la voie orale et pour la voie IV.' },
       mastery: ['q-pa-ie-amox', 'q-pa-ie-allergy', 'q-pa-ie-highrisk', 'q-pa-tb-filter', 'q-pa-tb-mask', 'q-pa-ritonavir'],
       reflect: ['Dans votre bloc, où sont les filtres et les N95 sans valve, et qui pense à les sortir ?', 'Comment repérez-vous un traitement antirétroviral à la consultation ?'],
     },
