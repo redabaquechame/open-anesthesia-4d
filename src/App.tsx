@@ -54,6 +54,7 @@ import { UpdateToast } from './components/UpdateToast';
 import { MobileDock } from './components/MobileDock';
 import { AppTabBar } from './components/AppTabBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { READING_ROOMS, setPaper, usePaper, type Paper } from './utils/paper';
 // The search index holds every drug, sheet and lesson title: loaded only when the search opens.
 const SearchDialog = lazy(() => import('./components/search/SearchDialog'));
 import { GROUPS, MODULE_GUIDES } from './standards/moduleGuides';
@@ -210,6 +211,7 @@ export default function App() {
 
   const [showQrModal, setShowQrModal] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState(false);
+  const paper = usePaper();
   const [showModMenu, setShowModMenu] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
@@ -548,6 +550,18 @@ export default function App() {
                   <div className="flex items-center justify-between gap-2 px-1">
                     <span className="text-slate-300">{L('Qualité 3D', '3D quality')}</span>
                     <QualitySelect locale={locale} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 px-1">
+                    <span className="text-slate-300">{L('Lecture (cours, fiches, médicaments)', 'Reading (courses, sheets, drugs)')}</span>
+                    <select
+                      value={paper}
+                      onChange={(e) => setPaper(e.target.value as Paper)}
+                      className="bg-oa-raised border border-oa-hairline rounded px-1.5 py-1 text-xs text-slate-100 outline-none cursor-pointer"
+                      aria-label={L('Fond des pages de lecture', 'Background of reading pages')}
+                    >
+                      <option value="clair">{L('Fond clair', 'Light')}</option>
+                      <option value="sombre">{L('Fond sombre', 'Dark')}</option>
+                    </select>
                   </div>
                   {isM1 && (
                     <>
@@ -1073,9 +1087,11 @@ export default function App() {
           />
         </main>
       ) : (
-        <ErrorBoundary scope="room" resetKey={activeModule}>
-          <ModuleRouter activeModule={activeModule} locale={locale} onNavigate={(m) => goTo(m)} />
-        </ErrorBoundary>
+        <div className={paper === 'clair' && READING_ROOMS.has(activeModule) ? 'oa-paper' : undefined}>
+          <ErrorBoundary scope="room" resetKey={activeModule}>
+            <ModuleRouter activeModule={activeModule} locale={locale} onNavigate={(m) => goTo(m)} />
+          </ErrorBoundary>
+        </div>
       )}
       {!isM1 && <AppTabBar active={activeModule} onGo={(m) => goTo(m)} onSearch={() => setShowSearch(true)} />}
       {showSearch && (

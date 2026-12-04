@@ -189,3 +189,59 @@ input[type="range"]:disabled {
     flex-shrink: 0;
   }
 }
+
+/* ── Reading rooms: light « paper » theme (src/utils/paper.ts) ─────────────────────────────────────
+   Remaps the instrument tokens inside .oa-paper so the same components read dark-on-light.
+   Text colours are WCAG AA on #F4F6F8 and #FFFFFF: navy #142B42 14.4:1, slate #536273 5.8:1,
+   red #B42318 6.6:1, green #17665B 6.8:1, amber #7A5200 > 7:1. Light shades used as text on the dark
+   theme (…-100 to …-300) become the dark ones here; mid shades (…-400/500) keep their hue for borders. */
+.oa-paper {
+  color-scheme: light;
+  min-height: 100dvh;
+  background: #f4f6f8;
+  color: #142b42;
+
+  --color-oa-canvas: #f4f6f8;
+  --color-oa-surface: #ffffff;
+  --color-oa-surface2: #f8fafb;
+  --color-oa-raised: #f1f4f7;
+  --color-oa-hover: #e4e9ef;
+  --color-oa-hairline: #d5dce3;
+  --color-oa-border-strong: #a9b4c0;
+  --color-oa-text: #142b42;
+  --color-oa-text-dim: #3f4e5e;
+  --color-oa-text-muted: #536273;
+
+  --color-white: #142b42;
+  --color-slate-50: #0e1f30;
+  --color-slate-100: #142b42;
+  --color-slate-200: #1c3045;
+  --color-slate-300: #33404e;
+  --color-slate-400: #4a5868;
+  --color-slate-500: #536273;
+  --color-slate-600: #8a96a3;
+  --color-slate-700: #c3cbd3;
+  --color-slate-800: #dce2e8;
+  --color-slate-900: #eef1f4;
+  --color-slate-950: #f4f6f8;
+
+  --color-amber-50: #5c3d00;
+  --color-amber-100: #6b4700;
+  --color-amber-200: #7a5200;
+  --color-amber-300: #946200;
+  --color-rose-100: #8f1c12;
+  --color-rose-200: #a11f15;
+  --color-rose-300: #b42318;
+  --color-emerald-100: #0f4c44;
+  --color-emerald-200: #135a51;
+  --color-emerald-300: #17665b;
+  --color-sky-100: #123e6e;
+  --color-sky-200: #174a80;
+  --color-sky-300: #1d5592;
+  --color-cyan-100: #142b42;
+  --color-cyan-200: #1c3045;
+  --color-cyan-300: #33404e;
+}
+.oa-paper ::selection {
+  background: #c9dbef;
+}
