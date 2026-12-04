@@ -179,7 +179,7 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
               <span>Salle n° {seed} · {MODES.find((m) => m.id === mode)!.title} · {answered}/{CHECKS.length} contrôles</span>
               <span>{time}</span>
             </div>
-            <nav className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Postes de contrôle">
+            <nav className="flex flex-wrap gap-1.5 pb-1" aria-label="Postes de contrôle">
               {STATIONS.map((s, i) => {
                 const list = CHECKS.filter((c) => c.station === s.id);
                 const done = list.filter((c) => decisions[c.id] !== undefined).length;

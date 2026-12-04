@@ -114,7 +114,7 @@ export function ReviewDrawer({ moduleTab, locale, onClose }: { moduleTab: string
                 : 'Sourced = checked in a primary source that was opened. To verify = textbook knowledge entered without opening the source. Illustrative = a teaching shape chosen by the simulator, not a measurement.'}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-white cursor-pointer shrink-0">
+          <button onClick={onClose} aria-label={L === 'fr' ? 'Fermer' : 'Close'} className="text-slate-400 hover:text-white cursor-pointer shrink-0">
             <X className="w-5 h-5" />
           </button>
         </div>

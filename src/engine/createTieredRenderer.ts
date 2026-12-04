@@ -23,17 +23,25 @@ export interface TieredRendererHandle {
   dispose(): void;
 }
 
+let cachedGpuName: string | null = null;
+
 function readGpuName(): string {
+  if (cachedGpuName !== null) return cachedGpuName;
   try {
     const probe = document.createElement('canvas');
     const gl = probe.getContext('webgl2') as WebGL2RenderingContext | null;
-    if (!gl) return 'unknown';
+    if (!gl) {
+      cachedGpuName = 'unknown';
+      return cachedGpuName;
+    }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
     gl.getExtension('WEBGL_lose_context')?.loseContext();
+    cachedGpuName = name;
     return name;
   } catch {
-    return 'unknown';
+    cachedGpuName = 'unknown';
+    return cachedGpuName;
   }
 }
 
@@ -85,6 +93,11 @@ export async function createTieredRenderer(
     dispose() {
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
+      try {
+        renderer.forceContextLoss();
+      } catch {
+        // Context may already be lost.
+      }
       renderer.dispose();
     },
   };

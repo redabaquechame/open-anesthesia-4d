@@ -107,6 +107,10 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     keyLight.castShadow = on;
     keyLight.shadow.mapSize.set(tier === 'HIGH' ? 2048 : 1024, tier === 'HIGH' ? 2048 : 1024);
+    if (keyLight.shadow.map) {
+      keyLight.shadow.map.dispose();
+      keyLight.shadow.map = null;
+    }
     keyLight.shadow.bias = -0.0004;
     keyLight.shadow.normalBias = 0.02;
   };
@@ -146,6 +150,7 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
   const keepLabelsInside = () => {
     if (!labelRenderer) return;
     const root = labelRenderer.domElement;
+    if (root.style.display === 'none') return;
     const els = Array.from(root.children) as HTMLElement[];
     if (els.length === 0) return;
     const box = root.getBoundingClientRect();
@@ -200,14 +205,15 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const buf = renderer.getDrawingBufferSize(new THREE.Vector2());
-    postFx.setSize(buf.x, buf.y);
+    postFx.setSize(w, h);
     labelRenderer?.setSize(w, h);
   };
 
   const rebuildForTier = () => {
     postFx.dispose();
     pixelRatio = Math.min(window.devicePixelRatio || 1, tierPixelCap[tier]);
+    renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(w, h, false);
     postFx = createPostFx(renderer, scene, camera, tier, tier === 'LOW' ? null : bloom);
     applyShadows();
     resize();

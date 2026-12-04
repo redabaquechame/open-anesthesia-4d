@@ -76,6 +76,16 @@ export const SYNONYMS: Record<string, string[]> = {
   cesar: ['cesarienne'],
   iade: ['infirmier anesthesiste'],
   iar: ['infirmier anesthesiste', 'iar'],
+  dantrolene: ['hyperthermie maligne'],
+  dantrium: ['hyperthermie maligne'],
+  agilus: ['hyperthermie maligne'],
+  intralipid: ['toxicite systemique des anesthesiques locaux', 'intoxication aux anesthesiques locaux'],
+  intralipide: ['toxicite systemique des anesthesiques locaux', 'intoxication aux anesthesiques locaux'],
+  mgso4: ['eclampsie', 'sulfate de magnesium'],
+  magnesium: ['eclampsie', 'sulfate de magnesium'],
+  fona: ['cico', 'cricothyroidotomie'],
+  cricothyroidotomie: ['cico'],
+  bridion: ['sugammadex'],
 };
 
 let cache: SearchEntry[] | null = null;
@@ -102,7 +112,14 @@ export function searchEntries(): SearchEntry[] {
     out.push(entry('Protocole', s.title, s.when, 'M15', s.id, s.sections.flatMap((x) => [x.title, ...x.lines.map((l) => resolveLine(l)?.text ?? '')])));
   }
   for (const c of CRISES) {
-    out.push(entry('Crise', c.title.fr, 'Fiche de crise : reconnaître, agir dans l’ordre, si un médicament manque', 'M15', c.id, [c.stem.fr, ...c.recognition.map((r) => r.fr)]));
+    out.push(
+      entry('Crise', c.title.fr, 'Fiche de crise : reconnaître, agir dans l’ordre, si un médicament manque', 'M15', c.id, [
+        c.stem.fr,
+        ...c.recognition.map((r) => r.fr),
+        ...c.actions.map((a) => `${a.label.fr} ${a.detail?.fr ?? ''}`),
+        ...(c.shortages ?? []).map((s) => `${s.item} ${s.instead}`),
+      ])
+    );
   }
 
   for (const c of COURSES) {

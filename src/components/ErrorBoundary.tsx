@@ -43,12 +43,13 @@ export class ErrorBoundary extends Component<Props, { error: unknown; prevKey?: 
 
   private wipe = () => {
     if (!window.confirm('Effacer la progression enregistrée sur cet appareil (révision, cours, parcours, entraînement) ? Cette action est définitive.')) return;
-    for (const k of LOCAL_KEYS) {
-      try {
-        localStorage.removeItem(k);
-      } catch {
-        /* storage blocked */
+    try {
+      const prefixes = ['oa4d.', 'oa4d-', 'oa.'];
+      for (const k of new Set([...LOCAL_KEYS, ...Object.keys(localStorage)])) {
+        if (prefixes.some((p) => k.startsWith(p))) localStorage.removeItem(k);
       }
+    } catch {
+      /* storage blocked */
     }
     this.home();
   };

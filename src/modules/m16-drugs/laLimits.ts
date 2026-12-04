@@ -58,6 +58,7 @@ export const LA_LIMITS: Record<
     name: 'Ropivacaïne',
     concentrations: [2, 7.5, 10],
     limits: {
+      infiltration: { mg: 200, claim: 'la-review-max-per-kg', kind: 'plafond proposé sans adrénaline (revue de 2018, tableau 1)' },
       bloc: { mg: 300, claim: 'rx-ropivacaine-dose-2', kind: 'dose unique bien tolérée en bloc du plexus brachial selon le RCP français, pas un maximum' },
       peridurale: { mg: 250, claim: 'rx-ropivacaine-dose-1', kind: 'dose unique bien tolérée selon le RCP français, pas un maximum' },
     },
@@ -93,7 +94,7 @@ export function appliedLimit(id: AgentId, technique: Technique, p: Patient): App
   // French label: « En obstétrique, pour l’anesthésie péridurale il est recommandé de diminuer la dose de moitié. »
   const halved = !!base && p.pregnant && id === 'lidocaine' && technique === 'peridurale';
   const label = base ? { ...base, mg: halved ? base.mg / 2 : base.mg, claim: halved ? 'rx-lidocaine-dose-2' : base.claim, halved } : undefined;
-  const weightMg = a.perKg.mgPerKg * p.weightKg;
+  const weightMg = Math.max(0, a.perKg.mgPerKg * (Number.isFinite(p.weightKg) ? p.weightKg : 0));
   if (label && label.mg <= weightMg) return { mg: label.mg, by: 'label', label, weightMg };
   return { mg: weightMg, by: 'weight', label, weightMg };
 }
@@ -103,7 +104,8 @@ export function laFractions(technique: Technique, doses: Record<AgentId, { mgPer
   const parts = LA_AGENTS.map((id) => {
     const mg = Math.max(0, doses[id].ml) * doses[id].mgPerMl;
     const limit = appliedLimit(id, technique, p);
-    return { id, mg, limit, fraction: mg > 0 ? mg / limit.mg : 0 };
+    const fraction = mg > 0 && Number.isFinite(limit.mg) && limit.mg > 0 ? mg / limit.mg : 0;
+    return { id, mg, limit, fraction };
   });
   return { parts, total: parts.reduce((t, x) => t + x.fraction, 0) };
 }

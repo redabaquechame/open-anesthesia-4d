@@ -7,6 +7,7 @@
  * Patient factors that have no agreed number (older patient) are shown as the sources' sentences, not applied.
  */
 import { useState } from 'react';
+import { EditorialRecord } from '../../components/EditorialRecord';
 import { ALL_CLAIM_FR, CLAIM_BY_ID } from '../../standards/allClaims';
 import { LA_CALC_CLAIMS, LA_LIMITS, MAX_WEIGHT_KG, MIN_WEIGHT_KG, TECHNIQUES, laFractions, type AgentId, type Technique } from './laLimits';
 
@@ -42,7 +43,10 @@ export function LocalAnaestheticCalculator() {
   return (
     <section className="mt-4 bg-oa-surface border border-oa-hairline rounded p-3 sm:p-4">
       <h2 className="text-lg font-semibold text-white">Calculateur : dose maximale d’anesthésiques locaux (adulte)</h2>
-      <p className="mt-1 text-[12px] text-oa-text-muted">
+      <p role="note" className="mt-2 rounded border border-amber-400/50 bg-amber-400/10 px-2.5 py-1.5 text-[12px] font-medium text-amber-100">
+        Outil pédagogique non relu par un clinicien (brouillon IA) — ne pas utiliser seul pour prescrire au lit du patient.
+      </p>
+      <p className="mt-2 text-[12px] text-oa-text-muted">
         Pour chaque produit, l’outil retient la plus basse de deux limites : la dose du RCP français pour la technique, et la dose au kilo × le poids. Les effets toxiques des anesthésiques locaux s’additionnent (RCP bupivacaïne et ropivacaïne, § 4.5) : l’outil additionne la part de chaque limite utilisée. C’est la méthode de l’outil, pas une formule publiée ; la dose reste à adapter au patient.
       </p>
 
@@ -116,6 +120,11 @@ export function LocalAnaestheticCalculator() {
                   </li>
                 </ul>
               )}
+                {pregnant && p.id !== 'lidocaine' && (
+                  <p className="mt-1 text-[11px] font-medium text-amber-200">
+                    Grossesse : {say('la-review-pregnancy').replace(/^L/, 'l')} La revue ne donne pas de chiffre : aucune réduction n’est appliquée ici.
+                  </p>
+                )}
               <div className="mt-2 grid grid-cols-[1fr_1fr_auto] items-end gap-2">
                 <label className="text-[12px] text-oa-text-muted">
                   Concentration
@@ -162,6 +171,7 @@ export function LocalAnaestheticCalculator() {
           </div>
           {pct >= 100 && <p className="mt-2 text-sm text-rose-200">Au-delà de la limite cumulée pour ce poids et cette technique.</p>}
           {pct >= 75 && pct < 100 && <p className="mt-2 text-sm text-amber-200">Proche de la limite cumulée.</p>}
+          {elderly && anyDose && <p className="mt-2 text-[12px] text-amber-200">{say('la-review-elderly')} L’outil ne l’applique pas automatiquement.</p>}
           {!anyDose && <p className="mt-2 text-[12px] text-oa-text-muted">Saisissez les volumes prévus ou injectés.</p>}
         </div>
       )}
@@ -198,6 +208,7 @@ export function LocalAnaestheticCalculator() {
           </ul>
         </details>
       </div>
+      <EditorialRecord claimIds={[...new Set(LA_CALC_CLAIMS)]} moduleTab="M16" page="Calculateur d’anesthésiques locaux" />
     </section>
   );
 }

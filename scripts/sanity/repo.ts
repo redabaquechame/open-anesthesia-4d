@@ -19,4 +19,8 @@ export function runRepoChecks(check: Check) {
   const required = ['typecheck', 'sanity', 'adversarial', 'benchmark', 'build', 'check:bundle'];
   const absent = required.filter((s) => !ci.includes(`npm run ${s}`));
   check('Repo: pull requests run every gate, including the phone size budget', absent.length === 0, absent.join(', ') || required.join(', '));
+
+  const notice = readFileSync('NOTICE', 'utf8');
+  check('Repo: Apache-2.0 NOTICE lists Apache and BodyParts3D', notice.includes('Apache') && notice.includes('BodyParts3D'), 'NOTICE present');
+
 }

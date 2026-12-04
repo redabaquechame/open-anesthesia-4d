@@ -2,7 +2,7 @@
 
 Généré par `npm run benchmark`. Ne pas modifier à la main.
 
-**40 mesures sur 52 dans la tolérance.** Les écarts sont publiés tels quels.
+**39 mesures sur 52 dans la tolérance.** Les écarts sont publiés tels quels.
 Un accord avec un autre modèle n’est pas une validation sur des patients.
 
 | Banc | Référence | Dans la tolérance |
@@ -14,7 +14,7 @@ Un accord avec un autre modèle n’est pas une validation sur des patients.
 | M4 — Propofol : délai du pic au site d’effet (Schnider) et paramètres d’Eleveld | humain | 2/3 |
 | M5 — Rocuronium 0,6 mg/kg : durée, récupération et sugammadex 2 mg/kg | humain | 3/4 |
 | M5 — Sugammadex : temps jusqu’au TOF 0,9 simulés par l’article source | autre modèle | 1/3 |
-| M8 — Oxygénation en ventilation unipulmonaire (essai randomisé, bras propofol) | humain | 2/2 |
+| M8 — Oxygénation en ventilation unipulmonaire (essai randomisé, bras propofol) | humain | 1/2 |
 | M1 — Retrouver la résistance et la compliance à partir des courbes affichées | analytique | 8/8 |
 
 ## M3 — Montée et élimination alvéolaires, sévoflurane et isoflurane (7 volontaires)
@@ -138,8 +138,8 @@ Hypothèses ajoutées : homme de 170 cm ; poumon gauche opéré, en haut ; fréq
 
 | Mesure | Référence | Simulateur | Intervalle accepté | Résultat |
 |---|---|---|---|---|
-| PaO2, deux poumons | 231 mmHg | 232 mmHg | 171 – 291 | dans la tolérance |
-| PaO2 à 30 min d’un seul poumon | 202 mmHg | 187 mmHg | 120 – 284 | dans la tolérance |
+| PaO2, deux poumons | 231 mmHg | 228 mmHg | 171 – 291 | dans la tolérance |
+| PaO2 à 30 min d’un seul poumon | 202 mmHg | 102 mmHg | 120 – 284 | **écart** |
 
 ## M1 — Retrouver la résistance et la compliance à partir des courbes affichées
 

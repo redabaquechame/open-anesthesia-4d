@@ -7,8 +7,9 @@ import type { LocaleCode } from '../standards/clinicalStandards';
 export function QualitySelect({ locale }: { locale: LocaleCode }) {
   const [mode, setMode] = useState<QualityMode>(getQualityMode);
   const L = locale.startsWith('fr') ? 'fr' : 'en';
+  const title = L === 'fr' ? 'Qualité 3D' : '3D quality';
   return (
-    <div className="flex items-center bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 gap-1" title="3D quality">
+    <div className="flex items-center bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 gap-1" title={title}>
       <Gauge className="w-3.5 h-3.5 text-cyan-400" />
       <select
         value={mode}
@@ -18,7 +19,7 @@ export function QualitySelect({ locale }: { locale: LocaleCode }) {
           setQualityMode(m);
         }}
         className="bg-transparent text-slate-100 text-xs outline-none cursor-pointer"
-        aria-label="3D quality"
+        aria-label={title}
       >
         {(Object.keys(QUALITY_LABELS) as QualityMode[]).map((m) => (
           <option key={m} value={m} className="bg-slate-900">

@@ -71,7 +71,7 @@ const LAST: CrisisProtocol = {
       },
       critical: true,
       phase: 2,
-      dose: { perKg: 0.25, fixedAboveKg: { kg: 70, amount: 250 }, unit: 'mL', route: { fr: 'IV (> 70 kg : en 15–20 min ; ≤ 70 kg : ce volume chaque minute)', en: 'IV (> 70 kg: over 15–20 min; ≤ 70 kg: this volume every minute)' } },
+      dose: { perKg: 0.25, fixedAboveKg: { kg: 70, amount: 250 }, unit: 'mL', route: { fr: 'IV (> 70 kg : 250 mL au total sur 15–20 min ; ≤ 70 kg : débit en mL/min soit 0,25 mL/kg/min)', en: 'IV (> 70 kg: 250 mL total over 15–20 min; ≤ 70 kg: rate in mL/min i.e. 0.25 mL/kg/min)' } },
       claimId: 'm9-fr-last-ac',
     },
     {

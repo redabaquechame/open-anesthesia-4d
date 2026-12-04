@@ -58,47 +58,55 @@ export async function queueOfflineXapiEvent(
     result: { success, completion: true, response: summary },
   };
   const db = await openXapiDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).put(stmt);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(stmt);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }
 
 /** Flushes queued offline xAPI statements to an institutional Apache 2.0 SQL LRS when online. */
 export async function flushXapiQueueToLrs(lrsEndpoint: string, authHeader: string): Promise<number> {
   if (!navigator.onLine || typeof indexedDB === 'undefined') return 0;
   const db = await openXapiDb();
-  const items: XApiStatement[] = await new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readonly');
-    const req = tx.objectStore(STORE_NAME).getAll();
-    req.onsuccess = () => resolve(req.result as XApiStatement[]);
-    req.onerror = () => reject(req.error);
-  });
-  if (items.length === 0) return 0;
+  try {
+    const items: XApiStatement[] = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result as XApiStatement[]);
+      req.onerror = () => reject(req.error);
+    });
+    if (items.length === 0) return 0;
 
-  const res = await fetch(`${lrsEndpoint.replace(/\/$/, '')}/statements`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Experience-API-Version': '1.0.3',
-      Authorization: authHeader,
-    },
-    body: JSON.stringify(items),
-  });
-  if (!res.ok) throw new Error(`LRS sync failed (${res.status})`);
+    const res = await fetch(`${lrsEndpoint.replace(/\/$/, '')}/statements`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Experience-API-Version': '1.0.3',
+        Authorization: authHeader,
+      },
+      body: JSON.stringify(items),
+    });
+    if (!res.ok) throw new Error(`LRS sync failed (${res.status})`);
 
-  // Delete only the statements that were sent: one queued while the upload ran stays for the next flush.
-  const sent = items.map((s) => s.id);
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite');
-    const store = tx.objectStore(STORE_NAME);
-    for (const id of sent) store.delete(id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
-  return items.length;
+    // Delete only the statements that were sent: one queued while the upload ran stays for the next flush.
+    const sent = items.map((s) => s.id);
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      for (const id of sent) store.delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    return items.length;
+  } finally {
+    db.close();
+  }
 }
 
 /**
@@ -122,16 +130,17 @@ export const MOODLE_LTI_13_TEMPLATE = {
 };
 
 const esc = (t: string) =>
-  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** Opens a printable 1-page briefing/debriefing sheet (reaction → analysis → summary structure). */
 export function openPrintableDebriefCard(moduleId: string, locale: LocaleCode): void {
   const tag = moduleId === 'M1_M2' ? ['M1', 'M2'] : [moduleId];
   const refs = EVIDENCE_REGISTRY.filter((e) => e.moduleIds.some((m) => tag.includes(m)));
   const isFr = locale !== 'en-INT';
+  const safeId = esc(moduleId);
 
-  const html = `<!doctype html><html lang="${isFr ? 'fr' : 'en'}"><head><meta charset="utf-8"/>
-  <title>${isFr ? 'Fiche de débriefing' : 'Debriefing card'} — Open Anesthésie 4D (${moduleId})</title>
+  const html = `<!doctype html><html lang="${isFr ? 'fr' : 'en'}"><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';"/>
+  <title>${isFr ? 'Fiche de débriefing' : 'Debriefing card'} — Open Anesthésie 4D (${safeId})</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; color: #111; max-width: 780px; margin: 24px auto; padding: 0 16px; line-height: 1.45; }
     h1 { font-size: 18px; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 10px; }
@@ -143,7 +152,7 @@ export function openPrintableDebriefCard(moduleId: string, locale: LocaleCode): 
     @media print { .hint { display: none; } }
   </style></head><body>
   <p class="hint">${isFr ? 'Imprimer ou enregistrer en PDF : Ctrl+P, ou menu du navigateur › Imprimer' : 'Print or save as PDF: Ctrl+P, or the browser menu › Print'}</p>
-  <h1>${isFr ? 'Fiche de briefing & débriefing structuré' : 'Structured Briefing & Debriefing Card'} — ${moduleId}</h1>
+  <h1>${isFr ? 'Fiche de briefing & débriefing structuré' : 'Structured Briefing & Debriefing Card'} — ${safeId}</h1>
   <div class="warn">${isFr ? 'Simulation numérique pédagogique uniquement (patients fictifs) — Ne pas utiliser pour les soins réels.' : 'Educational digital simulation only (fictional avatars) — Not for real clinical decision-making.'}</div>
   <h2>1. ${isFr ? 'Briefing & Sécurité Psychologique (2 min)' : 'Briefing & Psychological Safety (2 min)'}</h2>
   <div class="box">${isFr ? 'Rappeler la confidentialité, le droit à l’erreur (« jamais la première fois sur le patient »), les objectifs d’apprentissage et la durée du scénario (10–15 min).' : 'Establish confidentiality, safe learning environment ("never the first time on the patient"), explicit learning objectives, and 10–15 min simulation window.'}</div>

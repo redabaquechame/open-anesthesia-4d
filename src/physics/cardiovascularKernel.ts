@@ -97,7 +97,10 @@ function atrialActivation(tInBeat: number, period: number): number {
 }
 
 export function simulateHeart(params: CardioParams, beats = 10, dt = 0.0004): CardioResult {
-  const period = 60 / params.heartRateBpm;
+  const hr = Math.max(20, Math.min(240, Number.isFinite(params.heartRateBpm) ? params.heartRateBpm : 72));
+  const safeDt = Math.max(0.0001, Math.min(0.005, Number.isFinite(dt) && dt > 0 ? dt : 0.0004));
+  const safeAfterload = Math.max(0.2, Number.isFinite(params.afterloadScale) ? params.afterloadScale : 1);
+  const period = 60 / hr;
   const o = ORIFICES[params.lesion];
 
   const ees = 3.0 * params.contractilityScale; // mmHg/mL
@@ -110,14 +113,14 @@ export function simulateHeart(params: CardioParams, beats = 10, dt = 0.0004): Ca
   const pDrive = 20 * params.preloadScale; // mmHg
   const rIn = 0.15; // mmHg·s/mL
   const zc = 0.035;
-  const rSys = 0.95 * params.afterloadScale;
+  const rSys = 0.95 * safeAfterload;
   const cArt = 1.4;
 
   let vLv = 110;
   let vLa = 40;
   let pC = 80; // Windkessel capacitor pressure
 
-  const steps = Math.round(period / dt);
+  const steps = Math.round(period / safeDt);
   const loop: LoopPoint[] = [];
   let sumAvGrad = 0;
   let nAv = 0;

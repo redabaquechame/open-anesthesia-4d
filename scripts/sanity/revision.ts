@@ -60,7 +60,7 @@ export function runRevisionChecks(check: Check) {
   const badReviews = Object.entries(REVIEWS).flatMap(([id, list]) =>
     !ids.has(id)
       ? [`${id}: unknown question`]
-      : list.filter((r) => !r.name.trim() || !r.role.trim() || !/^d{4}-d{2}-d{2}$/.test(r.date) || !/^[0-9a-f]{8}$/.test(r.fingerprint)).map(() => `${id}: incomplete record`),
+      : list.filter((r) => !r.name.trim() || !r.role.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !/^[0-9a-f]{8}$/.test(r.fingerprint)).map(() => `${id}: incomplete record`),
   );
   const states = QUESTIONS.map((q) => reviewState(q));
   const staleCount = states.reduce((a, st) => a + st.stale, 0);

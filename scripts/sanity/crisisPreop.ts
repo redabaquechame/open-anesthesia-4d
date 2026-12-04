@@ -10,7 +10,7 @@ import { protocolStages } from '../../src/modules/m15-protocols/protocolStages';
 import { ROUTINE_GROUPS, ROUTINE_SHEETS, resolveLine } from '../../src/modules/m15-protocols/routineSheets';
 import { computeDose, doAction, modelSequence, orderAgreement, startRun, stepRun } from '../../src/modules/m9-crisis/crisisEngine';
 import { CASES, FASTING, SCORES } from '../../src/modules/m10-preop/preopScores';
-import { bandFor, scoreTotal } from '../../src/modules/m10-preop/preopMath';
+import { bandFor, earliestInduction, scoreTotal } from '../../src/modules/m10-preop/preopMath';
 
 type Check = (name: string, ok: boolean, detail: string) => void;
 
@@ -208,5 +208,17 @@ export function runCrisisPreopChecks(check: Check) {
     check(`M10 case ${c.id}: answer key and claims valid`, bad.length === 0, bad.length ? bad.join(', ') : 'ok');
   }
   for (const f of FASTING) check(`M10 fasting ${f.id}: claim registered`, claimIds.has(f.claimId), `${f.hours} h`);
+  const fastWrap = earliestInduction(
+    [
+      { time: '22:00', dayOffset: -1, hours: 6 },
+      { time: '06:00', dayOffset: 0, hours: 2 },
+    ],
+    new Date(2026, 11, 3, 7, 0, 0, 0)
+  );
+  check(
+    'M10 fasting: yesterday 22:00 solid + today 06:00 clear water → today 08:00 (no midnight wrap bug)',
+    fastWrap !== null && fastWrap.dayDiff === 0 && fastWrap.ready.getHours() === 8 && fastWrap.ready.getMinutes() === 0,
+    fastWrap ? `${fastWrap.ready.toISOString()} (dayDiff ${fastWrap.dayDiff})` : 'null'
+  );
   void scoreTotal;
 }

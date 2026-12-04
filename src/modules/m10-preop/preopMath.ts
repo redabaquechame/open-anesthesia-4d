@@ -47,3 +47,30 @@ export function bandForPicks(def: ScoreDef, picks: Picks) {
 export function itemCorrect(expected: number, given: number | undefined): boolean {
   return given !== undefined && given === expected;
 }
+
+/**
+ * Earliest induction time across recorded fasting intakes: max(intakeTimestamp + requiredHours).
+ * `dayOffset` (-1 = yesterday, 0 = today) prevents midnight wrap-around where a 22:00 dinner from
+ * yesterday is mistakenly compared as 22:00 today (+6 h = 04:00 tomorrow > 08:00 today).
+ */
+export function earliestInduction(
+  entries: { time: string; dayOffset: -1 | 0; hours: number }[],
+  now: Date = new Date()
+): { ready: Date; dayDiff: -1 | 0 | 1 | 2 } | null {
+  let best: Date | null = null;
+  for (const e of entries) {
+    if (!e.time) continue;
+    const parts = e.time.split(':').map(Number);
+    if (parts.length !== 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) continue;
+    const [h, m] = parts;
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + e.dayOffset, h, m, 0, 0);
+    const ready = new Date(d.getTime() + e.hours * 3600e3);
+    if (!best || ready > best) best = ready;
+  }
+  if (!best) return null;
+  const nowDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const bestDay = new Date(best.getFullYear(), best.getMonth(), best.getDate()).getTime();
+  const rawDiff = Math.round((bestDay - nowDay) / 86400_000);
+  const dayDiff = (rawDiff < -1 ? -1 : rawDiff > 2 ? 2 : rawDiff) as -1 | 0 | 1 | 2;
+  return { ready: best, dayDiff };
+}

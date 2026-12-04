@@ -106,6 +106,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
     const container = viewRef.current;
     if (!container) return;
     let stage: Stage | null = null;
+    let disposeLaGeo: (() => void) | null = null;
     let cancelled = false;
     const labels: AnatomyLabel[] = [];
 
@@ -139,7 +140,16 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
         setStatus('error');
         return;
       }
-      if (cancelled) return;
+      if (cancelled) {
+        model.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          m.geometry?.dispose();
+          if (Array.isArray(m.material)) m.material.forEach((mat) => mat.dispose());
+          else (m.material as THREE.Material | undefined)?.dispose();
+        });
+        return;
+      }
       s.scene.add(model);
 
       const meshes: Record<string, THREE.Mesh> = {};
@@ -266,6 +276,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
 
       // Injectate deposits: one ellipsoid per deposit, fixed in world space where it was injected (audit F32).
       const laGeo = new THREE.SphereGeometry(1, 32, 20);
+      disposeLaGeo = () => laGeo.dispose();
       const laMeshes: THREE.Mesh[] = [];
 
       // Labels
@@ -322,7 +333,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
       labelNames.push(L('Brachial plexus', 'Plexus brachial'), L('Pleura', 'Plèvre'), L('Local anaesthetic', 'Anesthésique local'));
 
       const usCanvas = usRef.current;
-      let usAccum = 0;
+      let usAccum = 1;
       let lastAlert: string | null = null;
       let lastInfo: string | null = null;
       let lastVis = -1;
@@ -483,6 +494,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
     return () => {
       cancelled = true;
       stageRef.current = null;
+      disposeLaGeo?.();
       stage?.dispose();
     };
   }, [fr]);
@@ -539,7 +551,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
               <button onClick={() => stageRef.current?.rig.flyTo('probe')} className="px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-500 text-[10px] cursor-pointer">
                 {fr ? 'Vue sonde' : 'Probe view'}
               </button>
-              <button onClick={() => stageRef.current?.rig.reset()} className="px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-500 cursor-pointer" aria-label="Reset view">
+              <button onClick={() => stageRef.current?.rig.reset()} className="px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-500 cursor-pointer" aria-label={fr ? 'Réinitialiser la vue' : 'Reset view'}>
                 <RotateCcw className="w-3 h-3" />
               </button>
             </div>
@@ -580,7 +592,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
               <ScanLine className="w-3.5 h-3.5 text-cyan-400" /> {fr ? 'Image échographique calculée (linéaire 12 MHz)' : 'Computed ultrasound image (linear 12 MHz)'}
             </span>
             <button onClick={() => set('labels', !c.labels)} className="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
-              {c.labels ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />} Labels
+              {c.labels ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />} {fr ? 'Repères' : 'Labels'}
             </button>
           </div>
           <canvas ref={usRef} className="w-full h-[360px] block bg-black" />

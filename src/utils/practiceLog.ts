@@ -35,9 +35,18 @@ export function readPractice(): PracticeLog {
     const o = p as Partial<PracticeLog>;
     // Keep only well-formed crisis results: a damaged entry must not blank the home page.
     const crises: Record<string, CrisisResult> = {};
-    if (o.crises && typeof o.crises === 'object') {
+    if (o.crises && typeof o.crises === 'object' && !Array.isArray(o.crises)) {
       for (const [id, c] of Object.entries(o.crises)) {
-        if (c && typeof c === 'object' && typeof c.title === 'string' && [c.keyDone, c.keyTotal, c.order, c.runs].every((n) => typeof n === 'number' && Number.isFinite(n))) crises[id] = c;
+        if (
+          c &&
+          typeof c === 'object' &&
+          !Array.isArray(c) &&
+          typeof c.title === 'string' &&
+          [c.keyDone, c.keyTotal, c.order, c.runs].every((n) => typeof n === 'number' && Number.isFinite(n)) &&
+          c.keyTotal > 0
+        ) {
+          crises[id] = c;
+        }
       }
     }
     return {

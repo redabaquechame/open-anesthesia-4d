@@ -222,11 +222,24 @@ export class BronchoscopeView {
   private quad: THREE.Mesh;
   private ro: ResizeObserver;
   private scale: number;
+  private contextLost = false;
+  private onContextLost: (e: Event) => void;
+  private onContextRestored: () => void;
 
   constructor(private container: HTMLElement, lowTier = false) {
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'absolute inset-0 w-full h-full';
     container.prepend(this.canvas);
+    this.onContextLost = (e: Event) => {
+      e.preventDefault();
+      this.contextLost = true;
+    };
+    this.onContextRestored = () => {
+      this.contextLost = false;
+      this.resize();
+    };
+    this.canvas.addEventListener('webglcontextlost', this.onContextLost);
+    this.canvas.addEventListener('webglcontextrestored', this.onContextRestored);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); // renders on change only: keep the last frame
     this.scale = lowTier ? 0.55 : 0.85;
     const v4 = (n: number) => Array.from({ length: n }, () => new THREE.Vector4());
@@ -278,6 +291,7 @@ export class BronchoscopeView {
   }
 
   render(pose: ScopePose, airway: ScopeCapsule[], tube: TubeSegment[], cuffs: (CuffShape | null)[], time: number) {
+    if (this.contextLost) return;
     const u = this.mat.uniforms;
     const f = pose.forward.clone().normalize();
     const right = new THREE.Vector3().crossVectors(f, pose.up).normalize();
@@ -325,10 +339,18 @@ export class BronchoscopeView {
 
   dispose() {
     this.ro.disconnect();
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
+    this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
     this.quad.geometry.dispose();
     this.mat.dispose();
+    if (!this.contextLost) {
+      try {
+        this.renderer.forceContextLoss();
+      } catch {
+        // Ignore if context is already lost.
+      }
+    }
     this.renderer.dispose();
-    this.renderer.forceContextLoss();
     this.canvas.remove();
   }
 }

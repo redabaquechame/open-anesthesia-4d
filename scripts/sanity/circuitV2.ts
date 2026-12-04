@@ -147,10 +147,12 @@ export function runCircuitV2Checks(check: Check) {
     check('M1 v2: dt 20 ms vs 5 ms → Vt and EtCO2 within 1 % (leak + valve fault)', dv < 0.01 && de < 0.01 && b.deliveredVtMl > 100, `Vt ${a.deliveredVtMl}/${b.deliveredVtMl}, EtCO2 ${a.etco2MmHg.toFixed(2)}/${b.etco2MmHg.toFixed(2)}, reservoir Δ ${dr.toFixed(3)} L`);
   }
 
-  // ── Manual bag + APL: the bag never exceeds the APL setting
+  // ── Manual bag + APL: the bag never exceeds the APL setting, and empty bag with 0 FGF stops inspiration
   {
     const s = run(P({ ventMode: 'MANUAL_APL_SPONT', aplCmH2O: 20, fgfO2Lpm: 8, fgfAirLpm: 0 }), 120).s;
     check('M1 v2: manual bag pressure capped by the APL valve', bagPressureCmH2O(s.reservoirL) <= 20 + 0.5 && s.edges.spillLpm > 0, `bag ${bagPressureCmH2O(s.reservoirL).toFixed(1)} cmH2O, spill ${s.edges.spillLpm.toFixed(1)} L/min`);
+    const emptySpont = run(P({ ventMode: 'MANUAL_APL_SPONT', aplCmH2O: 10, fgfO2Lpm: 0, fgfAirLpm: 0 }), 600).s;
+    check('M1 v2: spontaneous bag with zero fresh gas empties reservoir and drops Vt near 0', emptySpont.reservoirEmpty && emptySpont.deliveredVtMl < 25, `Vt ${emptySpont.deliveredVtMl} mL, empty ${emptySpont.reservoirEmpty}`);
   }
 
   // ── Property sweep: no NaN, no negative amounts, fractions in [0, 100] over random settings

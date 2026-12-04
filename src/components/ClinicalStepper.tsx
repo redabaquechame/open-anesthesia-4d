@@ -63,7 +63,15 @@ export function ClinicalStepper({
           onPointerDown={() => start(-1)}
           onPointerUp={stop}
           onPointerLeave={stop}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(-1)}
+          onPointerCancel={stop}
+          onLostPointerCapture={stop}
+          onBlur={stop}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              bump(-1);
+            }
+          }}
         >
           <Minus className="w-3.5 h-3.5" />
         </button>
@@ -92,7 +100,15 @@ export function ClinicalStepper({
           onPointerDown={() => start(1)}
           onPointerUp={stop}
           onPointerLeave={stop}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && bump(1)}
+          onPointerCancel={stop}
+          onLostPointerCapture={stop}
+          onBlur={stop}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              bump(1);
+            }
+          }}
         >
           <Plus className="w-3.5 h-3.5" />
         </button>

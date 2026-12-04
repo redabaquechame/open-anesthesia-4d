@@ -1,6 +1,6 @@
 # Third-party notices
 
-The **application code** of Open Anesthésie 4D is licensed under the Apache License 2.0 (see `LICENSE`).
+The **application code** of Open Anesthésie 4D is licensed under the Apache License 2.0 (see `LICENSE` and `NOTICE`).
 That licence covers only code written for this project. The items below keep their own licences.
 
 ## 1. 3D anatomy models (`public/models/anatomy/`)
@@ -39,6 +39,8 @@ check these terms or replace the content.
 | WHO, *Managing complications in pregnancy and childbirth*, 2nd ed., 2017 | CC BY-NC-SA 3.0 IGO | M9 eclampsia |
 | Ahmad I et al., DAS 2025 difficult airway guideline, Br J Anaesth 2026;136:283-307 | CC BY-NC-ND 4.0 (figures not reproduced) | M9 airway |
 
+Official national/society guidelines and regulatory drug labels cited in the simulator (such as SFAR, HAS, AMMPS, SMAAR, CNGOF, ESAIC, EMHG, and ASRA) are likewise **summarised and cited** only; they retain their respective owners' copyright terms and are **not** sublicensed under the Apache License 2.0. See root `NOTICE`.
+
 Open-access articles under CC BY 4.0 (for example, PMC full texts cited in the claim registry) are cited with
 attribution in `src/standards/claimRegistry.ts` and `src/evidence/evidenceRegistry.ts`.
 
@@ -50,5 +52,6 @@ attribution in `src/standards/claimRegistry.ts` and `src/evidence/evidenceRegist
   Z-Anatomy, CC BY-SA 4.0) goes in its own folder with its own `LICENSE.md`, like the BodyParts3D models.
 - **Record a dataset's licence when it is added.** A future dataset (for example VitalDB clips) gets an entry
   here, with its licence, on the day it is added, not before.
-- **No trade dress.** 3D models of equipment must be generic and must not copy a manufacturer's design,
-  logo or trade dress.
+- **No logos or brand styling.** 3D models of equipment carry no manufacturer logo, brand marking, colour
+  scheme or decorative styling. The M1 machine follows the published layout and dimensions of one machine used
+  in Moroccan public hospitals (Mindray WATO EX-65 operator's manual), drawn plainly and credited in the code.

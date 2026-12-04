@@ -219,8 +219,10 @@ export class VolatileKineticsKernel {
       warnings.push('SLOW_WASHOUT_TISSUE_RESERVOIR');
     }
 
-    // Liquid volatile consumption & greenhouse accounting: E_CO2e = FGF * FD * rho_vapor * GWP100
-    const vaporMlThisStep = p.fgfLpm * 1000 * (effectiveFd / 100) * dtMin;
+    // Liquid volatile consumption & greenhouse accounting:
+    // vapor volume added to FGF = FGF * d / (1 - d) where d = Fd / 100 (same formula as M1).
+    const fdFrac = clamp(effectiveFd / 100, 0, 0.99);
+    const vaporMlThisStep = p.fgfLpm * 1000 * (fdFrac / (1 - fdFrac)) * dtMin;
     const liquidMlThisStep = vaporMlThisStep / spec.vaporMlPerLiquidMl;
     this.liquidMl += liquidMlThisStep;
 
@@ -253,7 +255,8 @@ export class VolatileKineticsKernel {
         fat: this.cFat,
         poorlyPerfused: this.cPoor,
       },
-      macBrain: this.cBrain / spec.macPct,
+      // Brain MAC adds N2O (MACs add; MAC of N2O at 40 years 104 %, claim vol-mac40-meta-analysis).
+      macBrain: this.cBrain / spec.macPct + (n2oFrac * 100) / 104,
       circuitFiO2Pct: fiO2Pct,
       argonPct: this.cArgon * 100,
       liquidMlConsumed: this.liquidMl,

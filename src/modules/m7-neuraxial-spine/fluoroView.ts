@@ -79,6 +79,9 @@ export class FluoroView {
   private needleMat: THREE.ShaderMaterial;
   private ownGeometries: THREE.BufferGeometry[] = [];
   private canvas: HTMLCanvasElement;
+  private contextLost = false;
+  private onContextLost: (e: Event) => void;
+  private onContextRestored: () => void;
   readonly supported: boolean;
 
   /** Creates its own canvas inside `container` (removed again in dispose). */
@@ -87,6 +90,15 @@ export class FluoroView {
     canvas.className = 'absolute inset-0 w-full h-full block';
     container.prepend(canvas);
     this.canvas = canvas;
+    this.onContextLost = (e: Event) => {
+      e.preventDefault();
+      this.contextLost = true;
+    };
+    this.onContextRestored = () => {
+      this.contextLost = false;
+    };
+    canvas.addEventListener('webglcontextlost', this.onContextLost);
+    canvas.addEventListener('webglcontextrestored', this.onContextRestored);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(1);
     const ext = this.renderer.extensions;
@@ -158,6 +170,7 @@ export class FluoroView {
   }
 
   render(view: FluoroProjection, centre: THREE.Vector3, needle: { from: THREE.Vector3; to: THREE.Vector3 } | null): void {
+    if (this.contextLost) return;
     const w = Math.max(1, this.canvas.clientWidth);
     const h = Math.max(1, this.canvas.clientHeight);
     if (this.canvas.width !== w || this.canvas.height !== h) this.renderer.setSize(w, h, false);
@@ -207,13 +220,21 @@ export class FluoroView {
   }
 
   dispose(): void {
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLost);
+    this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
     for (const p of this.proxies) p.mat.dispose();
     this.needleMat.dispose();
     this.displayMat.dispose();
     for (const g of this.ownGeometries) g.dispose();
     this.target.dispose();
+    if (!this.contextLost) {
+      try {
+        this.renderer.forceContextLoss();
+      } catch {
+        // Ignore if context is already lost.
+      }
+    }
     this.renderer.dispose();
-    this.renderer.forceContextLoss();
     this.canvas.remove();
   }
 }

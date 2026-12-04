@@ -63,7 +63,10 @@ export function createPostFx(
 
   return {
     render: (dt) => composer.render(dt),
-    setSize: (w, h) => composer.setSize(w, h),
+    setSize: (w, h) => {
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(w, h);
+    },
     degrade() {
       if (gtao?.enabled) {
         gtao.enabled = false;

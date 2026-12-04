@@ -40,6 +40,16 @@ export function jamesLbm(weightKg: number, heightCm: number, sex: 'M' | 'F'): nu
     : 1.07 * weightKg - 148 * ratio * ratio;
 }
 
+/**
+ * Simulator safeguard, not part of Schnider 1998: the James formula is a parabola in weight that peaks and then falls
+ * (to negative values in severe obesity). Weight is held at the peak, 1.1·H²/256 (men) or 1.07·H²/296 (women), H in cm,
+ * so LBM never decreases as weight rises.
+ */
+export function boundedJamesLbm(weightKg: number, heightCm: number, sex: 'M' | 'F'): number {
+  const peakWeight = sex === 'M' ? (1.1 * heightCm * heightCm) / 256 : (1.07 * heightCm * heightCm) / 296;
+  return jamesLbm(Math.min(weightKg, peakWeight), heightCm, sex);
+}
+
 /** Al-Sallami 2015 fat-free mass (kg), as used by the Eleveld 2018 propofol model. */
 export function alSallamiFfm(weightKg: number, heightCm: number, ageYears: number, sex: 'M' | 'F'): number {
   const bmi = weightKg / Math.pow(heightCm / 100, 2);
@@ -50,7 +60,7 @@ export function alSallamiFfm(weightKg: number, heightCm: number, ageYears: numbe
 }
 
 export function computePropofolPk(model: PropofolModelId, av: VirtualAvatar): PkParams {
-  const lbm = jamesLbm(av.weightKg, av.heightCm, av.sex);
+  const lbm = boundedJamesLbm(av.weightKg, av.heightCm, av.sex);
 
   if (model === 'marsh') {
     const v1 = 0.228 * av.weightKg;
@@ -78,7 +88,7 @@ export function computePropofolPk(model: PropofolModelId, av: VirtualAvatar): Pk
 
   if (model === 'schnider') {
     // Schnider 1998 equations (abstract-only check; matches tivatci, PyTCI, Westover 2015). VERIFY.
-    // Math.max floors are simulator safeguards, not part of the model. James LBM collapses at high BMI.
+    // Math.max floors and the bounded James LBM are simulator safeguards, not part of the model.
     const v1 = 4.27;
     const v2 = Math.max(2.5, 18.9 - 0.391 * (av.ageYears - 53));
     const v3 = 238;
@@ -152,7 +162,7 @@ export function computePropofolPk(model: PropofolModelId, av: VirtualAvatar): Pk
 
 export function computeMintoRemifentanilPk(av: VirtualAvatar): PkParams {
   // Minto 1997 covariate model (VERIFY: abstract only). Floors below are simulator safeguards.
-  const lbm = Math.max(30, jamesLbm(av.weightKg, av.heightCm, av.sex));
+  const lbm = Math.max(30, boundedJamesLbm(av.weightKg, av.heightCm, av.sex));
   const v1 = Math.max(1.5, 5.1 - 0.0201 * (av.ageYears - 40) + 0.072 * (lbm - 55));
   const v2 = Math.max(2.0, 9.82 - 0.0811 * (av.ageYears - 40) + 0.108 * (lbm - 55));
   const v3 = 5.42;

@@ -94,8 +94,16 @@ export function runDrugChecks(check: Check) {
   const pe = appliedLimit('lidocaine', 'peridurale', { weightKg: 100, pregnant: true });
   const pb = appliedLimit('lidocaine', 'bloc', { weightKg: 100, pregnant: true });
   check('M16 calculator halves lidocaine epidural in pregnancy only', pe.mg === 200 && pe.label?.claim === 'rx-lidocaine-dose-2' && pb.mg === 400, `${pe.mg} / ${pb.mg} mg`);
-  // An agent without a label limit for the technique still gets its per-kg limit (ropivacaine infiltration, 70 kg: 210 mg).
-  const inf = laFractions('infiltration', { lidocaine: { mgPerMl: 10, ml: 0 }, bupivacaine: { mgPerMl: 5, ml: 0 }, ropivacaine: { mgPerMl: 7.5, ml: 20 } }, { weightKg: 70, pregnant: false });
-  const rp = inf.parts.find((p) => p.id === 'ropivacaine')!;
-  check('M16 calculator gives ropivacaine infiltration its per-kg limit', rp.mg === 150 && rp.limit.by === 'weight' && Math.abs(rp.limit.mg - 210) < 1e-9, `${rp.mg} of ${rp.limit.mg} mg`);
+  // Ropivacaine infiltration: capped at 200 mg (la-review-max-per-kg) for heavier patients, per-kg when lower.
+  const infLight = appliedLimit('ropivacaine', 'infiltration', { weightKg: 45, pregnant: false });
+  const inf70 = laFractions('infiltration', { lidocaine: { mgPerMl: 10, ml: 0 }, bupivacaine: { mgPerMl: 5, ml: 0 }, ropivacaine: { mgPerMl: 7.5, ml: 20 } }, { weightKg: 70, pregnant: false });
+  const rp = inf70.parts.find((p) => p.id === 'ropivacaine')!;
+  const inf200 = appliedLimit('ropivacaine', 'infiltration', { weightKg: 200, pregnant: false });
+  check(
+    'M16 calculator caps ropivacaine infiltration at 200 mg and uses per-kg when lower',
+    infLight.by === 'weight' && Math.abs(infLight.mg - 135) < 1e-9 && rp.mg === 150 && rp.limit.by === 'label' && rp.limit.mg === 200 && inf200.mg === 200,
+    `45 kg ${infLight.mg} mg / 70 kg ${rp.limit.mg} mg / 200 kg ${inf200.mg} mg`
+  );
+  const zeroWeight = laFractions('bloc', { lidocaine: { mgPerMl: 20, ml: 10 }, bupivacaine: { mgPerMl: 5, ml: 0 }, ropivacaine: none }, { weightKg: 0, pregnant: false });
+  check('M16 calculator guards zero weight without Infinity/NaN', zeroWeight.total === 0 && Number.isFinite(zeroWeight.total), `${zeroWeight.total}`);
 }
