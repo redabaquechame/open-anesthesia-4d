@@ -196,7 +196,7 @@ export default function App() {
   });
 
   const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
-  const [gpuBadge, setGpuBadge] = useState<string>('Initializing 3D...');
+  const [gpuBadge, setGpuBadge] = useState<string>('Chargement de la 3D…');
   const [mysteryFaultName, setMysteryFaultName] = useState<string | null>(null);
   const [mysteryRevealed, setMysteryRevealed] = useState<boolean>(false);
 
@@ -263,6 +263,28 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Escape closes the machine dialogs (checklists, share, evidence).
+  useEffect(() => {
+    if (!showChecklist && !showQrModal && !showEvidence) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setShowChecklist(false);
+      setShowQrModal(false);
+      setShowEvidence(false);
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [showChecklist, showQrModal, showEvidence]);
+
+  // The physics only matters on the machine screen: pause it elsewhere and while the tab is hidden,
+  // so the app does not redraw 50 times a second on a drug card or in the background.
+  const [pageHidden, setPageHidden] = useState<boolean>(() => typeof document !== 'undefined' && document.hidden);
+  useEffect(() => {
+    const onVis = () => setPageHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
   // Boot 50 Hz Physics Web Worker
   useEffect(() => {
     const worker = new Worker(new URL('./physics/physicsWorker.ts', import.meta.url), {
@@ -295,8 +317,8 @@ export default function App() {
   }, [slowMo]);
 
   useEffect(() => {
-    workerRef.current?.postMessage({ type: 'SET_PAUSED', paused });
-  }, [paused]);
+    workerRef.current?.postMessage({ type: 'SET_PAUSED', paused: paused || !isM1 || pageHidden });
+  }, [paused, isM1, pageHidden]);
 
   // Boot Three.js 4D Workstation Scene when M1_M2 is active
   useEffect(() => {
@@ -1107,12 +1129,15 @@ export default function App() {
       {showChecklist && (
         <div className="fixed inset-0 z-50 bg-black/70 flex justify-end" onClick={() => setShowChecklist(false)}>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dlg-checklist"
             className="w-full max-w-lg bg-oa-surface border-l border-slate-800 h-full flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-              <h3 className="font-bold text-white text-sm">Pre-Use Checkouts & Mapleson Circuits</h3>
-              <button onClick={() => setShowChecklist(false)} aria-label="Close" className="text-slate-400 hover:text-white cursor-pointer">
+              <h3 id="dlg-checklist" className="font-bold text-white text-sm">Vérifications avant usage et circuits de Mapleson</h3>
+              <button autoFocus onClick={() => setShowChecklist(false)} aria-label="Fermer" className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1126,7 +1151,7 @@ export default function App() {
                     checklistType === tab ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-400'
                   }`}
                 >
-                  {tab === 'SFAR' ? 'SFAR FOSO' : tab === 'ASA' ? 'ASA 2008 (15 items)' : 'Mapleson A–F'}
+                  {tab === 'SFAR' ? 'SFAR FOSO' : tab === 'ASA' ? 'ASA 2008 (15 points)' : 'Mapleson A–F'}
                 </button>
               ))}
             </div>
@@ -1134,10 +1159,10 @@ export default function App() {
             <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
               {checklistType === 'SFAR' && (
                 <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
-                  <div className="font-semibold text-cyan-300">Reserve O2 Cylinder Math (L = Size x Bar)</div>
+                  <div className="font-semibold text-cyan-300">Bouteille d’O₂ de réserve : litres = contenance gravée × pression (bar)</div>
                   <div className="grid grid-cols-2 gap-2">
                     <label>
-                      <span className="text-[10px] text-slate-400">Cylinder Capacity (L)</span>
+                      <span className="text-[10px] text-slate-400">Contenance gravée (L)</span>
                       <input
                         type="number"
                         value={cylSizeL}
@@ -1146,7 +1171,7 @@ export default function App() {
                       />
                     </label>
                     <label>
-                      <span className="text-[10px] text-slate-400">Gauge Pressure (bar)</span>
+                      <span className="text-[10px] text-slate-400">Pression au manomètre (bar)</span>
                       <input
                         type="number"
                         value={cylBar}
@@ -1162,8 +1187,8 @@ export default function App() {
                         : 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/40'
                     }`}
                   >
-                    Reserve = {cylReserveLiters} L —{' '}
-                    {cylReserveLiters <= 150 ? 'REPLACE CYLINDER (<= 150 L threshold)' : 'ADEQUATE RESERVE'}
+                    Réserve = {cylReserveLiters} L —{' '}
+                    {cylReserveLiters <= 150 ? 'à remplacer (150 L ou moins, SFAR)' : 'réserve suffisante'}
                   </div>
                 </div>
               )}
@@ -1185,7 +1210,7 @@ export default function App() {
                           #{item.number} {item.label[locale]}
                           {item.betweenCases && (
                             <span className="ml-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
-                              Between Cases
+                              Entre deux patients
                             </span>
                           )}
                         </div>
@@ -1200,11 +1225,11 @@ export default function App() {
                           Mapleson {mc.id} ({mc.eponym})
                         </span>
                         <span className="font-mono text-[10px] text-slate-400">
-                          Spont #{mc.spontaneousEfficiencyRank} | PPV #{mc.controlledEfficiencyRank}
+                          Spontanée : rang {mc.spontaneousEfficiencyRank} · contrôlée : rang {mc.controlledEfficiencyRank}
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-300">
-                        Spont FGF: {mc.spontaneousFgfRule} • Controlled FGF: {mc.controlledFgfRule}
+                        Débit de gaz frais : {mc.spontaneousFgfRule} en spontanée ; {mc.controlledFgfRule} en contrôlée
                       </div>
                       <p className="text-slate-400">{mc.clinicalNote[locale]}</p>
                     </div>
@@ -1221,12 +1246,15 @@ export default function App() {
       {showEvidence && (
         <div className="fixed inset-0 z-50 bg-black/70 flex justify-end" onClick={() => setShowEvidence(false)}>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Preuves, équations et sources"
             className="w-full max-w-lg bg-oa-surface border-l border-slate-800 h-full flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <h3 className="font-bold text-white text-sm">{locale !== 'en-INT' ? 'Preuves, équations et sources' : 'Evidence, Equations & Open Provenance'}</h3>
-              <button onClick={() => setShowEvidence(false)} aria-label="Close" className="text-slate-400 hover:text-white cursor-pointer">
+              <button autoFocus onClick={() => setShowEvidence(false)} aria-label="Fermer" className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1265,30 +1293,34 @@ export default function App() {
       {showQrModal && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onClick={() => setShowQrModal(false)}>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dlg-share"
             className="bg-oa-surface border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 text-center"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center">
-              <h3 className="font-bold text-white text-sm">Educator Scenario Share & QR Code</h3>
-              <button onClick={() => setShowQrModal(false)} aria-label="Close" className="text-slate-400 hover:text-white cursor-pointer">
+              <h3 id="dlg-share" className="font-bold text-white text-sm">Partager ce réglage (lien et QR code)</h3>
+              <button autoFocus onClick={() => setShowQrModal(false)} aria-label="Fermer" className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <p className="text-xs text-slate-300">
-              Scan from any trainee smartphone to open this exact workstation drive, gas flow, and active fault setup.
+              À scanner avec le téléphone d’un étudiant : il ouvre la même machine, avec le même ventilateur, les mêmes débits et les mêmes pannes.
             </p>
-            {qrDataUrl && <img src={qrDataUrl} alt="Scenario QR Code" className="mx-auto rounded-xl bg-white p-2" />}
+            {qrDataUrl && <img src={qrDataUrl} alt="QR code du réglage" className="mx-auto rounded-xl bg-white p-2" />}
             <div className="flex gap-2">
               <input
                 readOnly
                 value={shareUrl}
+                aria-label="Lien du réglage"
                 className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-mono text-slate-300"
               />
               <button
                 onClick={() => navigator.clipboard?.writeText(shareUrl)}
                 className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold cursor-pointer"
               >
-                Copy
+                Copier
               </button>
             </div>
           </div>

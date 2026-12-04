@@ -15,6 +15,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 export const CORRECTIONS: Correction[] = [
   {
     date: '2026-12-03',
+    modules: ['M1_M2'],
+    what: 'Appareil : les deux poumons dessinés à côté de la machine représentaient les deux compartiments du modèle ; lors d’un bronchospasme, un seul semblait gêné, comme une atteinte d’un seul côté. Ils sont remplacés par un poumon test sur la pièce en Y, qui se remplit avec le volume du poumon simulé ; le bronchospasme se lit sur les courbes.',
+  },
+  {
+    date: '2026-12-03',
     modules: ['M9'],
     what: 'Hyperthermie maligne (exercice) : une fibrillation ventriculaire sans réanimation ne revenait jamais en rythme normal par erreur ; elle reste maintenant une FV. Dose de dantrolène plafonnée selon l’EMHG.',
   },
