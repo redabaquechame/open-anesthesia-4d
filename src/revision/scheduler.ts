@@ -83,10 +83,11 @@ export function loadDeck(store: KeyValueStore | null): Deck {
     if (!raw) return emptyDeck();
     const parsed: unknown = JSON.parse(raw);
     if (!isDeck(parsed)) return emptyDeck();
-    // Drop cards whose dates no longer parse, rather than crash the screen.
+    // Drop cards whose dates no longer parse and damaged log lines, rather than crash the screen.
     for (const [id, c] of Object.entries(parsed.cards)) {
-      if (!c || Number.isNaN(new Date(c.due).getTime())) delete parsed.cards[id];
+      if (!c || typeof c !== 'object' || Number.isNaN(new Date(c.due).getTime())) delete parsed.cards[id];
     }
+    parsed.log = parsed.log.filter((e) => e && typeof e === 'object' && typeof e.ok === 'boolean' && !Number.isNaN(new Date(e.t).getTime()));
     return parsed;
   } catch {
     return emptyDeck();

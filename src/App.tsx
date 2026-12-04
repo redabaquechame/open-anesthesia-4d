@@ -1,5 +1,5 @@
 import { INTEGRATED_PATIENT } from './patient/patientState';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -16,6 +16,7 @@ import {
   Printer,
   QrCode,
   RotateCcw,
+  Search,
   Settings,
   ShieldAlert,
   X,
@@ -51,21 +52,28 @@ import { ModuleGuidePanel } from './components/ModuleGuidePanel';
 import { ClinicalStepper } from './components/ClinicalStepper';
 import { UpdateToast } from './components/UpdateToast';
 import { MobileDock } from './components/MobileDock';
+import { AppTabBar } from './components/AppTabBar';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { READING_ROOMS, setPaper, usePaper, type Paper } from './utils/paper';
+// The search index holds every drug, sheet and lesson title: loaded only when the search opens.
+const SearchDialog = lazy(() => import('./components/search/SearchDialog'));
 import { GROUPS, MODULE_GUIDES } from './standards/moduleGuides';
 import { openPrintableDebriefCard, queueOfflineXapiEvent } from './utils/lmsAndDebrief';
 import { recordModule } from './utils/practiceLog';
+import { canonicaliseHash, onRouteChange, parseHash, pushRoute } from './utils/hashRoute';
 import type { AppModuleId } from './standards/programmeTypes';
 
-type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15';
-const MODULE_IDS = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15'] as const;
+type ModuleId = 'HOME' | 'M1_M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15' | 'M16';
+const MODULE_IDS = ['M1_M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16'] as const;
 
 /** Landing view: a shared machine state opens M1, `#M9`-style links open that module, otherwise the home page. */
 function initialModule(): ModuleId {
   if (typeof window === 'undefined') return 'HOME';
   const h = window.location.hash;
   if (h.startsWith('#state=')) return 'M1_M2';
-  // « #M13:1234 » carries a scenario number after the module id.
-  const id = h.slice(1).split(':')[0].toUpperCase().replace('+', '_');
+  // « #/chambre-des-erreurs/1234 » (or the old « #M13:1234 ») carries an item after the room.
+  canonicaliseHash();
+  const id = parseHash().module ?? '';
   return (MODULE_IDS as readonly string[]).includes(id) ? (id as ModuleId) : 'HOME';
 }
 type CognitiveMode = 'guided' | 'sandbox' | 'blind_crisis';
@@ -104,7 +112,7 @@ const DEFAULT_PARAMS: MachineAndPatientParams = {
 };
 
 /** Navigation order follows the five rooms: OR, procedures, emergencies, pre-op and tools, programmes. */
-const NAV_ORDER: Exclude<ModuleId, 'HOME'>[] = ['M14', 'M15', 'M1_M2', 'M13', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
+const NAV_ORDER: Exclude<ModuleId, 'HOME'>[] = ['M14', 'M15', 'M16', 'M1_M2', 'M13', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'];
 const MODULES_META = NAV_ORDER.map((id) => {
   const g = MODULE_GUIDES.find((x) => x.id === id)!;
   return { id, short: id.replace('_', '+'), titleFr: g.title.fr, titleEn: g.title.en };
@@ -132,11 +140,34 @@ const FAULT_KEYS: { key: keyof MachineAndPatientParams['faults']; fr: string; en
   { key: 'o2FlushActive', fr: 'By-pass d’O₂ (flush) actif', en: 'O2 Flush Active (45 L/min)' },
 ];
 
+/**
+ * A shared setup (« #state=… ») is untrusted: keep only known keys with the right type, finite numbers
+ * in a sane range and known choices, so a damaged or old link can neither crash M1 nor feed NaN to the physics.
+ */
+const ENUMS: Partial<Record<keyof MachineAndPatientParams, readonly string[]>> = {
+  driveType: Object.keys(DRIVE_LABELS),
+  ventMode: ['VCV', 'PCV', 'MANUAL_APL_SPONT'],
+  o2Source: ['pipeline', 'concentrator'],
+};
 function decodeHashState(): Partial<MachineAndPatientParams> | null {
   try {
     if (!window.location.hash.startsWith('#state=')) return null;
-    const raw = decodeURIComponent(window.location.hash.slice(7));
-    return JSON.parse(atob(raw)) as Partial<MachineAndPatientParams>;
+    const raw: unknown = JSON.parse(atob(decodeURIComponent(window.location.hash.slice(7))));
+    if (!raw || typeof raw !== 'object') return null;
+    const src = raw as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const [k, def] of Object.entries(DEFAULT_PARAMS) as [keyof MachineAndPatientParams, unknown][]) {
+      const v = src[k];
+      if (k === 'faults') {
+        if (v && typeof v === 'object') out.faults = Object.fromEntries(Object.entries(v).filter(([f, b]) => f in DEFAULT_PARAMS.faults && typeof b === 'boolean'));
+      } else if (ENUMS[k]) {
+        if (typeof v === 'string' && ENUMS[k]!.includes(v)) out[k] = v;
+      } else if (typeof def === 'number') {
+        if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 10000) out[k] = v;
+      } else if (typeof def === 'boolean' && typeof v === 'boolean') out[k] = v;
+    }
+    if (typeof src.freshGasCompensation === 'boolean') out.freshGasCompensation = src.freshGasCompensation;
+    return out as Partial<MachineAndPatientParams>;
   } catch {
     return null;
   }
@@ -165,7 +196,7 @@ export default function App() {
   });
 
   const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
-  const [gpuBadge, setGpuBadge] = useState<string>('Initializing 3D...');
+  const [gpuBadge, setGpuBadge] = useState<string>('Chargement de la 3D…');
   const [mysteryFaultName, setMysteryFaultName] = useState<string | null>(null);
   const [mysteryRevealed, setMysteryRevealed] = useState<boolean>(false);
 
@@ -181,7 +212,9 @@ export default function App() {
 
   const [showQrModal, setShowQrModal] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState(false);
+  const paper = usePaper();
   const [showModMenu, setShowModMenu] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [shareUrl, setShareUrl] = useState<string>('');
 
@@ -195,11 +228,62 @@ export default function App() {
   const fr = locale !== 'en-INT';
   const L = (f: string, e: string) => (fr ? f : e);
   const isM1 = activeModule === 'M1_M2';
-  const goTo = (m: ModuleId) => {
+  /** Open a room (and optionally an item in it); the URL follows, so the back button works. */
+  const goTo = (m: ModuleId, item: string | null = null) => {
+    pushRoute(m === 'HOME' ? null : m, item);
     setActiveModule(m);
     if (m !== 'HOME') recordModule(m as AppModuleId);
     window.scrollTo({ top: 0 });
   };
+  useEffect(
+    () =>
+      onRouteChange(() => {
+        if (window.location.hash.startsWith('#state=')) return;
+        const r = parseHash();
+        setActiveModule(r.module && (MODULE_IDS as readonly string[]).includes(r.module) ? (r.module as ModuleId) : 'HOME');
+      }),
+    []
+  );
+  // Fetch the search code once the page is idle, so the first tap on « Chercher » loses no keystroke.
+  useEffect(() => {
+    const id = window.setTimeout(() => void import('./components/search/SearchDialog'), 4000);
+    return () => window.clearTimeout(id);
+  }, []);
+  // Ctrl+K (or Cmd+K) anywhere, or « / » outside a text field, opens the search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const typing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+        e.preventDefault();
+        setShowSearch(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Escape closes the machine dialogs (checklists, share, evidence).
+  useEffect(() => {
+    if (!showChecklist && !showQrModal && !showEvidence) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setShowChecklist(false);
+      setShowQrModal(false);
+      setShowEvidence(false);
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [showChecklist, showQrModal, showEvidence]);
+
+  // The physics only matters on the machine screen: pause it elsewhere and while the tab is hidden,
+  // so the app does not redraw 50 times a second on a drug card or in the background.
+  const [pageHidden, setPageHidden] = useState<boolean>(() => typeof document !== 'undefined' && document.hidden);
+  useEffect(() => {
+    const onVis = () => setPageHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   // Boot 50 Hz Physics Web Worker
   useEffect(() => {
@@ -233,15 +317,20 @@ export default function App() {
   }, [slowMo]);
 
   useEffect(() => {
-    workerRef.current?.postMessage({ type: 'SET_PAUSED', paused });
-  }, [paused]);
+    workerRef.current?.postMessage({ type: 'SET_PAUSED', paused: paused || !isM1 || pageHidden });
+  }, [paused, isM1, pageHidden]);
 
   // Boot Three.js 4D Workstation Scene when M1_M2 is active
   useEffect(() => {
     if (activeModule !== 'M1_M2' || !viewportRef.current) return;
     let ws: WorkstationScene | null = null;
     let cancelled = false;
-    void import('./modules/m1-workstation/WorkstationScene').then(({ WorkstationScene: Scene }) => {
+    void import('./modules/m1-workstation/WorkstationScene').catch(() => {
+      setGpuBadge('3D non chargée : vérifiez la connexion puis rechargez');
+      return null;
+    }).then((mod) => {
+      if (!mod) return;
+      const Scene = mod.WorkstationScene;
       if (cancelled || !viewportRef.current) return;
       const scene = new Scene(viewportRef.current);
       ws = scene;
@@ -336,7 +425,7 @@ export default function App() {
   const cylReserveLiters = cylSizeL * cylBar;
 
   return (
-    <div lang="fr" className="min-h-screen flex flex-col bg-oa-canvas text-slate-100">
+    <div lang="fr" className={`min-h-screen flex flex-col bg-oa-canvas text-slate-100 ${isM1 ? '' : 'pb-16 md:pb-0'}`}>
       <UpdateToast fr={fr} />
       {/* Persistent educational safety notice (project rule: keep the disclaimer) */}
       <div className="bg-oa-canvas border-b border-amber-500/20 px-3 h-6 text-[10.5px] text-amber-200/85 flex items-center justify-between gap-2">
@@ -366,7 +455,7 @@ export default function App() {
           <div className="relative min-w-0">
             <button
               onClick={() => { setShowModMenu((s) => !s); setShowSettings(false); }}
-              className="h-8 max-w-[62vw] sm:max-w-none px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center gap-2 text-xs text-slate-100 cursor-pointer"
+              className="h-8 max-w-full px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center gap-2 text-xs text-slate-100 cursor-pointer"
               aria-expanded={showModMenu}
               aria-haspopup="menu"
             >
@@ -386,7 +475,7 @@ export default function App() {
                       </>
                     );
                   })()}
-                  <span className="truncate">{fr ? MODULES_META.find((m) => m.id === activeModule)?.titleFr : MODULES_META.find((m) => m.id === activeModule)?.titleEn}</span>
+                  <span className="truncate min-w-0">{fr ? MODULES_META.find((m) => m.id === activeModule)?.titleFr : MODULES_META.find((m) => m.id === activeModule)?.titleEn}</span>
                 </>
               )}
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -446,8 +535,19 @@ export default function App() {
           <div className="flex-1" />
 
           <button
+            onClick={() => { setShowSearch(true); setShowModMenu(false); setShowSettings(false); }}
+            className="shrink-0 h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
+            aria-label="Chercher (Ctrl + K)"
+            title="Chercher (Ctrl + K)"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Chercher</span>
+            <kbd className="hidden lg:inline text-[10px] text-slate-500 font-mono">Ctrl K</kbd>
+          </button>
+
+          <button
             onClick={() => setShowEvidence(true)}
-            className="h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
+            className="shrink-0 h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
             title={L('Sources et équations', 'Evidence and equations')}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -455,7 +555,7 @@ export default function App() {
           </button>
 
           {/* Settings and tools popover */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => { setShowSettings((s) => !s); setShowModMenu(false); }}
               className="w-8 h-8 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center justify-center cursor-pointer"
@@ -473,6 +573,18 @@ export default function App() {
                   <div className="flex items-center justify-between gap-2 px-1">
                     <span className="text-slate-300">{L('Qualité 3D', '3D quality')}</span>
                     <QualitySelect locale={locale} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 px-1">
+                    <span className="text-slate-300">{L('Lecture (cours, fiches, médicaments)', 'Reading (courses, sheets, drugs)')}</span>
+                    <select
+                      value={paper}
+                      onChange={(e) => setPaper(e.target.value as Paper)}
+                      className="bg-oa-raised border border-oa-hairline rounded px-1.5 py-1 text-xs text-slate-100 outline-none cursor-pointer"
+                      aria-label={L('Fond des pages de lecture', 'Background of reading pages')}
+                    >
+                      <option value="clair">{L('Fond clair', 'Light')}</option>
+                      <option value="sombre">{L('Fond sombre', 'Dark')}</option>
+                    </select>
                   </div>
                   {isM1 && (
                     <>
@@ -998,19 +1110,34 @@ export default function App() {
           />
         </main>
       ) : (
-        <ModuleRouter activeModule={activeModule} locale={locale} onNavigate={(m) => goTo(m)} />
+        <div className={paper === 'clair' && READING_ROOMS.has(activeModule) ? 'oa-paper' : undefined}>
+          <ErrorBoundary scope="room" resetKey={activeModule}>
+            <ModuleRouter activeModule={activeModule} locale={locale} onNavigate={(m) => goTo(m)} />
+          </ErrorBoundary>
+        </div>
+      )}
+      {!isM1 && <AppTabBar active={activeModule} onGo={(m) => goTo(m)} onSearch={() => setShowSearch(true)} />}
+      {showSearch && (
+        <ErrorBoundary scope="room" silent resetKey={String(showSearch)}>
+        <Suspense fallback={null}>
+          <SearchDialog onClose={() => setShowSearch(false)} onOpen={(m, item) => goTo(m as ModuleId, item)} />
+        </Suspense>
+        </ErrorBoundary>
       )}
 
       {/* SLIDE-OVER: SFAR FOSO / ASA / Mapleson Drawer */}
       {showChecklist && (
         <div className="fixed inset-0 z-50 bg-black/70 flex justify-end" onClick={() => setShowChecklist(false)}>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dlg-checklist"
             className="w-full max-w-lg bg-oa-surface border-l border-slate-800 h-full flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-              <h3 className="font-bold text-white text-sm">Pre-Use Checkouts & Mapleson Circuits</h3>
-              <button onClick={() => setShowChecklist(false)} aria-label="Close" className="text-slate-400 hover:text-white cursor-pointer">
+              <h3 id="dlg-checklist" className="font-bold text-white text-sm">Vérifications avant usage et circuits de Mapleson</h3>
+              <button autoFocus onClick={() => setShowChecklist(false)} aria-label="Fermer" className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1024,7 +1151,7 @@ export default function App() {
                     checklistType === tab ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-400'
                   }`}
                 >
-                  {tab === 'SFAR' ? 'SFAR FOSO' : tab === 'ASA' ? 'ASA 2008 (15 items)' : 'Mapleson A–F'}
+                  {tab === 'SFAR' ? 'SFAR FOSO' : tab === 'ASA' ? 'ASA 2008 (15 points)' : 'Mapleson A–F'}
                 </button>
               ))}
             </div>
@@ -1032,10 +1159,10 @@ export default function App() {
             <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
               {checklistType === 'SFAR' && (
                 <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2">
-                  <div className="font-semibold text-cyan-300">Reserve O2 Cylinder Math (L = Size x Bar)</div>
+                  <div className="font-semibold text-cyan-300">Bouteille d’O₂ de réserve : litres = contenance gravée × pression (bar)</div>
                   <div className="grid grid-cols-2 gap-2">
                     <label>
-                      <span className="text-[10px] text-slate-400">Cylinder Capacity (L)</span>
+                      <span className="text-[10px] text-slate-400">Contenance gravée (L)</span>
                       <input
                         type="number"
                         value={cylSizeL}
@@ -1044,7 +1171,7 @@ export default function App() {
                       />
                     </label>
                     <label>
-                      <span className="text-[10px] text-slate-400">Gauge Pressure (bar)</span>
+                      <span className="text-[10px] text-slate-400">Pression au manomètre (bar)</span>
                       <input
                         type="number"
                         value={cylBar}
@@ -1060,8 +1187,8 @@ export default function App() {
                         : 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/40'
                     }`}
                   >
-                    Reserve = {cylReserveLiters} L —{' '}
-                    {cylReserveLiters <= 150 ? 'REPLACE CYLINDER (<= 150 L threshold)' : 'ADEQUATE RESERVE'}
+                    Réserve = {cylReserveLiters} L —{' '}
+                    {cylReserveLiters <= 150 ? 'à remplacer (150 L ou moins, SFAR)' : 'réserve suffisante'}
                   </div>
                 </div>
               )}
@@ -1083,7 +1210,7 @@ export default function App() {
                           #{item.number} {item.label[locale]}
                           {item.betweenCases && (
                             <span className="ml-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
-                              Between Cases
+                              Entre deux patients
                             </span>
                           )}
                         </div>
@@ -1098,11 +1225,11 @@ export default function App() {
                           Mapleson {mc.id} ({mc.eponym})
                         </span>
                         <span className="font-mono text-[10px] text-slate-400">
-                          Spont #{mc.spontaneousEfficiencyRank} | PPV #{mc.controlledEfficiencyRank}
+                          Spontanée : rang {mc.spontaneousEfficiencyRank} · contrôlée : rang {mc.controlledEfficiencyRank}
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-300">
-                        Spont FGF: {mc.spontaneousFgfRule} • Controlled FGF: {mc.controlledFgfRule}
+                        Débit de gaz frais : {mc.spontaneousFgfRule} en spontanée ; {mc.controlledFgfRule} en contrôlée
                       </div>
                       <p className="text-slate-400">{mc.clinicalNote[locale]}</p>
                     </div>
@@ -1119,12 +1246,15 @@ export default function App() {
       {showEvidence && (
         <div className="fixed inset-0 z-50 bg-black/70 flex justify-end" onClick={() => setShowEvidence(false)}>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Preuves, équations et sources"
             className="w-full max-w-lg bg-oa-surface border-l border-slate-800 h-full flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-slate-800 flex items-center justify-between">
               <h3 className="font-bold text-white text-sm">{locale !== 'en-INT' ? 'Preuves, équations et sources' : 'Evidence, Equations & Open Provenance'}</h3>
-              <button onClick={() => setShowEvidence(false)} aria-label="Close" className="text-slate-400 hover:text-white cursor-pointer">
+              <button autoFocus onClick={() => setShowEvidence(false)} aria-label="Fermer" className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1163,30 +1293,34 @@ export default function App() {
       {showQrModal && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onClick={() => setShowQrModal(false)}>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dlg-share"
             className="bg-oa-surface border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 text-center"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-center">
-              <h3 className="font-bold text-white text-sm">Educator Scenario Share & QR Code</h3>
-              <button onClick={() => setShowQrModal(false)} aria-label="Close" className="text-slate-400 hover:text-white cursor-pointer">
+              <h3 id="dlg-share" className="font-bold text-white text-sm">Partager ce réglage (lien et QR code)</h3>
+              <button autoFocus onClick={() => setShowQrModal(false)} aria-label="Fermer" className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <p className="text-xs text-slate-300">
-              Scan from any trainee smartphone to open this exact workstation drive, gas flow, and active fault setup.
+              À scanner avec le téléphone d’un étudiant : il ouvre la même machine, avec le même ventilateur, les mêmes débits et les mêmes pannes.
             </p>
-            {qrDataUrl && <img src={qrDataUrl} alt="Scenario QR Code" className="mx-auto rounded-xl bg-white p-2" />}
+            {qrDataUrl && <img src={qrDataUrl} alt="QR code du réglage" className="mx-auto rounded-xl bg-white p-2" />}
             <div className="flex gap-2">
               <input
                 readOnly
                 value={shareUrl}
+                aria-label="Lien du réglage"
                 className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-mono text-slate-300"
               />
               <button
                 onClick={() => navigator.clipboard?.writeText(shareUrl)}
                 className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold cursor-pointer"
               >
-                Copy
+                Copier
               </button>
             </div>
           </div>

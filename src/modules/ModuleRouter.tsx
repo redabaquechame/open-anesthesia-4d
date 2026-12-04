@@ -45,6 +45,9 @@ const RoomModule = lazy(() =>
 const ProtocolsModule = lazy(() =>
   import('./m15-protocols/ProtocolsModule').then((m) => ({ default: m.ProtocolsModule }))
 );
+const DrugsModule = lazy(() =>
+  import('./m16-drugs/DrugsModule').then((m) => ({ default: m.DrugsModule }))
+);
 const CourseModule = lazy(() =>
   import('./m14-courses/CourseModule').then((m) => ({ default: m.CourseModule }))
 );
@@ -54,7 +57,7 @@ export function ModuleRouter({
   locale,
   onNavigate,
 }: {
-  activeModule: 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15';
+  activeModule: 'M3' | 'M4' | 'M5' | 'M6' | 'M7' | 'M8' | 'M9' | 'M10' | 'M11' | 'M12' | 'M13' | 'M14' | 'M15' | 'M16';
   locale: LocaleCode;
   onNavigate?: (m: AppModuleId) => void;
 }) {
@@ -79,6 +82,7 @@ export function ModuleRouter({
       {activeModule === 'M13' && <RoomModule locale={locale} />}
       {activeModule === 'M14' && <CourseModule locale={locale} onNavigate={onNavigate} />}
       {activeModule === 'M15' && <ProtocolsModule locale={locale} onNavigate={onNavigate} />}
+      {activeModule === 'M16' && <DrugsModule locale={locale} onNavigate={onNavigate} />}
     </Suspense>
   );
 }

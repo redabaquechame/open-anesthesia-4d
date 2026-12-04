@@ -8,10 +8,37 @@ import { CLAIMS, statusCounts } from '../standards/claimRegistry';
 import { PROGRAMMES } from '../standards/programmes';
 import { GROUPS, MODULE_GUIDES, type RoomId } from '../standards/moduleGuides';
 // The 3D hero is loaded after the page, so the first paint needs no three.js (phone budget).
+import { ErrorBoundary } from './ErrorBoundary';
+import { useFavourites, useRecent, type Bookmark } from '../utils/bookmarks';
+import { pushRoute } from '../utils/hashRoute';
+
+/** « Mes favoris » / « Consultés récemment »: pages kept on this device (utils/bookmarks.ts). */
+function PageList({ id, title, list }: { id: string; title: string; list: Bookmark[] }) {
+  if (list.length === 0) return null;
+  return (
+    <div>
+      <h2 id={id} className="text-sm font-semibold text-slate-200">{title}</h2>
+      <ul aria-labelledby={id} className="mt-2 flex flex-wrap gap-2">
+        {list.map((b) => (
+          <li key={`${b.module}:${b.item}`}>
+            <button
+              type="button"
+              onClick={() => pushRoute(b.module, b.item)}
+              className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-start text-sm text-slate-200 cursor-pointer"
+            >
+              <span className="block text-[11px] text-oa-text-dim">{b.kind}</span>
+              {b.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 const HomeHero3D = lazy(() => import('./HomeHero3D').then((m) => ({ default: m.HomeHero3D })));
 // Results table of `npm run benchmark`, loaded only when the learner opens it.
-const BenchmarkPanel = lazy(() => import('./BenchmarkPanel').then((m) => ({ default: m.BenchmarkPanel })));
 // Who wrote it, who reviewed it, where the texts come from: pulls every claim, so loaded on demand.
+const TrustPages = lazy(() => import('./TrustPages').then((m) => ({ default: m.TrustPages })));
 const TransparencyPanel = lazy(() => import('./TransparencyPanel').then((m) => ({ default: m.TransparencyPanel })));
 
 interface Props {
@@ -49,6 +76,7 @@ const PROFILES: Profile[] = [
       { label: 'Explorer l’appareil d’anesthésie', target: 'M1_M2' },
       { label: 'Crises du bloc (aides cognitives SFAR, protocoles marocains)', target: 'M9' },
       { label: 'Protocoles : la conduite à tenir, fiche par fiche', target: 'M15' },
+      { label: 'Médicaments : fiches et dose maximale d’anesthésiques locaux', target: 'M16' },
       { label: 'Mes cours', target: 'M14' },
       { label: 'Fiches et repères ISPITS', target: 'M11' },
       { label: 'Curares et monitorage', target: 'M5' },
@@ -57,11 +85,12 @@ const PROFILES: Profile[] = [
   {
     id: 'mar',
     title: 'Résident(e) en anesthésie-réanimation',
-    body: 'Entraînez-vous aux crises du bloc sur les aides cognitives SFAR et les protocoles marocains, puis à l’AIVOC et au bloc échoguidé. Les 20 jalons SMAAR / MBACC 2023 renvoient aux exercices. Votre progression reste sur votre appareil.',
+    body: 'Entraînez-vous aux crises du bloc sur les aides cognitives SFAR et les protocoles marocains, puis à l’AIVOC et au bloc échoguidé. Nous avons relié les 20 jalons SMAAR / MBACC 2023 aux exercices : c’est notre proposition, pas une correspondance officielle. Votre progression reste sur votre appareil.',
     Icon: Stethoscope,
     actions: [
       { label: 'Crises du bloc', target: 'M9' },
       { label: 'Protocoles', target: 'M15' },
+      { label: 'Médicaments', target: 'M16' },
       { label: 'AIVOC et EEG', target: 'M4' },
       { label: 'Bloc échoguidé', target: 'M6' },
       { label: 'Jalons et fiches de résidanat', target: 'M11' },
@@ -107,6 +136,8 @@ const ROOM_FOCUS: Partial<Record<RoomId, string>> = { procedures: 'object-left',
  * then why it can be trusted. No module codes, no per-module bookkeeping.
  */
 export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onTeacher }: Props) {
+  const favourites = useFavourites();
+  const recent = useRecent();
   const [bench, setBench] = useState(false);
   // Read once: what this device practised before (nothing leaves the device).
   const [practice] = useState(() => readPractice());
@@ -175,9 +206,11 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
       {/* ── Hero: the product itself ───────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-oa-hairline bg-oa-canvas">
         <div className="absolute inset-0 lg:start-[38%]">
+          <ErrorBoundary scope="room" silent>
           <Suspense fallback={null}>
             <HomeHero3D label={L('Arbre bronchique humain réel en 3D, en rotation lente', 'Real human bronchial tree in 3D, slowly turning')} />
           </Suspense>
+          </ErrorBoundary>
         </div>
         {/* Keeps the text readable over the model on narrow screens. */}
         <div className="absolute inset-0 bg-gradient-to-r from-oa-canvas via-oa-canvas/85 to-transparent lg:via-oa-canvas/40 pointer-events-none" />
@@ -192,8 +225,8 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
           </h1>
           <p className="mt-5 text-base md:text-lg text-slate-300 max-w-[52ch]">
             {L(
-              'Le gaz dans l’appareil, l’image échographique, la concentration des médicaments : tout est calculé en direct à partir de modèles physiques et d’une anatomie humaine réelle. Chaque valeur clinique renvoie à sa source.',
-              'Gas inside the machine, the ultrasound image, drug concentrations: all computed live from physical models and real human anatomy. Every clinical value links to its source.',
+              'Le gaz dans l’appareil, la concentration des médicaments, les courbes du moniteur : calculés en direct par des modèles physiques comparés à des données publiées, écarts compris. Les voies aériennes et le rachis viennent d’une anatomie humaine numérisée ; d’autres images, comme l’échographie, sont des illustrations signalées. Chaque valeur clinique renvoie à sa source.',
+              'Gas inside the machine, drug concentrations, monitor curves: computed live by physical models compared with published data, gaps included. The airway and spine come from digitised human anatomy; other images, such as ultrasound, are labelled illustrations. Every clinical value links to its source.',
             )}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -254,7 +287,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
                           {r.title}
                         </span>
                         <span className="oa-num text-[12px] text-oa-text-dim shrink-0">
-                          {r.keyDone}/{r.keyTotal} gestes · ordre {Math.round(r.order * 100)} %
+                          {r.keyDone}/{r.keyTotal} gestes{r.keyDone >= 2 ? ` · ordre ${Math.round(r.order * 100)} %` : ''}
                         </span>
                       </button>
                     </li>
@@ -262,6 +295,13 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
                 </ul>
               </div>
             )}
+          </section>
+        )}
+
+        {(favourites.length > 0 || recent.length > 0) && (
+          <section aria-label="Mes pages" className="bg-oa-surface border border-oa-hairline rounded p-4 space-y-4">
+            <PageList id="favoris" title="Mes favoris" list={favourites} />
+            <PageList id="recents" title="Consultés récemment" list={recent} />
           </section>
         )}
 
@@ -389,12 +429,12 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
 
         <details className="border border-oa-hairline rounded bg-oa-surface" onToggle={(e) => (e.currentTarget.open ? setBench(true) : undefined)}>
           <summary className="min-h-11 px-4 py-2 flex items-center text-sm text-oa-text-dim hover:text-white cursor-pointer">
-            Banc d’essai public : ce que nos modèles reproduisent, et ce qu’ils ratent
+            Méthode, validation, corrections, confidentialité, conditions, IA
           </summary>
           <div className="px-4 pb-4">
             {bench && (
               <Suspense fallback={<p className="text-xs text-slate-500">Chargement…</p>}>
-                <BenchmarkPanel />
+                <TrustPages />
               </Suspense>
             )}
           </div>

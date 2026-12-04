@@ -5,6 +5,8 @@ export interface ReportContext {
   moduleTab: string;
   locale: string;
   claim?: ClinicalClaim;
+  /** Page the report is about (lesson, drug card, sheet), when it is not one claim. */
+  page?: string;
 }
 
 export function buildReportText(ctx: ReportContext): string {
@@ -14,6 +16,7 @@ export function buildReportText(ctx: ReportContext): string {
     `Module: ${ctx.moduleTab}`,
     `Locale: ${ctx.locale}`,
   ];
+  if (ctx.page) lines.push(`Page: ${ctx.page}`);
   if (ctx.claim) {
     lines.push(`Claim id: ${ctx.claim.id}`, `Claim: ${ctx.claim.claim}`);
     if (ctx.claim.value) lines.push(`Value in app: ${ctx.claim.value}`);
@@ -31,7 +34,7 @@ export async function reportMistake(ctx: ReportContext): Promise<'opened' | 'cop
   if (REPORT_ISSUE_URL) {
     const params = new URLSearchParams({
       template: 'clinical-error.yml',
-      title: `[${ctx.moduleTab}] ${ctx.claim ? ctx.claim.id : 'Clinical error'}`,
+      title: `[${ctx.moduleTab}] ${ctx.claim ? ctx.claim.id : ctx.page ?? 'Clinical error'}`,
       module: ctx.moduleTab,
       claim_id: ctx.claim?.id ?? '',
       build: BUILD_ID,
@@ -45,5 +48,15 @@ export async function reportMistake(ctx: ReportContext): Promise<'opened' | 'cop
     return 'copied';
   } catch {
     return 'failed';
+  }
+}
+
+/** Copies the report text, for learners without a GitHub account (to send by e-mail or message). */
+export async function copyReport(ctx: ReportContext): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(buildReportText(ctx));
+    return true;
+  } catch {
+    return false;
   }
 }

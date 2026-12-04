@@ -175,7 +175,10 @@ export const ROUTINE_SHEETS: RoutineSheet[] = [
         ],
       },
       { title: 'Objectifs transfusionnels (QRH)', lines: [{ claim: 'cr-qrh-3-2-transfusion-goals' }] },
+      { title: 'Aide cognitive SFAR (choc hémorragique au bloc)', lines: [{ claim: 'm9-fr-choc-hemo-ac' }] },
     ],
+    compare:
+      'Trois jeux de cibles pour les plaquettes et le fibrinogène. Le protocole SMAAR, écrit pour le traumatisé grave, vise les plus hautes : plaquettes > 100 000 et fibrinogène > 2 g/l. L’aide cognitive SFAR (choc hémorragique au bloc, celle de la salle de crise) vise plaquettes > 50 G/L, 100 si l’hémorragie n’est pas contrôlée, et fibrinogène ≥ 1,5–2 g/L. La fiche QRH 3-2, britannique et générale, se contente de > 75 x 10^9/L et > 1,0 g/L. Traumatisé grave au Maroc : retenez le SMAAR ; hémorragie au bloc : l’aide cognitive SFAR ; dans tous les cas, suivez le protocole de transfusion massive de votre établissement.',
     practice: { module: 'M9', label: 'Salle de crise : choc hémorragique', crisis: 'bleeding' },
   },
   {

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createStage, type Stage } from '../../engine/createStage';
-import { loadAnatomy } from '../../engine/loadAnatomy';
 import { createLabel, type AnatomyLabel } from '../../engine/labels';
 import { applyFresnelRim, type FresnelRimHandle } from '../../engine/fresnelXray';
 import { GasFlowTubeController, SodaLimeCanisterController, type GasMix } from './circuitFlowShaders';
@@ -22,7 +21,7 @@ import type {
  * adaptive quality). Geometry is procedural but follows the real parts: Thorpe flowmeter tubes
  * with floats, Bourdon pipeline gauges, a dial vaporizer, accordion bellows in a graduated
  * housing, corrugated breathing limbs, a granular CO₂ absorber, a lathe-turned reservoir bag and
- * the BodyParts3D tracheobronchial tree (CC BY) inside lungs fitted to it.
+ * a test lung on the Y-piece that inflates with the simulated lung volume.
  * Everything that moves reads the physics snapshot; nothing here computes physiology.
  */
 
@@ -43,8 +42,8 @@ const ARGON_COLOR = new THREE.Color(0xc084fc);
 
 const BAY = new THREE.Vector3(-1.25, 0.55, 0);
 const ABSORBER = new THREE.Vector3(0.32, -0.92, 0);
-const TRACHEA_TOP = new THREE.Vector3(3.75, 0.55, 0);
-const AIRWAY_SCALE = 7.5; // model metres → scene units (patient drawn at ~2/3 of circuit scale so both fit the view)
+/** Test-lung volume (mL above its empty state) shown as a full bag. Display choice, not a measured value. */
+const TEST_LUNG_FULL_ML = 1000;
 
 // ── Geometry helpers ────────────────────────────────────────────────────────
 
@@ -115,31 +114,6 @@ function knurledCylinder(r: number, h: number, ridges: number): THREE.BufferGeom
   return geo;
 }
 
-/** Lung envelope: unit sphere with a flattened mediastinal face, concave diaphragmatic base and narrow apex. */
-function lungGeometry(side: 'left' | 'right'): THREE.BufferGeometry {
-  const geo = new THREE.SphereGeometry(1, 48, 32);
-  const pos = geo.attributes.position as THREE.BufferAttribute;
-  const medial = side === 'right' ? 1 : -1; // right lung sits at −x; its medial face points +x
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i);
-    let z = pos.getZ(i);
-    if (x * medial > 0) x *= 0.5;
-    if (y > 0) {
-      const k = 1 - 0.42 * y;
-      x *= k;
-      z *= k;
-    } else {
-      const r = Math.min(1, Math.hypot(x, z));
-      y *= 0.5 + 0.5 * r;
-    }
-    if (z < 0) z *= 1.1; // deeper posteriorly
-    pos.setXYZ(i, x, y, z);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
 function gaugeFaceTexture(label: string, ring: string): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -204,7 +178,6 @@ export class WorkstationScene {
   private sodaLimeMat!: THREE.MeshStandardMaterial;
   private fgdIndicatorMat!: THREE.MeshStandardMaterial;
   private scavengingBagMat!: THREE.MeshStandardMaterial;
-  private bronchusMat!: THREE.MeshStandardMaterial;
   private gaugeRings: Record<GasKey, THREE.MeshStandardMaterial> = {} as Record<GasKey, THREE.MeshStandardMaterial>;
 
   // Mechanics
@@ -231,12 +204,8 @@ export class WorkstationScene {
   private flowTubes: { seg: 'fgf' | 'insp' | 'exp' | 'return'; ctrl: GasFlowTubeController }[] = [];
   private shellRims: FresnelRimHandle[] = [];
 
-  // Lungs and airway
-  private leftLungFast!: THREE.Mesh;
-  private rightLungSlow!: THREE.Mesh;
-  private lungBase = { left: new THREE.Vector3(0.45, 0.8, 0.45), right: new THREE.Vector3(0.48, 0.8, 0.47) };
-  private fallbackAirway: THREE.Mesh[] = [];
-  private treeMat: THREE.MeshStandardMaterial | null = null;
+  // Test lung on the Y-piece (stands for the simulated lung)
+  private testLungMesh!: THREE.Mesh;
 
   // Ventilator screen
   private screen: {
@@ -311,7 +280,7 @@ export class WorkstationScene {
     this.useFlowShaders = stage.tier !== 'LOW';
     this.setupLighting(stage);
     this.buildWorkstationAndCircuit(stage);
-    this.buildLungs(stage);
+    this.buildTestLung();
     this.buildScreen();
     if (this.useFlowShaders) this.buildFlowRibbons();
     else this.buildInstancedParticles(stage.budget.maxGasParticles);
@@ -323,7 +292,6 @@ export class WorkstationScene {
     this.enableShadows(this.root);
 
     this.unsubFrame = stage.onFrame(({ dt }) => this.frame(dt));
-    void this.loadAirway(stage);
 
     return { tier: stage.tier, backend: stage.budget.backend };
   }
@@ -785,105 +753,32 @@ export class WorkstationScene {
     yBody.rotation.z = Math.PI / 2;
     yBody.position.set(3.28, 0.45, 0);
     this.root.add(yBody);
-    const ett = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(3.45, 0.45, 0),
-      new THREE.Vector3(3.62, 0.62, 0),
-      new THREE.Vector3(3.75, 0.85, 0),
-      new THREE.Vector3(3.75, 0.55, 0),
-      new THREE.Vector3(3.75, 0.0, 0),
-    ]);
-    const ettMesh = new THREE.Mesh(new THREE.TubeGeometry(ett, 48, 0.05, 14, false), new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, roughness: 0.1, transparent: true, opacity: 0.55, clearcoat: 1, depthWrite: false }));
-    const cuff = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 12), M.get('cuff'));
-    cuff.scale.set(1, 1.6, 1);
-    cuff.position.set(3.75, 0.12, 0);
-    this.root.add(ettMesh, cuff);
   }
 
-  private buildLungs(stage: Stage): void {
-    this.bronchusMat = new THREE.MeshPhysicalMaterial({ color: 0xd9a39c, roughness: 0.4, clearcoat: 0.6, emissive: 0x000000 });
-    // Placeholder airway until the BodyParts3D tree loads (and if it cannot).
-    const trachea = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 1.05, 20), this.bronchusMat);
-    trachea.position.set(3.75, 0.02, 0);
-    const lb = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.72, 14), this.bronchusMat);
-    lb.position.set(4.05, -0.72, -0.05);
-    lb.rotation.set(0, 0, 0.8);
-    const rb = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.6, 14), this.bronchusMat);
-    rb.position.set(3.5, -0.72, -0.05);
-    rb.rotation.set(0, 0, -0.55);
-    this.fallbackAirway = [trachea, lb, rb];
-    this.root.add(trachea, lb, rb);
-
-    const lungMat = (c: number) =>
-      new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.55, clearcoat: 0.8, clearcoatRoughness: 0.35, sheen: 0.5, sheenColor: new THREE.Color(0xffd1dc), transparent: true, opacity: 0.32, depthWrite: false });
-    void stage;
-    this.leftLungFast = new THREE.Mesh(lungGeometry('left'), lungMat(0xf3a3b6));
-    this.leftLungFast.position.set(4.2, -0.55, -0.05);
-    this.rightLungSlow = new THREE.Mesh(lungGeometry('right'), lungMat(0xf7a1a1));
-    this.rightLungSlow.position.set(3.3, -0.55, -0.05);
-    this.leftLungFast.renderOrder = 3;
-    this.rightLungSlow.renderOrder = 3;
-    this.root.add(this.leftLungFast, this.rightLungSlow);
+  /**
+   * Test lung on the Y-piece: a rubber bag, as on a real machine during the check. It stands for the whole
+   * simulated lung (both compartments together), so it inflates with the model volume; there is no left or
+   * right lung here. The anatomy lives in the fibroscopy room (M8).
+   */
+  private buildTestLung(): void {
+    const steel = this.stage!.materials.get('steel');
+    // Filter (HME), then an elbow down to the bag neck.
+    const filter = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 28), new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.3, clearcoat: 0.6 }));
+    filter.rotation.z = Math.PI / 2;
+    filter.position.set(3.62, 0.45, 0);
+    const elbow = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(3.45, 0.45, 0), new THREE.Vector3(3.86, 0.45, 0), new THREE.Vector3(3.95, 0.36, 0), new THREE.Vector3(3.95, 0.18, 0)]), 24, 0.05, 14, false),
+      new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, roughness: 0.15, transparent: true, opacity: 0.7, clearcoat: 1 })
+    );
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.1, 20), steel);
+    collar.position.set(3.95, 0.16, 0);
+    this.testLungMesh = new THREE.Mesh(
+      bagGeometry(1.15),
+      new THREE.MeshPhysicalMaterial({ color: 0x27272a, roughness: 0.6, sheen: 0.5, sheenColor: new THREE.Color(0x52525b), clearcoat: 0.1 })
+    );
+    this.testLungMesh.position.set(3.95, 0.12, 0);
+    this.root.add(filter, elbow, collar, this.testLungMesh);
   }
-
-  /** Swap the placeholder for the real tracheobronchial tree and fit the lungs around it. */
-  private async loadAirway(stage: Stage): Promise<void> {
-    let model: THREE.Group;
-    try {
-      model = await loadAnatomy('airway.glb');
-    } catch {
-      return; // keep the placeholder
-    }
-    if (this.disposed || this.stage !== stage) return;
-    const meshes: THREE.Mesh[] = [];
-    model.updateMatrixWorld(true);
-    model.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh) meshes.push(m);
-    });
-    const trachea = meshes.find((m) => m.name === 'trachea');
-    if (!trachea) return;
-    this.treeMat = new THREE.MeshPhysicalMaterial({ color: 0xe3a59c, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.25, emissive: 0x000000 });
-    for (const m of meshes) {
-      (m.material as THREE.Material).dispose();
-      if (m.name.startsWith('ctx_')) {
-        m.visible = false;
-        m.material = this.treeMat;
-        continue;
-      }
-      m.material = this.treeMat;
-      m.castShadow = true;
-    }
-    const tb = new THREE.Box3().setFromObject(trachea);
-    const top = new THREE.Vector3((tb.min.x + tb.max.x) / 2, tb.max.y, (tb.min.z + tb.max.z) / 2);
-    const holder = new THREE.Group();
-    holder.scale.setScalar(AIRWAY_SCALE);
-    holder.position.copy(TRACHEA_TOP).addScaledVector(top, -AIRWAY_SCALE);
-    holder.add(model);
-    this.root.add(holder);
-    holder.updateMatrixWorld(true);
-
-    const side = (m: THREE.Mesh) =>
-      m.name === 'rightMainBronchus' || /^R(UL|ML|LL)_/.test(m.name) ? 'right' : m.name === 'leftMainBronchus' || /^L(UL|LL)_/.test(m.name) ? 'left' : null;
-    const boxes = { left: new THREE.Box3(), right: new THREE.Box3() };
-    for (const m of meshes) {
-      const s = side(m);
-      if (s && m.visible) boxes[s].expandByObject(m);
-    }
-    for (const s of ['left', 'right'] as const) {
-      const b = boxes[s];
-      if (b.isEmpty()) continue;
-      const c = b.getCenter(new THREE.Vector3());
-      const size = b.getSize(new THREE.Vector3());
-      const lung = s === 'left' ? this.leftLungFast : this.rightLungSlow;
-      const lateral = s === 'left' ? 1 : -1;
-      lung.position.set(c.x + lateral * size.x * 0.18, c.y + size.y * 0.05, c.z);
-      this.lungBase[s].set(size.x * 0.85, size.y * 0.72, Math.max(size.z * 1.2, size.x * 0.75));
-    }
-    for (const m of this.fallbackAirway) m.visible = false;
-    this.labelLungs?.();
-  }
-
-  private labelLungs: (() => void) | null = null;
 
   private buildScreen(): void {
     const canvas = document.createElement('canvas');
@@ -1006,18 +901,7 @@ export class WorkstationScene {
     add(new THREE.Vector3(-0.35, -0.35, 1.45), new THREE.Vector3(0.6, 0.45, 0.4), 'Valve APL', 'APL valve', '#e2e8f0');
     add(new THREE.Vector3(-0.9, -1.4, 1.55), new THREE.Vector3(-0.8, -0.45, 0.3), 'Ballon réservoir', 'Reservoir bag', '#94a3b8');
     add(new THREE.Vector3(-2.35, -1.2, -0.75), new THREE.Vector3(-1.2, -0.5, 0.8), 'Évacuation (AGSS)', 'Scavenging (AGSS)', '#eab308');
-    const lungLabel = add(new THREE.Vector3(4.3, -0.6, 0.4), new THREE.Vector3(0.7, 0.6, 0.3), 'Poumons : 2 compartiments', 'Lungs: 2 compartments', '#f9a8d4');
-    this.labelLungs = () => {
-      // Re-anchor after the lungs were refitted to the real airway.
-      const a = this.leftLungFast.position.clone().add(new THREE.Vector3(0.1, 0.3, this.lungBase.left.z * 0.8));
-      const pts = lungLabel.group.children;
-      const label = pts[0];
-      const dot = pts[1];
-      const line = pts[2] as THREE.Line;
-      dot.position.copy(a);
-      label.position.copy(a).add(new THREE.Vector3(0.7, 0.6, 0.3));
-      line.geometry.setFromPoints([a, label.position.clone()]);
-    };
+    add(new THREE.Vector3(4.3, -0.55, 0.3), new THREE.Vector3(0.6, 0.5, 0.4), 'Poumon test (poumon simulé)', 'Test lung (simulated lung)', '#d4d4d8');
   }
 
   private enableShadows(root: THREE.Object3D): void {
@@ -1160,19 +1044,10 @@ export class WorkstationScene {
     this.scavengingBagMat.emissive.set(p.faults.scavengingObstruction ? 0xdc2626 : 0x000000);
     this.scavengingBagMat.emissiveIntensity = p.faults.scavengingObstruction ? 0.65 : 0;
 
-    // Two-compartment lungs; the slow compartment lags under bronchospasm.
-    const volScale = 1 + (s.lungVolumeMl / 700) * 0.2;
-    const slowLag = 1 + (s.lungVolumeMl / 700) * 0.2 * (1 - p.bronchospasmHeterogeneity * 0.35);
-    this.leftLungFast.scale.copy(this.lungBase.left).multiplyScalar(volScale);
-    this.rightLungSlow.scale.copy(this.lungBase.right).multiplyScalar(slowLag);
-    const spasm = p.bronchospasmHeterogeneity;
-    for (const mat of [this.bronchusMat, this.treeMat]) {
-      if (!mat) continue;
-      mat.emissive.set(spasm > 0.35 ? 0xea580c : 0x000000);
-      mat.emissiveIntensity = spasm * 0.7;
-    }
-    const constriction = 1 - spasm * 0.42;
-    for (const m of this.fallbackAirway.slice(1)) m.scale.set(constriction, 1, constriction);
+    // Test lung: one bag for the whole simulated lung (both compartments), filled in proportion to its
+    // volume. Bronchospasm shows on the curves (slow expiration, shark-fin capnogram), not as a lopsided lung.
+    const lungFill = THREE.MathUtils.clamp(s.lungVolumeMl / TEST_LUNG_FULL_ML, 0, 1.15);
+    this.testLungMesh.scale.set(0.55 + lungFill * 0.5, 0.85 + lungFill * 0.15, 0.55 + lungFill * 0.5);
   }
 
   private updateScreen(s: SimulationSnapshot, p: MachineAndPatientParams, dt: number): void {

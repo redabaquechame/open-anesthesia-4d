@@ -17,6 +17,11 @@ import { ROUTINE_GROUPS, ROUTINE_SHEETS, resolveLine, type RoutineSheet } from '
 import { formatDose } from '../m9-crisis/crisisEngine';
 import { ShortageList } from '../m9-crisis/ShortageList';
 import { requestCrisis } from '../../utils/practiceLog';
+import { useRouteItem } from '../../utils/hashRoute';
+import { EditorialRecord } from '../../components/EditorialRecord';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { StudyBox } from '../../components/StudyBox';
+import { STUDY_BOXES } from '../../standards/courseClaims/maStudies';
 
 const MY_KEY = (id: string) => `oa.myProtocol.${id}`;
 const REGION_ORDER: LocalNote['region'][] = ['ma', 'fr', 'eu', 'ca'];
@@ -32,7 +37,7 @@ function readMine(id: string): string {
 
 export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; onNavigate?: (m: AppModuleId) => void }) {
   void locale; // the interface is French only (owner's decision, 28 Nov 2026)
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useRouteItem('M15');
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const list = useMemo(
@@ -129,6 +134,13 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
             ))}
           </ul>
           {list.length === 0 && routine.length === 0 && <p className="mt-3 text-sm text-oa-text-dim">Aucune fiche ne correspond.</p>}
+          {!query.trim() && (
+            <div className="mt-6">
+              <StudyBox title="Ce qu’une étude a mesuré dans un CHU marocain" ids={STUDY_BOXES.protocols}>
+                <p className="mt-2">La fiche « Check-list » de cette salle détaille ses trois temps. La consultation pré-anesthésique, la salle de réveil et le monitorage n’ont pas encore de fiche ici.</p>
+              </StudyBox>
+            </div>
+          )}
           <p className="mt-6 text-[12px] text-oa-text-muted">
             Les fiches suivent les textes marocains ouverts (SMAAR, CHU Hassan II de Fès, AMMPS), puis français et internationaux. Une fiche manque ? Notez le protocole de votre service dans « Dans mon service ».
           </p>
@@ -169,7 +181,8 @@ function RoutineSheetView({ s, onBack, onPractice }: { s: RoutineSheet; onBack: 
   const sources = new Map<string, string | undefined>();
   return (
     <article className="oa-protocol-sheet">
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <Breadcrumbs trail={[{ label: 'Protocoles', onClick: onBack }]} page={{ module: 'M15', item: s.id, label: s.title, kind: 'Fiche' }} />
+      <div className="mt-1 flex flex-wrap items-center gap-2 print:hidden">
         <button onClick={onBack} className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-sm flex items-center gap-1.5 cursor-pointer">
           <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Toutes les fiches
         </button>
@@ -226,6 +239,11 @@ function RoutineSheetView({ s, onBack, onPractice }: { s: RoutineSheet; onBack: 
         </ul>
         <span className="block mt-1">Outil pédagogique : suivez toujours le protocole de votre établissement. Fiche non relue par un clinicien.</span>
       </footer>
+      <EditorialRecord
+        moduleTab="M15"
+        page={`Fiche : ${s.title}`}
+        claimIds={s.sections.flatMap((x) => x.lines.flatMap((l) => ('claim' in l ? [l.claim] : [])))}
+      />
     </article>
   );
 }
@@ -236,7 +254,8 @@ function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; 
   const notes = [...(p.localNotes ?? [])].sort((a, b) => REGION_ORDER.indexOf(a.region) - REGION_ORDER.indexOf(b.region));
   return (
     <article className="oa-protocol-sheet">
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <Breadcrumbs trail={[{ label: 'Protocoles', onClick: onBack }]} page={{ module: 'M15', item: p.id, label: p.title.fr, kind: 'Fiche de crise' }} />
+      <div className="mt-1 flex flex-wrap items-center gap-2 print:hidden">
         <button onClick={onBack} className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-sm flex items-center gap-1.5 cursor-pointer">
           <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Toutes les fiches
         </button>
@@ -330,6 +349,7 @@ function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; 
           <span className="block mt-1">Outil pédagogique : suivez toujours le protocole de votre établissement. Fiche non relue par un clinicien.</span>
         </footer>
       )}
+      <EditorialRecord moduleTab="M15" page={`Fiche de crise : ${p.title.fr}`} claimIds={[...p.claimIds, ...p.actions.map((a) => a.claimId)]} />
     </article>
   );
 }

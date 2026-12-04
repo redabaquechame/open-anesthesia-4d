@@ -207,7 +207,7 @@ function weber(): Benchmark {
     source: { label: 'Weber et al., J Clin Monit Comput 2021;35:343-54, tableaux 3 et 4 (texte intégral, CC BY 4.0)', url: 'https://doi.org/10.1007/s10877-020-00477-z' },
     settings: '70 kg, VA 4 L/min, DC 5 L/min ; 1 CAM alvéolaire pendant 1 h puis circuit ouvert (sans réinhalation), évaporateur fermé',
     tolerance: '± 10 % de la valeur de référence',
-    assumptions: ['gaz frais 8 L/min pendant l’entretien (non précisé dans l’article)', 'durée de 1 h comptée à partir de l’ouverture de l’évaporateur', 'le maintien à 1 CAM est assuré par un réglage proportionnel de l’évaporateur', 'circuit ouvert reproduit par un débit de gaz frais de 200 L/min'],
+    assumptions: ['gaz frais 8 L/min pendant l’entretien (non précisé dans l’article)', 'durée de 1 h comptée à partir de l’ouverture de l’évaporateur', 'le maintien à 1 CAM est assuré par un réglage proportionnel de l’évaporateur', 'circuit ouvert reproduit par un débit de gaz frais de 200 L/min', 'Cause de l’écart, surtout pour l’isoflurane (vérifiée le 3 décembre 2026) : le compartiment « tissus peu perfusés » du simulateur (12 L, 9 % du débit cardiaque, coefficient 1,2 pour tous les agents), qui n’a pas de source et n’existe pas dans Gas Man (cerveau et organes 76 %, muscle 18 %, graisse 6 % du débit, Weber 2021 tableau 2). Sans lui, les baisses de 90 % passent à 12,8 min (sévoflurane), 9,0 min (desflurane) et 22 min (isoflurane). Mais l’élimination 5 min après l’arrêt devient alors trop rapide par rapport aux volontaires de Yasuda (sévoflurane et desflurane hors tolérance). Les données humaines passent avant un autre modèle : le compartiment est gardé tant que la question n’est pas tranchée par une source.'],
     points,
   };
 }

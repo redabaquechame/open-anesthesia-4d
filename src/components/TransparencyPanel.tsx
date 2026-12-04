@@ -69,7 +69,7 @@ export function TransparencyPanel() {
         <h3 className="font-semibold text-white">Comment c’est vérifié</h3>
         <ul className="list-disc ps-5 space-y-0.5">
           <li>
-            Chaque valeur porte un statut : <span className="text-emerald-300">sourcé</span> ({claims.byStatus.sourced}, vérifié sur le texte ouvert),{' '}
+            Chaque valeur porte un statut : <span className="text-emerald-300">sourcé</span> ({claims.byStatus.sourced}, comparé par l’IA au texte ouvert, pas encore relu par un clinicien),{' '}
             <span className="text-amber-300">à vérifier</span> ({claims.byStatus['from-memory']}) ou <span className="text-sky-300">illustratif</span> ({claims.byStatus.illustrative}, choix pédagogique).
           </li>
           <li>Les modèles physiques sont comparés à des données publiées ; les écarts sont publiés dans le banc d’essai, ratés compris.</li>

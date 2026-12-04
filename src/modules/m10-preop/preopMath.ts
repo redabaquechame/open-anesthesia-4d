@@ -7,8 +7,13 @@ import type { ScoreDef } from './preopTypes';
  */
 export type Picks = Record<string, number> | undefined;
 
+/** An answer counts only if it points to a real option: a stale or corrupted index (old saved data,
+ *  a score whose options changed) is treated as unanswered, never as 0 points. */
 export function answeredCount(def: ScoreDef, picks: Picks): number {
-  return def.items.filter((it) => picks?.[it.id] !== undefined).length;
+  return def.items.filter((it) => {
+    const i = picks?.[it.id];
+    return i !== undefined && Number.isInteger(i) && it.options[i] !== undefined;
+  }).length;
 }
 
 export function isComplete(def: ScoreDef, picks: Picks): boolean {
@@ -18,7 +23,7 @@ export function isComplete(def: ScoreDef, picks: Picks): boolean {
 /** Sum of the points of the answered items; null while any item is unanswered. */
 export function scoreTotal(def: ScoreDef, picks: Picks): number | null {
   if (!isComplete(def, picks)) return null;
-  return def.items.reduce((sum, it) => sum + (it.options[picks![it.id]]?.points ?? 0), 0);
+  return def.items.reduce((sum, it) => sum + it.options[picks![it.id]].points, 0);
 }
 
 export function bandFor(def: ScoreDef, total: number) {

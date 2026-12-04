@@ -41,8 +41,8 @@ export const GROUPS: { id: RoomId; title: Txt; tagline: Txt }[] = [
     id: 'procedures',
     title: { fr: 'Gestes et échographie', en: 'Procedures and ultrasound' },
     tagline: {
-      fr: 'Bloc échoguidé, péridurale, fibroscopie et sonde double lumière sur une anatomie humaine réelle.',
-      en: 'Ultrasound-guided block, epidural, bronchoscopy and double-lumen tube on real human anatomy.',
+      fr: 'Bloc échoguidé, péridurale, fibroscopie et sonde double lumière sur des modèles 3D issus d’une anatomie humaine numérisée.',
+      en: 'Ultrasound-guided block, epidural, bronchoscopy and double-lumen tube on 3D models from digitised human anatomy.',
     },
   },
   {
@@ -65,13 +65,36 @@ export const GROUPS: { id: RoomId; title: Txt; tagline: Txt }[] = [
     id: 'learn',
     title: { fr: 'Programmes et bibliothèque', en: 'Programmes and library' },
     tagline: {
-      fr: 'Votre maquette officielle (Maroc, France, Québec, Canada, Europe) étape par étape, et les textes de référence.',
-      en: 'Your official programme (Morocco, France, Québec, Canada, Europe) stage by stage, and the reference texts.',
+      fr: 'Les programmes de formation (Maroc, France, Québec, Canada, Europe) tels que nous les avons lus, étape par étape, et les textes de référence. Vérifiez la version en vigueur auprès de votre institut.',
+      en: 'Training programmes (Morocco, France, Québec, Canada, Europe) as we read them, stage by stage, and the reference texts. Check the current version with your institute.',
     },
   },
 ];
 
 export const MODULE_GUIDES: ModuleGuide[] = [
+  {
+    id: 'M16',
+    group: 'learn',
+    title: { fr: 'Médicaments', en: 'Drugs' },
+    purpose: {
+      fr: 'Retrouver, pour chaque médicament du bloc, ce qui est disponible au Maroc puis le RCP : présentation, posologie, délai, dilution, dose maximale et contre-indications, avec la couleur de l’étiquette de seringue.',
+      en: 'Find, for each theatre drug, what is available in Morocco then the product label: presentation, dose, onset, dilution, maximum dose and contraindications, with the syringe-label colour.',
+    },
+    learn: [
+      { fr: 'Connaître les doses et contre-indications des médicaments de l’anesthésie', en: 'Know the doses and contraindications of anaesthesia drugs' },
+      { fr: 'Savoir ce qui est commercialisé au Maroc (liste AMMPS)', en: 'Know what is marketed in Morocco (AMMPS list)' },
+      { fr: 'Calculer la dose cumulée de plusieurs anesthésiques locaux', en: 'Compute the cumulative dose of several local anaesthetics' },
+    ],
+    steps: [
+      { fr: 'Cherchez un médicament ou un mot, puis ouvrez la fiche.', en: 'Search for a drug or a word, then open the card.' },
+      { fr: 'Lisez d’abord « Au Maroc », puis les rubriques du RCP ; « Texte du RCP » montre la phrase exacte.', en: 'Read “Au Maroc” first, then the label sections; “Texte du RCP” shows the exact sentence.' },
+      { fr: 'Ouvrez le calculateur pour additionner lidocaïne, bupivacaïne et ropivacaïne.', en: 'Open the calculator to add up lidocaine, bupivacaine and ropivacaine.' },
+    ],
+    watch: [
+      { fr: 'Le RCP du produit utilisé dans votre service prime.', en: 'The label of the product used in your unit comes first.' },
+      { fr: 'Les repères de la ropivacaïne sont des doses bien tolérées, pas des maximums.', en: 'Ropivacaine figures are well-tolerated doses, not maximums.' },
+    ],
+  },
   {
     id: 'M15',
     group: 'learn',
@@ -338,8 +361,8 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     group: 'procedures',
     title: { fr: 'Échographie (ALR) et hémodynamique', en: 'Ultrasound blocks and haemodynamics' },
     purpose: {
-      fr: 'Relier la sonde d’échographie à l’image en coupe sur une anatomie réelle, et comprendre les boucles pression-volume et les vasopresseurs selon le choc.',
-      en: 'Link the ultrasound probe to the cross-sectional image on real anatomy, and understand pressure-volume loops and vasopressors by type of shock.',
+      fr: 'Relier la sonde d’échographie à l’image en coupe (image illustrative, pas une acquisition réelle), et comprendre les boucles pression-volume et les vasopresseurs selon le choc.',
+      en: 'Link the ultrasound probe to the cross-sectional image (an illustration, not a real acquisition), and understand pressure-volume loops and vasopressors by type of shock.',
     },
     learn: [
       { fr: 'Repères du bloc supraclaviculaire et trajet de l’aiguille dans le plan', en: 'Supraclavicular block landmarks and in-plane needle path' },
@@ -358,8 +381,8 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     group: 'procedures',
     title: { fr: 'Péridurale et rachis', en: 'Epidural and spine' },
     purpose: {
-      fr: 'Réaliser une péridurale lombaire ou thoracique sur un rachis réel : niveau, abord médian ou paramédian, angles et perte de résistance.',
-      en: 'Perform a lumbar or thoracic epidural on a real spine: level, midline or paramedian approach, angles and loss of resistance.',
+      fr: 'Réaliser une péridurale lombaire ou thoracique sur un rachis issu d’une anatomie numérisée : niveau, abord médian ou paramédian et angles. La perte de résistance est affichée, pas ressentie au toucher.',
+      en: 'Perform a lumbar or thoracic epidural on a spine from digitised anatomy: level, midline or paramedian approach and angles. Loss of resistance is shown, not felt.',
     },
     learn: [
       { fr: 'Pourquoi l’angle céphalique diffère entre lombaire et thoracique', en: 'Why the cephalad angle differs between lumbar and thoracic levels' },

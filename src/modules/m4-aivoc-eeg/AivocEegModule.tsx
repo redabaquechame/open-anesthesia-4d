@@ -524,8 +524,8 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
                 className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1"
               >
                 <option value="eleveld">Eleveld (2018)</option>
-                <option value="schnider">Schnider (1998)</option>
-                <option value="marsh">Marsh (1991)</option>
+                <option value="schnider">{L('Schnider (1998), à vérifier', 'Schnider (1998), to verify')}</option>
+                <option value="marsh">{L('Marsh (1991), ke0 à vérifier', 'Marsh (1991), ke0 to verify')}</option>
               </select>
             </label>
             <label>
@@ -535,8 +535,8 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
                 onChange={(e) => setGhostModel(e.target.value as PropofolModelId)}
                 className="w-full mt-0.5 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1"
               >
-                <option value="schnider">Schnider (1998)</option>
-                <option value="marsh">Marsh (1991)</option>
+                <option value="schnider">{L('Schnider (1998), à vérifier', 'Schnider (1998), to verify')}</option>
+                <option value="marsh">{L('Marsh (1991), ke0 à vérifier', 'Marsh (1991), ke0 to verify')}</option>
                 <option value="eleveld">Eleveld (2018)</option>
               </select>
             </label>
@@ -553,7 +553,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
 
           <label className="block">
             <div className="flex justify-between text-[11px]">
-              <span>{L('Rémifentanil — Ce cible (Minto)', 'Remifentanil Target Ce (Minto)')}</span>
+              <span>{L('Rémifentanil — Ce cible (Minto, covariables à vérifier)', 'Remifentanil Target Ce (Minto, covariates to verify)')}</span>
               <span className="font-mono text-purple-300">{remiCeTarget.toFixed(1)} ng/mL</span>
             </div>
             <input type="range" min={0} max={8} step={0.2} value={remiCeTarget}

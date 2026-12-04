@@ -33,6 +33,7 @@ const MODULE_LABEL: Record<AppModuleId, string> = {
   M13: 'Chambre des erreurs',
   M14: 'Cours',
   M15: 'Protocoles',
+  M16: 'Médicaments',
 };
 
 const READING_CLS: Record<string, string> = {
@@ -47,7 +48,9 @@ type StatusFilter = 'all' | 'todo' | 'done';
 
 function loadProgress(): Progress {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Progress;
+    const p: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return {};
+    return Object.fromEntries(Object.entries(p).filter(([, v]) => typeof v === 'string')) as Progress;
   } catch {
     return {};
   }

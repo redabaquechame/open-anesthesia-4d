@@ -64,7 +64,8 @@ export async function createStage(opts: StageOptions): Promise<Stage> {
 
   const canvas = document.createElement('canvas');
   canvas.className = 'block w-full h-full outline-none';
-  canvas.style.touchAction = 'none';
+  // pan-y: a vertical swipe scrolls the page on a phone; horizontal drags and pinches still turn and zoom the model.
+  canvas.style.touchAction = 'pan-y';
   container.appendChild(canvas);
 
   let restoreHandler: (() => void) | null = null;

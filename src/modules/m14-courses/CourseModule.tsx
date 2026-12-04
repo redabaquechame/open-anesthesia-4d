@@ -9,6 +9,8 @@ import { gradeAnswer, loadDeck, saveDeck } from '../../revision/scheduler';
 import { BTN, BTN_OFF, PANE } from '../../revision/QuestionCard';
 import { Catalogue, masteredCount } from './Catalogue';
 import { isVital, LessonView, questionById } from './LessonView';
+import { useRouteItem } from '../../utils/hashRoute';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 
 const TRACK_KEY = 'oa4d.courses.track';
 
@@ -26,10 +28,8 @@ interface Route {
 }
 
 /** « #M14:volatils » opens a course, « #M14:ventilateurs » a lesson. */
-function routeFromHash(): Route {
-  const m = typeof window === 'undefined' ? null : window.location.hash.match(/^#M14:([a-z0-9-]+)$/i);
-  const id = m?.[1];
-  if (!id) return { course: null, lesson: null };
+function routeFromId(id: string | null): Route {
+  if (!id || !/^[a-z0-9-]+$/i.test(id)) return { course: null, lesson: null };
   const owner = courseOfLesson(id);
   if (owner) return { course: owner.id, lesson: id };
   return { course: courseById(id)?.id ?? null, lesson: null };
@@ -37,7 +37,8 @@ function routeFromHash(): Route {
 
 export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCode; onNavigate?: (m: AppModuleId) => void }) {
   const [progress, setProgress] = useState<CourseProgress>(() => loadProgress(storage()?.getItem(COURSE_KEY) ?? null));
-  const [route, setRoute] = useState<Route>(routeFromHash);
+  const [routeId, setRouteId] = useRouteItem('M14');
+  const route = routeFromId(routeId);
   const [track, setTrack] = useState<Track>(() => (storage()?.getItem(TRACK_KEY) === 'MAR' ? 'MAR' : 'IAR'));
   const topRef = useRef<HTMLDivElement | null>(null);
 
@@ -54,7 +55,7 @@ export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCo
   const lesson = course?.lessons.find((l) => l.id === route.lesson);
   const scrollTop = () => topRef.current?.scrollIntoView({ block: 'start' });
   const open = (next: Route) => {
-    setRoute(next);
+    setRouteId(next.lesson ?? next.course);
     scrollTop();
   };
   const update = (f: (p: LessonProgress) => LessonProgress) => {
@@ -89,8 +90,17 @@ export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCo
   const nextLesson = course && lesson ? course.lessons[course.lessons.indexOf(lesson) + 1] : undefined;
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <main className="flex-1 overflow-y-auto">
       <div ref={topRef} className="max-w-3xl mx-auto p-4 space-y-4">
+        {course && (
+          <Breadcrumbs
+            trail={[
+              { label: 'Cours', onClick: () => open({ course: null, lesson: null }) },
+              ...(lesson ? [{ label: course.title, onClick: () => open({ course: course.id, lesson: null }) }] : []),
+            ]}
+            page={lesson ? { module: 'M14', item: lesson.id, label: lesson.title, kind: 'Leçon' } : { module: 'M14', item: course.id, label: course.title, kind: 'Cours' }}
+          />
+        )}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-cyan-300 shrink-0" /> {lesson ? lesson.title : course ? course.title : 'Cursus d’anesthésie-réanimation'}
@@ -143,6 +153,6 @@ export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCo
           />
         )}
       </div>
-    </div>
+    </main>
   );
 }

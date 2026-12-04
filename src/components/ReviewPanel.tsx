@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { BadgeCheck, BookMarked, Flag, Shapes, X } from 'lucide-react';
 import { CLAIM_FR } from '../standards/claimFr';
 import { claimsForModule, statusCounts, type ClaimStatus, type ClinicalClaim } from '../standards/claimRegistry';
@@ -27,19 +27,22 @@ const STATUS_META: Record<ClaimStatus, { label: Record<'fr' | 'en', string>; cls
 const lang = (l: LocaleCode): 'fr' | 'en' => (l.startsWith('fr') ? 'fr' : 'en');
 
 /** The curriculum's claims are loaded only when its screen is open: they stay out of the first download. */
+// Rooms whose claims live outside the core registry (see roomClaims.ts).
+const LAZY_ROOMS = new Set(['M12', 'M14', 'M15', 'M16']);
+
 function useModuleClaims(tab: string) {
-  const [curriculum, setCurriculum] = useState<{ claims: ClinicalClaim[]; fr: typeof CLAIM_FR } | null>(null);
-  const wanted = tab === 'M14';
+  const [curriculum, setCurriculum] = useState<{ tab: string; claims: ClinicalClaim[]; fr: typeof CLAIM_FR } | null>(null);
+  const wanted = LAZY_ROOMS.has(tab);
   useEffect(() => {
     if (!wanted) return;
     let alive = true;
-    void import('../courses/claims').then((m) => alive && setCurriculum({ claims: m.CURRICULUM_CLAIMS, fr: m.ALL_CLAIM_FR }));
+    void import('../standards/roomClaims').then((m) => m.roomClaims(tab)).then((r) => alive && setCurriculum({ tab, ...r }));
     return () => {
       alive = false;
     };
-  }, [wanted]);
+  }, [wanted, tab]);
   const own = useMemo(() => claimsForModule(tab), [tab]);
-  return wanted ? (curriculum ?? { claims: [], fr: CLAIM_FR }) : { claims: own, fr: CLAIM_FR };
+  return wanted ? (curriculum?.tab === tab ? curriculum : { claims: [], fr: CLAIM_FR }) : { claims: own, fr: CLAIM_FR };
 }
 
 export const BETA_NOTICE: Record<LocaleCode, string> = {
@@ -55,12 +58,16 @@ export function ReviewStatusChip({ moduleTab, locale, onOpen }: { moduleTab: str
   const L = lang(locale);
   const DOT: Record<ClaimStatus, string> = { sourced: 'bg-emerald-500', 'from-memory': 'bg-amber-500', illustrative: 'bg-slate-500' };
   const title = (Object.keys(STATUS_META) as ClaimStatus[]).map((s) => `${counts[s]} ${STATUS_META[s].label[L]}`).join(' · ');
+  // WCAG 2.5.3: the spoken name is the visible numbers; what they count is the description.
+  const descId = useId();
   return (
+    <>
+    <span id={descId} className="sr-only">{`${title}. Ouvre la fiabilité de la salle.`}</span>
     <button
       onClick={onOpen}
       className="shrink-0 flex items-center gap-2 px-2 h-6 rounded border border-oa-hairline hover:border-slate-500 text-[10px] font-mono text-slate-300 cursor-pointer"
       title={title}
-      aria-label={title}
+      aria-describedby={descId}
     >
       {(Object.keys(STATUS_META) as ClaimStatus[]).map((s) => (
         <span key={s} className="flex items-center gap-1">
@@ -69,6 +76,7 @@ export function ReviewStatusChip({ moduleTab, locale, onOpen }: { moduleTab: str
         </span>
       ))}
     </button>
+    </>
   );
 }
 

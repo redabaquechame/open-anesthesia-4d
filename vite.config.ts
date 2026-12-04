@@ -21,6 +21,36 @@ function commitId(): string {
   }
 }
 
+/**
+ * Content-Security-Policy for the production build only (dev needs Vite's inline HMR script).
+ * GitHub Pages cannot send headers, so it is a <meta> tag; frame-ancestors is not honoured there.
+ * Everything is served from the site itself: no CDN, no analytics, no remote fonts.
+ * style-src keeps 'unsafe-inline' for the printable sheets opened from Blob URLs (they inherit this policy).
+ */
+const CSP = [
+  "default-src 'self'",
+  // 'wasm-unsafe-eval': three.js decodes the compressed anatomy models (meshopt) with WebAssembly. It allows
+  // compiling WebAssembly only; JavaScript eval stays forbidden.
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join('; ');
+
+const cspPlugin = {
+  name: 'oa-csp',
+  apply: 'build' as const,
+  transformIndexHtml: (html: string) =>
+    html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`),
+};
+
 export default defineConfig({
   // Relative base so the build works on GitHub Pages under /<repo-name>/
   base: './',
@@ -32,6 +62,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    cspPlugin,
     VitePWA({
       // A new version waits until the user taps « Actualiser » in UpdateToast (src/components/UpdateToast.tsx),
       // so a clinical correction is never served silently from an old offline copy. Registration is done in that component.

@@ -4,6 +4,29 @@ import type { LocaleCode } from '../../standards/clinicalStandards';
 import { CLAIMS } from '../../standards/claimRegistry';
 import { SourceList } from '../../components/SourceList';
 import { buildScenario, CHECKS, grade, PASS_SHARE, STATIONS, type Decisions, type StationId } from '../../lesson/roomOfErrors';
+import { parseHash, routeHash } from '../../utils/hashRoute';
+import { StudyBox } from '../../components/StudyBox';
+import { STUDY_BOXES } from '../../standards/courseClaims/maStudies';
+
+/**
+ * The 12 errors of the Laâyoune study (claim ma-amechghal-errors, translated) and the check of this room
+ * that trains each one. The correspondence is the application's reading, shown as such.
+ */
+const STUDY_MAP: { error: string; here: string; fit: 'oui' | 'en partie' | 'non' }[] = [
+  { error: 'Respirateur non branché au secteur', here: 'Secteur et batterie', fit: 'oui' },
+  { error: 'Tuyaux de gaz mal branchés aux prises murales', here: 'Pression du réseau d’O₂ (le branchement lui-même n’est pas testé)', fit: 'en partie' },
+  { error: 'Chute de pression d’air, perte totale de protoxyde', here: 'Pression du réseau d’O₂ (l’air et le protoxyde pas encore)', fit: 'en partie' },
+  { error: 'Bouteille d’O₂ de réserve vide', here: 'Bouteille d’O₂ de secours', fit: 'oui' },
+  { error: 'Fuite sur le circuit principal', here: 'Fuite du gaz frais', fit: 'oui' },
+  { error: 'Ligne de prélèvement des gaz expirés non branchée', here: 'pas encore dans cette salle', fit: 'non' },
+  { error: 'Chaux sodée épuisée', here: 'Absorbeur de CO₂', fit: 'oui' },
+  { error: 'Circuit manuel inadapté (pédiatrique chez l’adulte)', here: 'Insufflateur manuel de secours (la taille n’est pas testée)', fit: 'en partie' },
+  { error: 'Pas d’évacuation des gaz', here: 'Évacuation des gaz (SEGA)', fit: 'oui' },
+  { error: 'Évaporateur d’halogéné vide', here: 'Remplissage et fermeture', fit: 'oui' },
+  { error: 'Pression d’aspiration insuffisante', here: 'Aspiration', fit: 'oui' },
+  { error: 'Aspiration électrique non branchée', here: 'Aspiration', fit: 'oui' },
+];
+const FIT_STYLE = { oui: 'text-emerald-200', 'en partie': 'text-amber-200', non: 'text-rose-200' } as const;
 
 const PANE = 'bg-oa-surface border border-oa-hairline rounded';
 const BTN = 'px-3 py-2 rounded border text-sm transition-colors min-h-11 disabled:opacity-40';
@@ -17,9 +40,10 @@ const MODES: { id: Mode; title: string; text: string }[] = [
   { id: 'exam', title: 'Examen', text: 'Aucun critère ni correction avant la fin, chronomètre affiché. Pour vous tester.' },
 ];
 
-/** Shared rooms: « …#M13:1234 » opens room 1234. */
+/** Shared rooms: « …#/chambre-des-erreurs/1234 » (or the old « #M13:1234 ») opens room 1234. */
 function seedFromHash(): number | null {
-  const m = typeof window === 'undefined' ? null : window.location.hash.match(/^#M13:(\d{1,6})$/i);
+  const r = typeof window === 'undefined' ? null : parseHash();
+  const m = r?.module === 'M13' ? (r.item ?? '').match(/^(\d{1,6})$/) : null;
   return m ? Number(m[1]) : null;
 }
 const randomSeed = () => 1 + Math.floor(Math.random() * 9999);
@@ -62,7 +86,7 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
     setDecisions((d) => (mode !== 'exam' && d[id] !== undefined ? d : { ...d, [id]: ok }));
   };
   const share = async () => {
-    const url = `${window.location.href.split('#')[0]}#M13:${seed}`;
+    const url = `${window.location.href.split('#')[0]}${routeHash('M13', String(seed))}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -76,7 +100,7 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
   const title = (id: string) => CHECKS.find((c) => c.id === id)!.title;
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <main className="flex-1 overflow-y-auto">
       <div ref={topRef} className="max-w-3xl mx-auto p-4 space-y-4">
         <h2 className="text-lg font-semibold text-white inline-flex items-center gap-2">
           <SearchCheck className="w-5 h-5 text-cyan-300" /> Chambre des erreurs
@@ -89,6 +113,28 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
               dont au moins deux qui peuvent tuer. Pour chacun des {CHECKS.length} contrôles, décidez : <strong>conforme</strong> ou{' '}
               <strong>non conforme</strong>.
             </p>
+            <StudyBox title="Une étude marocaine sur la chambre des erreurs (Laâyoune, 2024)" ids={STUDY_BOXES.room}>
+              <details className="mt-2">
+                <summary className="min-h-11 flex items-center cursor-pointer text-slate-200">Les 12 erreurs de l’étude et le contrôle de cette salle qui les entraîne</summary>
+                <table className="mt-1 w-full text-[12px]">
+                  <thead>
+                    <tr className="text-left text-oa-text-dim">
+                      <th className="font-normal py-1 pe-2">Erreur de l’étude</th>
+                      <th className="font-normal py-1">Dans cette salle</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {STUDY_MAP.map((r) => (
+                      <tr key={r.error} className="border-t border-oa-hairline align-top">
+                        <td className="py-1 pe-2">{r.error}</td>
+                        <td className={`py-1 ${FIT_STYLE[r.fit]}`}>{r.fit === 'oui' ? '' : `${r.fit === 'non' ? 'Non' : 'En partie'} : `}{r.here}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-1 text-[12px] text-oa-text-muted">Liste traduite de l’article ; la correspondance avec les contrôles de cette salle est la lecture de l’application.</p>
+              </details>
+            </StudyBox>
             <div className="grid sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Mode">
               {MODES.map((m) => (
                 <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => setMode(m.id)} className={`${BTN} ${mode === m.id ? BTN_ON : BTN_OFF} text-left`}>
@@ -256,6 +302,6 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 }

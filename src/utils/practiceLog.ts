@@ -30,8 +30,21 @@ export function readPractice(): PracticeLog {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { crises: {} };
-    const p = JSON.parse(raw) as PracticeLog;
-    return { ...p, crises: p.crises ?? {} };
+    const p: unknown = JSON.parse(raw);
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return { crises: {} };
+    const o = p as Partial<PracticeLog>;
+    // Keep only well-formed crisis results: a damaged entry must not blank the home page.
+    const crises: Record<string, CrisisResult> = {};
+    if (o.crises && typeof o.crises === 'object') {
+      for (const [id, c] of Object.entries(o.crises)) {
+        if (c && typeof c === 'object' && typeof c.title === 'string' && [c.keyDone, c.keyTotal, c.order, c.runs].every((n) => typeof n === 'number' && Number.isFinite(n))) crises[id] = c;
+      }
+    }
+    return {
+      lastModule: typeof o.lastModule === 'string' ? o.lastModule : undefined,
+      lastAt: typeof o.lastAt === 'string' ? o.lastAt : undefined,
+      crises,
+    };
   } catch {
     return { crises: {} };
   }

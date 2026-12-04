@@ -106,6 +106,8 @@ export interface Debrief {
    * rapid clicks cannot hide a reversed order: audit F03). A completely reversed sequence scores 0.
    */
   orderScore: number;
+  /** Number of pairs compared; 0 means the order cannot be judged (fewer than two key steps of different stages). */
+  orderPairs: number;
   /** Pairs done in the wrong order (earlier-in-guideline id, later id). */
   orderViolations: [string, string][];
   /** Protocol timing errors (premature shock, drug before the right shock, …). */
@@ -144,7 +146,7 @@ export function guidelinePhases(p: CrisisProtocol): string[][] {
   return [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([, g]) => g);
 }
 
-export function orderAgreement(p: CrisisProtocol, log: LogEntry[]): { score: number; violations: [string, string][] } {
+export function orderAgreement(p: CrisisProtocol, log: LogEntry[]): { score: number; pairs: number; violations: [string, string][] } {
   const rank = guidelineRank(p);
   const critical = new Set(p.actions.filter((a) => a.critical).map((a) => a.id));
   // First occurrence of each critical action, by sequence number.
@@ -168,7 +170,8 @@ export function orderAgreement(p: CrisisProtocol, log: LogEntry[]): { score: num
       if (ri < rj) good++;
       else violations.push([first[j].id, first[i].id]);
     }
-  return { score: pairs === 0 ? 1 : good / pairs, violations };
+  // No pair to compare is « not judged », never « perfect »: score 0 and pairs 0, and the screen says so.
+  return { score: pairs === 0 ? 0 : good / pairs, pairs, violations };
 }
 
 export function buildDebrief(p: CrisisProtocol, run: CrisisRun): Debrief {
@@ -178,7 +181,7 @@ export function buildDebrief(p: CrisisProtocol, run: CrisisRun): Debrief {
     .map((a) => ({ id: a.id, tSec: run.done.get(a.id)!, late: a.targetSec !== undefined && run.done.get(a.id)! > a.targetSec }));
   const criticalMissed = critical.filter((a) => !run.done.has(a.id)).map((a) => a.id);
   const distractorsChosen = [...new Set(run.log.filter((l) => l.kind === 'distractor').map((l) => l.id))];
-  const { score, violations } = orderAgreement(p, run.log);
+  const { score, pairs, violations } = orderAgreement(p, run.log);
   const timingIssues = p.timingIssues?.(run.log, run.tSec) ?? [];
-  return { criticalDone, criticalMissed, distractorsChosen, orderScore: score, orderViolations: violations, timingIssues, finalVitals: run.vitals };
+  return { criticalDone, criticalMissed, distractorsChosen, orderScore: score, orderPairs: pairs, orderViolations: violations, timingIssues, finalVitals: run.vitals };
 }
