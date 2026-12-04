@@ -390,7 +390,10 @@ export class WorkstationScene {
     this.shellRims.push(applyFresnelRim(shellMat, { power: 3.2, rimAlpha: 0.4, strength: 0 }));
     const shellBox = (w: number, h: number, d: number, x: number, y: number, z: number) => {
       add(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, 0.1), shellMat), x, y, z);
-      const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.3 }));
+      const boxGeo = new THREE.BoxGeometry(w, h, d);
+      const edges = new THREE.EdgesGeometry(boxGeo);
+      boxGeo.dispose();
+      const wire = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.3 }));
       add(wire, x, y, z);
       this.shellWires.push(wire);
     };
@@ -1440,6 +1443,7 @@ export class WorkstationScene {
     this.flowTubes = [];
     this.sodaLime?.dispose();
     this.sodaLime = null;
+    this.sodaLimeMat?.dispose();
     this.stage?.dispose();
     this.stage = null;
   }

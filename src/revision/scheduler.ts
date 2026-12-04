@@ -71,9 +71,9 @@ export function fromStored(s: StoredCard): Card {
 }
 
 function isDeck(x: unknown): x is Deck {
-  if (!x || typeof x !== 'object') return false;
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return false;
   const d = x as Partial<Deck>;
-  return d.v === 1 && typeof d.cards === 'object' && d.cards !== null && Array.isArray(d.log);
+  return d.v === 1 && typeof d.cards === 'object' && d.cards !== null && !Array.isArray(d.cards) && Array.isArray(d.log);
 }
 
 export function loadDeck(store: KeyValueStore | null): Deck {
@@ -83,11 +83,19 @@ export function loadDeck(store: KeyValueStore | null): Deck {
     if (!raw) return emptyDeck();
     const parsed: unknown = JSON.parse(raw);
     if (!isDeck(parsed)) return emptyDeck();
-    // Drop cards whose dates no longer parse and damaged log lines, rather than crash the screen.
+    // Drop cards whose dates or FSRS numbers no longer parse and damaged log lines, rather than crash the screen.
     for (const [id, c] of Object.entries(parsed.cards)) {
-      if (!c || typeof c !== 'object' || Number.isNaN(new Date(c.due).getTime())) delete parsed.cards[id];
+      const sc = c as Partial<StoredCard> | null;
+      const dueOk = !!sc && typeof sc === 'object' && !Array.isArray(sc) && typeof sc.due === 'string' && !Number.isNaN(new Date(sc.due).getTime());
+      const lastOk = sc?.last_review === undefined || (typeof sc.last_review === 'string' && !Number.isNaN(new Date(sc.last_review).getTime()));
+      const numsOk =
+        !!sc &&
+        [sc.stability, sc.difficulty, sc.scheduled_days, sc.reps, sc.lapses, sc.state].every(
+          (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0,
+        );
+      if (!dueOk || !lastOk || !numsOk) delete parsed.cards[id];
     }
-    parsed.log = parsed.log.filter((e) => e && typeof e === 'object' && typeof e.ok === 'boolean' && !Number.isNaN(new Date(e.t).getTime()));
+    parsed.log = parsed.log.filter((e) => e && typeof e === 'object' && !Array.isArray(e) && typeof e.ok === 'boolean' && !Number.isNaN(new Date(e.t).getTime()));
     return parsed;
   } catch {
     return emptyDeck();

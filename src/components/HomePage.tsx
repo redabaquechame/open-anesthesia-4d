@@ -131,6 +131,51 @@ const ROOM_IMAGE: Record<RoomId, string> = {
 /** Which part of the screenshot to keep when a card crops it (the 3D anatomy for procedures). */
 const ROOM_FOCUS: Partial<Record<RoomId, string>> = { procedures: 'object-left', crisis: 'object-left', tools: 'object-left' };
 
+interface RoomCardProps {
+  room: (typeof GROUPS)[number];
+  mods: (typeof MODULE_GUIDES)[number][];
+  big?: boolean;
+  base: string;
+  T: (x: { fr: string; en: string }) => string;
+  onOpen: (id: AppModuleId) => void;
+}
+
+function RoomCard({ room, mods, big = false, base, T, onOpen }: RoomCardProps) {
+  return (
+    <article className={`group bg-oa-surface border border-oa-hairline rounded overflow-hidden flex flex-col hover:border-oa-border-strong transition-colors ${big ? 'md:col-span-2' : ''}`}>
+      <button onClick={() => onOpen(mods[0].id)} className={`text-start cursor-pointer flex flex-col ${big ? '' : 'flex-1'}`} aria-label={T(room.title)}>
+        {/* Small cards let the picture take the spare height, so a card beside the large one has no empty band. */}
+        <div className={`relative overflow-hidden bg-black ${big ? 'aspect-[16/9]' : 'flex-1 min-h-[180px]'}`}>
+          <img
+            src={`${base}${ROOM_IMAGE[room.id]}`}
+            alt=""
+            loading={big ? 'eager' : 'lazy'}
+            decoding="async"
+            className={`absolute inset-0 w-full h-full object-cover ${ROOM_FOCUS[room.id] ?? 'object-center'} opacity-90 group-hover:opacity-100 group-hover:scale-[1.015] transition duration-500`}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-oa-surface to-transparent" />
+        </div>
+      </button>
+      <div className={`p-4 pt-2 flex flex-col gap-2 ${big ? 'flex-1' : ''}`}>
+        <h3 className={`font-semibold text-oa-text ${big ? 'text-xl' : 'text-base'}`}>{T(room.title)}</h3>
+        <p className="text-sm text-oa-text-dim">{T(room.tagline)}</p>
+        <ul className="mt-auto pt-1 flex flex-wrap gap-1.5">
+          {mods.map((m) => (
+            <li key={m.id}>
+              <button
+                onClick={() => onOpen(m.id)}
+                className="px-2.5 py-1 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-xs text-slate-200 cursor-pointer"
+              >
+                {T(m.title)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  );
+}
+
 /**
  * Landing page. Shows the product first (live 3D, real screenshots), then the five rooms,
  * then why it can be trusted. No module codes, no per-module bookkeeping.
@@ -166,40 +211,6 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
   })).filter((r) => r.mods.length > 0);
   const [featured, ...others] = rooms;
   const otherProgrammes = PROGRAMMES.filter((p) => p.region !== 'ma');
-
-  const RoomCard = ({ room, mods, big = false }: (typeof rooms)[number] & { big?: boolean }) => (
-    <article className={`group bg-oa-surface border border-oa-hairline rounded overflow-hidden flex flex-col hover:border-oa-border-strong transition-colors ${big ? 'md:col-span-2' : ''}`}>
-      <button onClick={() => onOpen(mods[0].id)} className={`text-start cursor-pointer flex flex-col ${big ? '' : 'flex-1'}`} aria-label={T(room.title)}>
-        {/* Small cards let the picture take the spare height, so a card beside the large one has no empty band. */}
-        <div className={`relative overflow-hidden bg-black ${big ? 'aspect-[16/9]' : 'flex-1 min-h-[180px]'}`}>
-          <img
-            src={`${base}${ROOM_IMAGE[room.id]}`}
-            alt=""
-            loading={big ? 'eager' : 'lazy'}
-            decoding="async"
-            className={`absolute inset-0 w-full h-full object-cover ${ROOM_FOCUS[room.id] ?? 'object-center'} opacity-90 group-hover:opacity-100 group-hover:scale-[1.015] transition duration-500`}
-          />
-          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-oa-surface to-transparent" />
-        </div>
-      </button>
-      <div className={`p-4 pt-2 flex flex-col gap-2 ${big ? 'flex-1' : ''}`}>
-        <h3 className={`font-semibold text-oa-text ${big ? 'text-xl' : 'text-base'}`}>{T(room.title)}</h3>
-        <p className="text-sm text-oa-text-dim">{T(room.tagline)}</p>
-        <ul className="mt-auto pt-1 flex flex-wrap gap-1.5">
-          {mods.map((m) => (
-            <li key={m.id}>
-              <button
-                onClick={() => onOpen(m.id)}
-                className="px-2.5 py-1 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-xs text-slate-200 cursor-pointer"
-              >
-                {T(m.title)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </article>
-  );
 
   return (
     <main className="flex-1 w-full text-slate-200">
@@ -249,7 +260,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
               {L('Urgences du bloc', 'OR emergencies')}
             </button>
           </div>
-          <p className="mt-10 text-[11px] text-oa-text-muted">
+          <p className="hidden lg:block mt-10 text-[11px] text-oa-text-muted">
             {L('Ci-contre : arbre bronchique humain réel (BodyParts3D), celui du module de fibroscopie.', 'Shown: a real human bronchial tree (BodyParts3D), the one used in the bronchoscopy module.')}
           </p>
         </div>
@@ -341,9 +352,9 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
           <h2 className="text-2xl font-semibold text-white">{L('Cinq salles', 'Five rooms')}</h2>
           <p className="mt-1 text-sm text-oa-text-dim">{L('Choisissez où commencer. Chaque écran s’ouvre sur son mode d’emploi.', 'Pick where to start. Every screen opens with a short guide.')}</p>
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {featured && <RoomCard {...featured} big />}
+            {featured && <RoomCard {...featured} big base={base} T={T} onOpen={onOpen} />}
             {others.map((r) => (
-              <RoomCard key={r.room.id} {...r} />
+              <RoomCard key={r.room.id} {...r} base={base} T={T} onOpen={onOpen} />
             ))}
           </div>
         </section>

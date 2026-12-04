@@ -125,6 +125,7 @@ export class UltrasoundSimulator {
   labels: Uint8Array;
   private labelKey: Int16Array;
   private echo: Float32Array;
+  private beamAtten: Float32Array;
   private image: ImageData;
   private tmpA = new THREE.Vector3();
   private tmpB = new THREE.Vector3();
@@ -137,6 +138,7 @@ export class UltrasoundSimulator {
     this.labels = new Uint8Array(cols * rows);
     this.labelKey = new Int16Array(cols * rows);
     this.echo = new Float32Array(cols * rows);
+    this.beamAtten = new Float32Array(cols * rows);
     this.image = new ImageData(cols, rows);
   }
 
@@ -283,6 +285,7 @@ export class UltrasoundSimulator {
           prev = t;
         }
         this.pixelWorld(frame, c, r, s, this.world);
+        this.beamAtten[i] = intensity;
         echo[i] += intensity * ac.scatter * 0.02 * speckle(this.world) * tgc;
         intensity *= Math.pow(10, -(2 * ac.att * f * (dz * 100)) / 10);
         tgc *= tgcPerRow;
@@ -330,11 +333,13 @@ export class UltrasoundSimulator {
         const c = Math.floor(((u + half) / s.widthM) * cols);
         const r = Math.floor(d / dz);
         if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
-        const amp = 0.25 * beam * (0.12 + 0.88 * angleFactor);
-        vis = Math.max(vis, beam * (0.12 + 0.88 * angleFactor));
+        const idx = r * cols + c;
+        const atten = this.beamAtten[idx];
+        const amp = 0.25 * beam * (0.12 + 0.88 * angleFactor) * atten;
+        vis = Math.max(vis, beam * (0.12 + 0.88 * angleFactor) * atten);
         const tgcHere = Math.pow(tgcPerRow, r);
-        echo[r * cols + c] += amp * tgcHere;
-        // Reverberation "comet tail" below a bright shaft.
+        echo[idx] += amp * tgcHere;
+        // Reverberation "comet tail" below a bright shaft (attenuated by acoustic shadow above).
         for (let q = 1; q <= 3; q++) {
           const rr = r + q * 3;
           if (rr < rows) echo[rr * cols + c] += amp * Math.pow(0.3, q) * Math.pow(tgcPerRow, rr);

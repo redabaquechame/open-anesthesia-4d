@@ -514,6 +514,14 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
               <option key={av.id} value={idx}>{avatarText(av, idx)}</option>
             ))}
           </select>
+          {(avatar.id === 'bariatric' || avatar.id === 'pediatric') && primaryModel !== 'eleveld' && (
+            <p className="text-[11px] rounded border border-amber-400/40 bg-amber-400/10 px-2 py-1 text-amber-200">
+              {L(
+                'Attention : chez cet avatar (obésité sévère ou enfant), seul le modèle d’Eleveld (2018) est validé sur ces extrêmes ; Schnider et Marsh restent affichés à titre comparatif.',
+                'Caution: for this avatar (severe obesity or child), only Eleveld (2018) is validated across these extremes; Schnider and Marsh are shown for comparison only.'
+              )}
+            </p>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <label>

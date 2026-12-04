@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { RefreshCw, X } from 'lucide-react';
 
@@ -7,29 +7,53 @@ import { RefreshCw, X } from 'lucide-react';
  *
  * The offline copy (service worker) can keep serving an older build after a deploy. For a teaching
  * tool whose content gets clinical corrections, the user is told as soon as a newer version is
- * downloaded, and one tap installs it and reloads. The app also checks for a new version every hour
- * while it stays open, so a tab left open on a ward PC does not stay on an old build for days.
+ * downloaded, and one tap installs it and reloads. The app checks every hour, and immediately on
+ * network reconnect or tab visibility (throttled), so a ward device does not stay stale.
  */
 const CHECK_EVERY_MS = 60 * 60 * 1000;
+const MIN_RESUME_GAP_MS = 60 * 1000;
 /** « Plus tard » only snoozes: a correction may fix a dose, so the toast comes back until it is installed. */
 const SNOOZE_MS = 30 * 60 * 1000;
 
 export function UpdateToast({ fr }: { fr: boolean }) {
   const [snoozed, setSnoozed] = useState(false);
+  const regRef = useRef<ServiceWorkerRegistration | null>(null);
+  const lastCheckRef = useRef(0);
+
   useEffect(() => {
     if (!snoozed) return;
     const t = window.setTimeout(() => setSnoozed(false), SNOOZE_MS);
     return () => window.clearTimeout(t);
   }, [snoozed]);
+
+  useEffect(() => {
+    const check = () => {
+      const reg = regRef.current;
+      if (!reg || !navigator.onLine) return;
+      const now = Date.now();
+      if (now - lastCheckRef.current < MIN_RESUME_GAP_MS) return;
+      lastCheckRef.current = now;
+      void reg.update();
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'visible') check();
+    };
+    const timer = window.setInterval(check, CHECK_EVERY_MS);
+    window.addEventListener('online', check);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('online', check);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
-      if (!reg) return;
-      window.setInterval(() => {
-        if (navigator.onLine) void reg.update();
-      }, CHECK_EVERY_MS);
+      if (reg) regRef.current = reg;
     },
   });
 

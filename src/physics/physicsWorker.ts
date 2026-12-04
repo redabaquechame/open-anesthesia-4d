@@ -29,8 +29,15 @@ const loop = new CircuitLoop();
 let currentParams: MachineAndPatientParams | null = null;
 let timerId: ReturnType<typeof setInterval> | null = null;
 
+function stopLoop(): void {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
 function startLoop(): void {
-  if (timerId !== null) clearInterval(timerId);
+  stopLoop();
   let last = performance.now();
   // Look at the clock about every 20 ms; the step size never changes (see CircuitLoop).
   timerId = setInterval(() => {
@@ -59,6 +66,8 @@ ctx.onmessage = (event) => {
       break;
     case 'SET_PAUSED':
       loop.clock.paused = msg.paused;
+      if (msg.paused) stopLoop();
+      else if (currentParams && timerId === null) startLoop();
       break;
     case 'RESET':
       loop.reset();

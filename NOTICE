@@ -1,0 +1,39 @@
+Open Anesthesia 4D
+Copyright 2026 Open Anesthesia 4D Contributors
+
+This product includes software developed for Open Anesthesia 4D under the
+Apache License, Version 2.0 (see `LICENSE`).
+
+1. Application Source Code
+--------------------------
+The application source code written for Open Anesthesia 4D is licensed under
+the Apache License, Version 2.0 (`LICENSE`).
+
+2. 3D Anatomy Assets (`public/models/anatomy/`)
+-----------------------------------------------
+The anatomical GLB meshes in `public/models/anatomy/` are derived from
+BodyParts3D (© The Database Center for Life Science — DBCLS) and are licensed
+separately under **CC BY-SA 2.1 JP** (while respecting DBCLS CC BY 4.0 notices;
+see `public/models/anatomy/LICENSE.md`).
+Citation: Mitsuhashi N et al., Nucleic Acids Res. 2009;37:D782-5,
+doi:10.1093/nar/gkn613.
+
+3. Bundled Typography
+---------------------
+IBM Plex Sans and IBM Plex Mono (`@fontsource/ibm-plex-sans`,
+`@fontsource/ibm-plex-mono`) are licensed under the SIL Open Font License 1.1.
+
+4. Cited Clinical Guidelines, Regulatory Labels, and Literature
+---------------------------------------------------------------
+Clinical guidelines, crisis protocols, regulatory drug labels, and published
+studies referenced in the application (including CC BY-NC-SA, CC BY-NC-ND, and
+institutional/society publications such as AoA QRH, WHO, DAS 2025, SFAR, HAS,
+AMMPS, SMAAR, CNGOF, ESAIC, EMHG, and ASRA) are summarized and cited only. They
+remain subject to their respective authors' and publishers' copyright and
+licence terms and are not sublicensed under the Apache License 2.0. See
+`THIRD_PARTY_NOTICES.md` for details.
+
+5. Medical Disclaimer
+---------------------
+Educational digital simulator only — not a medical device. Not cleared or
+intended for patient care, diagnosis, or clinical dosing decisions.

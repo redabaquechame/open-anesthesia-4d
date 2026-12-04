@@ -33,7 +33,7 @@ export const CICO: CrisisProtocol = {
       claimId: 'm9-das-plans',
     },
     { id: 'planC', label: { fr: 'Plan C : dernière tentative de ventilation au masque', en: 'Plan C: final attempt at facemask ventilation' }, detail: { fr: 'Si efficace : réveiller le patient.', en: 'If it works: wake the patient.' }, critical: true, phase: 3, claimId: 'm9-das-plans' },
-    { id: 'paralysis', label: { fr: 'S’assurer d’une curarisation complète', en: 'Ensure full neuromuscular block' }, critical: true, claimId: 'm9-das-plans' },
+    { id: 'paralysis', label: { fr: 'S’assurer d’une curarisation complète', en: 'Ensure full neuromuscular block' }, critical: true, phase: 3, claimId: 'm9-das-plans' },
     { id: 'declareCico', label: { fr: 'Déclarer « intubation impossible, oxygénation impossible »', en: 'Declare "cannot intubate, cannot oxygenate"' }, critical: true, phase: 4, claimId: 'm9-das-plans' },
     {
       id: 'fona',

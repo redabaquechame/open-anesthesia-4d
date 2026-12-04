@@ -14,6 +14,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 
 export const CORRECTIONS: Correction[] = [
   {
+    date: '2026-12-04',
+    modules: ['M1_M2', 'M3', 'M4', 'M8', 'M9', 'M10', 'M16'],
+    what: 'Calculateur d’anesthésiques locaux : la ropivacaïne en infiltration n’avait pas de plafond en milligrammes (jusqu’à 600 mg à 200 kg) ; plafond de 200 mg de la revue de 2018 ; rappels sourcés grossesse et sujet âgé. Jeûne : une prise de la veille au soir était comptée comme du jour même. Dantrolène : la dose répétée est aussi plafonnée à 300 mg (EMHG). Fentanyl : la dose courante (1 à 7 µg/kg) s’affiche avant la forte dose (20 à 100 µg/kg). Ventilation unipulmonaire (M8) : l’équation du shunt minimisait l’hypoxémie (en apnée, PaO₂ restait à 45 mmHg) ; corrigée, l’écart avec l’essai de référence est publié. Ballon manuel vide : le patient ne peut plus y inspirer de gaz. Consommation d’agent (M3) : volume de vapeur FGF × d/(1 − d) ; la CAM affichée ajoute le protoxyde d’azote. Schnider (M4) : la masse maigre de James ne s’effondre plus chez l’obèse sévère.',
+  },
+  {
     date: '2026-12-03',
     modules: ['M1_M2'],
     what: 'Appareil : les deux poumons dessinés à côté de la machine représentaient les deux compartiments du modèle ; lors d’un bronchospasme, un seul semblait gêné, comme une atteinte d’un seul côté. Ils sont remplacés par un poumon test sur la pièce en Y, qui se remplit avec le volume du poumon simulé ; le bronchospasme se lit sur les courbes.',

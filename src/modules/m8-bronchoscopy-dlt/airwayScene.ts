@@ -70,29 +70,41 @@ function buildRoute(map: AirwayMapJson, side: 'left' | 'right'): Route {
 }
 
 export async function createAirwayScene(container: HTMLElement, scopeContainer: HTMLElement): Promise<AirwayScene> {
-  const [map, anatomy, stage] = await Promise.all([
-    fetch(anatomyUrl('airway-map.json')).then((r) => {
-      if (!r.ok) throw new Error('airway-map.json');
-      return r.json() as Promise<AirwayMapJson>;
-    }),
-    loadAnatomy('airway.glb'),
-    createStage({
-      container,
-      background: '#050913',
-      fov: 32,
-      near: 0.005,
-      far: 5,
-      home: { position: [0.02, -0.02, 0.36], target: [0.004, -0.045, -0.012] },
-      presets: {
-        front: { position: [0.02, -0.02, 0.36], target: [0.004, -0.045, -0.012] },
-        carina: { position: [0.06, -0.01, 0.13], target: [0.004, -0.055, -0.012] },
-        left: { position: [0.34, -0.03, -0.02], target: [0.004, -0.05, -0.012] },
-      },
-      controls: { minDistance: 0.05, maxDistance: 1.2 },
-      bloom: { strength: 0.25, radius: 0.5, threshold: 0.85 },
-      envIntensity: 0.6,
-    }),
-  ]);
+  const disposeOnError: (() => void)[] = [];
+  let map: AirwayMapJson;
+  let anatomy: THREE.Group;
+  let stage: Stage;
+  try {
+    [map, anatomy, stage] = await Promise.all([
+      fetch(anatomyUrl('airway-map.json')).then((r) => {
+        if (!r.ok) throw new Error('airway-map.json');
+        return r.json() as Promise<AirwayMapJson>;
+      }),
+      loadAnatomy('airway.glb'),
+      createStage({
+        container,
+        background: '#050913',
+        fov: 32,
+        near: 0.005,
+        far: 5,
+        home: { position: [0.02, -0.02, 0.36], target: [0.004, -0.045, -0.012] },
+        presets: {
+          front: { position: [0.02, -0.02, 0.36], target: [0.004, -0.045, -0.012] },
+          carina: { position: [0.06, -0.01, 0.13], target: [0.004, -0.055, -0.012] },
+          left: { position: [0.34, -0.03, -0.02], target: [0.004, -0.05, -0.012] },
+        },
+        controls: { minDistance: 0.05, maxDistance: 1.2 },
+        bloom: { strength: 0.25, radius: 0.5, threshold: 0.85 },
+        envIntensity: 0.6,
+      }).then((s) => {
+        disposeOnError.push(() => s.dispose());
+        return s;
+      }),
+    ]);
+  } catch (err) {
+    for (const fn of disposeOnError) fn();
+    throw err;
+  }
   const scope = new BronchoscopeView(scopeContainer, stage.tier === 'LOW');
   const totalHull = Object.values(map.lobeHullVolume).reduce((a, b) => a + b, 0);
   const lobeShare = Object.fromEntries(Object.entries(map.lobeHullVolume).map(([k, v]) => [k, v / totalHull])) as Record<Lobe, number>;
@@ -406,6 +418,8 @@ export async function createAirwayScene(container: HTMLElement, scopeContainer: 
         });
       }
       disposeTube();
+      limbMat.dispose();
+      clearCuffMat.dispose();
       scopeLine.geometry.dispose();
       scope.dispose();
       stage.dispose();

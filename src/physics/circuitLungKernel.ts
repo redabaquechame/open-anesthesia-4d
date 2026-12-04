@@ -388,18 +388,26 @@ export class CircuitLungKernel {
       };
 
       if (spont) {
-        // Spontaneous breathing through the bag + APL valve.
-        const tInCycle = this.cycleT;
-        const pmus = isInsp ? SPONT_PMUS_PEAK * Math.sin((Math.PI * tInCycle) / Ti) : 0;
         const turbineCpap = drive === 'turbine';
-        // Bag + APL baseline is not true CPAP: pressure sags as the patient draws from the bag.
-        const pb = disconnected ? 0 : turbineCpap ? p.aplCmH2O : p.aplCmH2O * 0.85;
-        const k = disconnected ? 0 : turbineCpap ? 0.5 : 6;
-        const sumG = 1 / R1 + 1 / R2;
-        const q = ((pb + pmus - E1) / R1 + (pb + pmus - E2) / R2) / (1 + k * sumG);
-        paw = pb - k * q;
-        q1 = (paw + pmus - E1) / R1;
-        q2 = (paw + pmus - E2) / R2;
+        if (isInsp && !disconnected && !turbineCpap && reservoir <= 0 && !entrains) {
+          // Empty bag: nothing left in the reservoir for the patient to draw in during inspiration.
+          const qEq = (E2 - E1) / (R1 + R2);
+          q1 = qEq;
+          q2 = -qEq;
+          paw = E1 + R1 * q1;
+        } else {
+          // Spontaneous breathing through the bag + APL valve.
+          const tInCycle = this.cycleT;
+          const pmus = isInsp ? SPONT_PMUS_PEAK * Math.sin((Math.PI * tInCycle) / Ti) : 0;
+          // Bag + APL baseline is not true CPAP: pressure sags as the patient draws from the bag.
+          const pb = disconnected ? 0 : turbineCpap ? p.aplCmH2O : p.aplCmH2O * 0.85;
+          const k = disconnected ? 0 : turbineCpap ? 0.5 : 6;
+          const sumG = 1 / R1 + 1 / R2;
+          const q = ((pb + pmus - E1) / R1 + (pb + pmus - E2) / R2) / (1 + k * sumG);
+          paw = pb - k * q;
+          q1 = (paw + pmus - E1) / R1;
+          q2 = (paw + pmus - E2) / R2;
+        }
       } else if (disconnected) {
         pressureSource(0);
         paw = 0.3; // machine still sees a little FGF back-pressure

@@ -31,6 +31,8 @@ export function runNavigationChecks(check: Check) {
     ['diprivan', 'M16', 'propofol'],
     ['last', 'M15', 'last'],
     ['txa', 'M16', 'tranexamique'],
+    ['dantrolène', 'M15', 'mh'],
+    ['intralipid', 'M15', 'last'],
   ];
   const miss = expect.filter(([q, m, id]) => !search(q, 5).some((e) => e.module === m && (e.item ?? '').includes(id)));
   const top = (q: string) => search(q, 3).map((e) => e.item).join('/');

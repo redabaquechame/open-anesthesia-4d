@@ -149,6 +149,23 @@ const ENUMS: Partial<Record<keyof MachineAndPatientParams, readonly string[]>> =
   ventMode: ['VCV', 'PCV', 'MANUAL_APL_SPONT'],
   o2Source: ['pipeline', 'concentrator'],
 };
+const NUMERIC_BOUNDS: Partial<Record<keyof MachineAndPatientParams, [number, number]>> = {
+  fgfO2Lpm: [0, 15],
+  fgfAirLpm: [0, 15],
+  fgfN2OLpm: [0, 12],
+  vaporizerDialPct: [0, 8],
+  vtMl: [50, 1500],
+  rrBpm: [4, 60],
+  ieExpiratoryPart: [0.5, 6],
+  peepSetCmH2O: [0, 25],
+  pcvPinspCmH2O: [5, 50],
+  aplCmH2O: [0, 70],
+  resistanceCmH2OPerLps: [2, 80],
+  complianceMlPerCmH2O: [10, 120],
+  bronchospasmHeterogeneity: [0, 1],
+  metabolicVO2MlMin: [50, 800],
+  metabolicVCO2MlMin: [40, 700],
+};
 function decodeHashState(): Partial<MachineAndPatientParams> | null {
   try {
     if (!window.location.hash.startsWith('#state=')) return null;
@@ -163,7 +180,10 @@ function decodeHashState(): Partial<MachineAndPatientParams> | null {
       } else if (ENUMS[k]) {
         if (typeof v === 'string' && ENUMS[k]!.includes(v)) out[k] = v;
       } else if (typeof def === 'number') {
-        if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 10000) out[k] = v;
+        const bounds = NUMERIC_BOUNDS[k];
+        const min = bounds ? bounds[0] : 0;
+        const max = bounds ? bounds[1] : 10000;
+        if (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max) out[k] = v;
       } else if (typeof def === 'boolean' && typeof v === 'boolean') out[k] = v;
     }
     if (typeof src.freshGasCompensation === 'boolean') out.freshGasCompensation = src.freshGasCompensation;
@@ -264,18 +284,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Escape closes the machine dialogs (checklists, share, evidence).
+  // Escape closes the machine dialogs and top-bar popovers.
   useEffect(() => {
-    if (!showChecklist && !showQrModal && !showEvidence) return;
+    if (!showChecklist && !showQrModal && !showEvidence && !showModMenu && !showSettings) return;
     const onEsc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       setShowChecklist(false);
       setShowQrModal(false);
       setShowEvidence(false);
+      setShowModMenu(false);
+      setShowSettings(false);
     };
     window.addEventListener('keydown', onEsc);
     return () => window.removeEventListener('keydown', onEsc);
-  }, [showChecklist, showQrModal, showEvidence]);
+  }, [showChecklist, showQrModal, showEvidence, showModMenu, showSettings]);
 
   // The physics only matters on the machine screen: pause it elsewhere and while the tab is hidden,
   // so the app does not redraw 50 times a second on a drug card or in the background.
@@ -435,14 +457,14 @@ export default function App() {
     <div lang="fr" className={`min-h-screen flex flex-col bg-oa-canvas text-slate-100 ${isM1 ? '' : 'pb-16 md:pb-0'}`}>
       <UpdateToast fr={fr} />
       {/* Persistent educational safety notice (project rule: keep the disclaimer) */}
-      <div className="bg-oa-canvas border-b border-amber-500/20 px-3 h-6 text-[10.5px] text-amber-200/85 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
+      <div className="bg-oa-canvas border-b border-amber-500/20 px-3 min-h-6 py-1 leading-snug text-[11px] text-amber-200/90 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
           <ShieldAlert className="w-3 h-3 shrink-0 text-amber-400" />
-          <span className="truncate">{t('eduDisclaimer')}</span>
-          <span className="hidden lg:inline text-amber-300/70 truncate">• {BETA_NOTICE[locale]}</span>
+          <span>{t('eduDisclaimer')}</span>
+          <span className="text-amber-300/80">• {BETA_NOTICE[locale]}</span>
         </div>
         <span className="hidden md:inline font-mono text-[10px] text-slate-500 shrink-0">
-          {L('Apache-2.0 • sans compte • hors ligne', 'Apache-2.0 • no login • offline')}
+          {L('Code Apache-2.0 • contenus tiers sous leurs licences • hors ligne', 'Apache-2.0 code • third-party content under respective licences • offline')}
         </span>
       </div>
 
@@ -490,7 +512,7 @@ export default function App() {
             {showModMenu && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowModMenu(false)} />
-                <div role="menu" className="absolute z-50 mt-1 start-0 w-[min(92vw,560px)] max-h-[75vh] overflow-y-auto bg-oa-surface border border-oa-border-strong rounded shadow-2xl p-2 grid sm:grid-cols-2 gap-x-3 gap-y-2">
+                <div role="menu" className="absolute z-50 mt-1 start-0 w-[min(92vw,560px)] max-h-[calc(100dvh-7rem)] overflow-y-auto bg-oa-surface border border-oa-border-strong rounded shadow-2xl p-2 grid sm:grid-cols-2 gap-x-3 gap-y-2">
                   {GROUPS.map((g) => {
                     const items = MODULES_META.filter((m) => MODULE_GUIDES.find((x) => x.id === m.id)?.group === g.id);
                     if (!items.length) return null;
@@ -1184,8 +1206,9 @@ export default function App() {
                       <span className="text-[10px] text-slate-400">Contenance gravée (L)</span>
                       <input
                         type="number"
+                        min={0}
                         value={cylSizeL}
-                        onChange={(e) => setCylSizeL(Number(e.target.value) || 0)}
+                        onChange={(e) => setCylSizeL(Math.max(0, Number(e.target.value) || 0))}
                         className="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded px-2 py-1"
                       />
                     </label>
@@ -1193,8 +1216,9 @@ export default function App() {
                       <span className="text-[10px] text-slate-400">Pression au manomètre (bar)</span>
                       <input
                         type="number"
+                        min={0}
                         value={cylBar}
-                        onChange={(e) => setCylBar(Number(e.target.value) || 0)}
+                        onChange={(e) => setCylBar(Math.max(0, Number(e.target.value) || 0))}
                         className="w-full mt-0.5 bg-slate-950 border border-slate-700 rounded px-2 py-1"
                       />
                     </label>

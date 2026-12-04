@@ -529,7 +529,7 @@
       {
         "label": "PaO2, deux poumons",
         "expected": 231,
-        "got": 232,
+        "got": 228,
         "unit": "mmHg",
         "low": 171,
         "high": 291,
@@ -538,11 +538,11 @@
       {
         "label": "PaO2 à 30 min d’un seul poumon",
         "expected": 202,
-        "got": 187,
+        "got": 102,
         "unit": "mmHg",
         "low": 120,
         "high": 284,
-        "pass": true
+        "pass": false
       }
     ]
   },

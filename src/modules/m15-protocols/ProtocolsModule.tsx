@@ -4,7 +4,7 @@
  * dose and local note keeps its claim and source; nothing clinical is written here.
  * « Dans mon service »: the learner's unit protocol, stored on the device only.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Dumbbell, Printer, Search } from 'lucide-react';
 import type { LocaleCode } from '../../standards/clinicalStandards';
 import type { AppModuleId } from '../../standards/programmeTypes';
@@ -68,6 +68,7 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
     <main className="flex-1 w-full max-w-[900px] mx-auto px-4 py-6 text-slate-200">
       {openRoutine ? (
         <RoutineSheetView
+          key={openRoutine.id}
           s={openRoutine}
           onBack={() => setOpenId(null)}
           onPractice={(m) => {
@@ -146,7 +147,7 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
           </p>
         </>
       ) : (
-        <Sheet p={open} onBack={() => setOpenId(null)} onDrill={() => { requestCrisis(open.id); onNavigate?.('M9'); }} />
+        <Sheet key={open.id} p={open} onBack={() => setOpenId(null)} onDrill={() => { requestCrisis(open.id); onNavigate?.('M9'); }} />
       )}
     </main>
   );
@@ -154,25 +155,39 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
 
 function MyUnitNote({ id }: { id: string }) {
   const [mine, setMine] = useState(() => readMine(id));
+  const [saveError, setSaveError] = useState(false);
+  useEffect(() => {
+    setMine(readMine(id));
+    setSaveError(false);
+  }, [id]);
   const save = (v: string) => {
     setMine(v);
     try {
       localStorage.setItem(MY_KEY(id), v);
+      setSaveError(false);
     } catch {
-      /* storage unavailable: the note stays for this visit only */
+      setSaveError(true);
     }
   };
   return (
     <section className="mt-5">
       <h2 className="text-lg font-semibold text-white">Dans mon service</h2>
-      <p className="text-[12px] text-oa-text-muted">Recopiez ici ce que dit le protocole de votre service (où est le matériel, qui appeler, ce qui diffère). Enregistré sur cet appareil seulement.</p>
+      <p className="text-[12px] text-oa-text-muted print:hidden">Recopiez ici ce que dit le protocole de votre service (où est le matériel, qui appeler, ce qui diffère). Enregistré sur cet appareil seulement.</p>
       <textarea
         value={mine}
         onChange={(e) => save(e.target.value)}
         rows={4}
-        className="mt-2 w-full bg-oa-surface border border-oa-hairline rounded p-2 text-sm text-white"
+        className="mt-2 w-full bg-oa-surface border border-oa-hairline rounded p-2 text-sm text-white print:hidden"
         placeholder="Ex. : chariot d’urgence en salle 3 ; appeler le 1234 ; notre fiche utilise…"
       />
+      <div className="hidden print:block mt-2 whitespace-pre-wrap text-sm border border-slate-400 rounded p-2">
+        {mine || 'Aucune note locale enregistrée.'}
+      </div>
+      {saveError && (
+        <p role="status" className="mt-1.5 text-[12px] text-amber-200 print:hidden">
+          Stockage local indisponible (navigation privée ou quota plein) : cette note ne sera pas conservée après fermeture.
+        </p>
+      )}
     </section>
   );
 }
@@ -197,6 +212,9 @@ function RoutineSheetView({ s, onBack, onPractice }: { s: RoutineSheet; onBack: 
       </div>
       <h1 className="mt-4 text-2xl font-semibold text-white">{s.title}</h1>
       <p className="mt-1 text-sm text-oa-text-dim">{s.when}</p>
+      <p role="note" className="mt-3 rounded border border-amber-400/50 bg-amber-400/10 px-2.5 py-1.5 text-[12px] font-medium text-amber-100">
+        Brouillon IA · 0 relecture clinique · Suivez toujours le protocole écrit et validé de votre service.
+      </p>
       {s.sections.map((sec) => (
         <section key={sec.title} className="mt-5">
           <h2 className={`text-lg font-semibold ${sec.title.startsWith('Au Maroc') ? 'text-amber-200' : 'text-white'}`}>{sec.title}</h2>
@@ -268,6 +286,9 @@ function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; 
       </div>
 
       <h1 className="mt-4 text-2xl font-semibold text-white">{p.title.fr}</h1>
+      <p role="note" className="mt-3 rounded border border-amber-400/50 bg-amber-400/10 px-2.5 py-1.5 text-[12px] font-medium text-amber-100">
+        Brouillon IA · 0 relecture clinique · Suivez toujours le protocole écrit et validé de votre service.
+      </p>
 
       {notes.length > 0 && (
         <section className="mt-4 space-y-2">

@@ -111,6 +111,9 @@ export const DRUG_CARDS: DrugCard[] = [
   {
     id: 'fentanyl', name: 'Fentanyl', iso: OPIOID,
     ma: [{ resource: AMMPS, startsWith: 'Morphiniques injectables' }, { resource: FES, startsWith: 'Rachianesthésie' }],
+    compare: {
+      text: 'Deux schémas d’induction figurent dans le RCP : l’anesthésie balancée et la neuroleptanalgésie (1 - 7 µg/kg en IV directe) et l’anesthésie-analgésie (20 - 100 µg/kg en IV directe lente). Ne confondez pas les deux. Sur le délai, le RCP indique à la fois 30 secondes et 2 à 3 minutes pour 1 à 2 µg/kg.',
+    },
   },
   {
     id: 'morphine', name: 'Morphine', iso: OPIOID,
@@ -181,6 +184,9 @@ export const DRUG_CARDS: DrugCard[] = [
     id: 'adrenaline', name: 'Adrénaline', iso: ADRENALINE,
     ma: [{ resource: AMMPS, startsWith: 'Vasopresseurs et antiarythmique' }, { resource: FES, startsWith: 'Choc anaphylactique (p. 19)' }, { resource: FES, startsWith: 'Bradycardie au bloc' }],
     practice: { module: 'M9', label: 'Crises du bloc' },
+    compare: {
+      text: 'Plusieurs concentrations coexistent selon l’indication : ampoule pure à 1 mg/mL (1 mL) pour l’arrêt cardiaque, solution diluée (1 mg dans 9 mL de NaCl 0,9 %, soit 0,1 mg) pour le choc anaphylactique, et seringue très diluée (10 µg/ml) pour la bradycardie sur la fiche de Fès. Attention au risque d’erreur d’un facteur dix ou cent entre seringues : vérifiez toujours l’étiquette et la dilution avant injection.',
+    },
   },
   {
     id: 'amiodarone', name: 'Amiodarone',

@@ -5,7 +5,7 @@ import { CLAIMS } from '../../standards/claimRegistry';
 import { EVIDENCE_REGISTRY } from '../../evidence/evidenceRegistry';
 import type { ScoreDef, Txt } from './preopTypes';
 import { CASES, FASTING, SCORES } from './preopScores';
-import { answeredCount, bandForPicks, itemCorrect, scoreTotal } from './preopMath';
+import { answeredCount, bandForPicks, earliestInduction, itemCorrect, scoreTotal } from './preopMath';
 
 /** ASA physical status is a classification (I–VI, + « E » for emergency), not a points score:
  *  show the class, never a number or « +n » next to the options. Other scores show their total. */
@@ -146,6 +146,7 @@ export function PreopModule({ locale }: { locale: LocaleCode }) {
   const [caseAnswers, setCaseAnswers] = useState<Answers>({});
   const [checked, setChecked] = useState(false);
   const [lastIntake, setLastIntake] = useState<Record<string, string>>({});
+  const [lastIntakeDay, setLastIntakeDay] = useState<Record<string, -1 | 0>>({});
   const [population, setPopulation] = useState<'adult' | 'child'>('adult');
 
   const kase = CASES.find((c) => c.id === caseId);
@@ -167,22 +168,29 @@ export function PreopModule({ locale }: { locale: LocaleCode }) {
     return { right, total };
   }, [kase, caseAnswers]);
 
-  // Fasting: earliest induction time = max(last intake + hours).
+  // Fasting: earliest induction time = max(last intake + hours), with explicit Yesterday/Today day selector.
   const fastingRules = FASTING.filter((f) => f.population === 'both' || f.population === population);
-  const earliest = useMemo(() => {
-    let best: Date | null = null;
-    for (const r of fastingRules) {
-      const v = lastIntake[r.id];
-      if (!v) continue;
-      const [h, m] = v.split(':').map(Number);
-      const d = new Date();
-      d.setHours(h, m, 0, 0);
-      const ready = new Date(d.getTime() + r.hours * 3600e3);
-      if (!best || ready > best) best = ready;
-    }
-    return best;
-  }, [lastIntake, fastingRules]);
-  const earliestText = earliest ? earliest.toLocaleTimeString(fr ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '—';
+  const nowForFasting = new Date();
+  const earliest = useMemo(
+    () =>
+      earliestInduction(
+        fastingRules.map((r) => ({ time: lastIntake[r.id] ?? '', dayOffset: lastIntakeDay[r.id] ?? 0, hours: r.hours })),
+        nowForFasting
+      ),
+    [lastIntake, lastIntakeDay, fastingRules]
+  );
+  const hasFutureTodayIntake = fastingRules.some((r) => {
+    const v = lastIntake[r.id];
+    if (!v || (lastIntakeDay[r.id] ?? 0) !== 0) return false;
+    const [h, m] = v.split(':').map(Number);
+    if (!Number.isFinite(h) || !Number.isFinite(m)) return false;
+    return h * 60 + m > nowForFasting.getHours() * 60 + nowForFasting.getMinutes();
+  });
+  const dayLabel = (d: -1 | 0 | 1 | 2) =>
+    d === -1 ? L('Hier ', 'Yesterday ') : d === 0 ? L('Aujourd’hui ', 'Today ') : d === 1 ? L('Demain ', 'Tomorrow ') : L('Dans 2 j ', '+2d ');
+  const earliestText = earliest
+    ? `${dayLabel(earliest.dayDiff)}${earliest.ready.toLocaleTimeString(fr ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}`
+    : '—';
 
   // Workbench: the scores of the current mode, then fasting.
   const benchScores = tab === 'cases' ? (kase ? caseScores : []) : SCORES;
@@ -359,24 +367,54 @@ export function PreopModule({ locale }: { locale: LocaleCode }) {
                       {r.note && <span className="block text-[10px] text-slate-500">{T(r.note)}</span>}
                       {c?.source && <span className="block text-[10px] text-slate-600">{c.source}</span>}
                     </span>
-                    <input
-                      type="time"
-                      value={lastIntake[r.id] ?? ''}
-                      onChange={(e) => setLastIntake((s) => ({ ...s, [r.id]: e.target.value }))}
-                      className="oa-num bg-oa-raised border border-oa-hairline rounded px-1 py-0.5 text-slate-100 shrink-0"
-                    />
+                    <div className="flex items-center gap-1 shrink-0">
+                      <div className="inline-flex rounded border border-oa-hairline overflow-hidden text-[11px]" role="group" aria-label={L('Jour de la prise', 'Intake day')}>
+                        {([-1, 0] as const).map((off) => {
+                          const activeDay = (lastIntakeDay[r.id] ?? 0) === off;
+                          return (
+                            <button
+                              key={off}
+                              type="button"
+                              onClick={() => setLastIntakeDay((s) => ({ ...s, [r.id]: off }))}
+                              className={`px-1.5 py-1 cursor-pointer ${activeDay ? 'bg-slate-200 text-oa-canvas font-semibold' : 'bg-oa-raised text-slate-300 hover:bg-oa-hover'}`}
+                            >
+                              {off === -1 ? L('Hier', 'Yest.') : L('Auj.', 'Today')}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <input
+                        type="time"
+                        value={lastIntake[r.id] ?? ''}
+                        onChange={(e) => setLastIntake((s) => ({ ...s, [r.id]: e.target.value }))}
+                        className="oa-num bg-oa-raised border border-oa-hairline rounded px-1 py-0.5 text-slate-100 shrink-0"
+                      />
+                    </div>
                   </label>
                 );
               })}
+              {hasFutureTodayIntake && (
+                <p className={`${ROW} text-amber-200 bg-amber-400/10`}>
+                  {L(
+                    'Attention : une prise marquée « Aujourd’hui » est postérieure à l’heure actuelle — cochez « Hier » si la prise a eu lieu la veille.',
+                    'Warning: an intake marked "Today" is after the current clock time — select "Yest." if it occurred yesterday.'
+                  )}
+                </p>
+              )}
               <div className={`${ROW} flex items-baseline justify-between gap-3`}>
                 <span className="font-semibold text-slate-200">{L('Induction possible à partir de', 'Earliest induction time')}</span>
-                <span className="oa-num text-3xl text-white" dir="ltr">{earliestText}</span>
+                <span className="oa-num text-2xl sm:text-3xl text-white" dir="ltr">{earliestText}</span>
               </div>
               <p className={`${ROW} text-slate-400`}>
-                {L(
-                  'Champ d’application : adulte, chirurgie programmée, sans facteur de vidange gastrique retardée (consensus international 2026). Ce consensus laisse chaque établissement fixer son protocole pour les liquides clairs (jusqu’à 2 h, ou plus libéral). Diabète, gastroparésie, insuffisance rénale terminale, agonistes du GLP-1, grossesse, reflux sévère, urgence : règles spécifiques, décision au cas par cas. Exercice sur cas fictifs : ce n’est pas une consigne pour un patient.',
-                  'Scope: adult, elective surgery, no factor delaying gastric emptying (2026 international consensus). The consensus lets each institution set its clear-liquid protocol (until 2 h, or more liberal). Diabetes, gastroparesis, end-stage kidney disease, GLP-1 agonists, pregnancy, severe reflux, emergencies: specific rules, case-by-case decision. Exercise on fictional cases: not an instruction for a patient.'
-                )}
+                {population === 'child'
+                  ? L(
+                      'Champ d’application : enfant, chirurgie programmée, sans facteur de vidange gastrique retardée (ESAIC 2022 : liquides clairs 1 h, lait maternel 3 h, lait infantile 4 h ; solides 6 h selon l’ESA 2011). Exercice sur cas fictifs : ce n’est pas une consigne pour un patient.',
+                      'Scope: child, elective surgery, no factor delaying gastric emptying (ESAIC 2022: clear fluids 1 h, breast milk 3 h, formula 4 h; solids 6 h per ESA 2011). Exercise on fictional cases: not an instruction for a patient.'
+                    )
+                  : L(
+                      'Champ d’application : adulte, chirurgie programmée, sans facteur de vidange gastrique retardée (consensus international 2026). Ce consensus laisse chaque établissement fixer son protocole pour les liquides clairs (jusqu’à 2 h, ou plus libéral). Diabète, gastroparésie, insuffisance rénale terminale, agonistes du GLP-1, grossesse, reflux sévère, urgence : règles spécifiques, décision au cas par cas. Exercice sur cas fictifs : ce n’est pas une consigne pour un patient.',
+                      'Scope: adult, elective surgery, no factor delaying gastric emptying (2026 international consensus). The consensus lets each institution set its clear-liquid protocol (until 2 h, or more liberal). Diabetes, gastroparesis, end-stage kidney disease, GLP-1 agonists, pregnancy, severe reflux, emergencies: specific rules, case-by-case decision. Exercise on fictional cases: not an instruction for a patient.'
+                    )}
               </p>
             </div>
           )}

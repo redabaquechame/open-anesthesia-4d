@@ -70,4 +70,12 @@ export function runAirwayChecks(check: Check) {
 
   const s = D.severinghausS(26.8);
   check('M8 Severinghaus S(26.8 mmHg) ≈ 0.5', Math.abs(s - 0.5) < 0.01, s.toFixed(3));
+
+  const apneaVt = ev({ depthCm: D.brodskyDepthCm(170), vtMl: 0, rr: 12, fio2: 1 });
+  const apneaRr = ev({ depthCm: D.brodskyDepthCm(170), vtMl: 450, rr: 0, fio2: 1 });
+  check(
+    'M8 complete apnea (Vt=0 or RR=0) gives PaO2 0 and SaO2 0 (Berggren 1 - s)',
+    apneaVt.gas.pao2 === 0 && apneaVt.gas.sao2 === 0 && apneaRr.gas.pao2 === 0 && apneaRr.gas.sao2 === 0,
+    `Vt=0: ${apneaVt.gas.pao2.toFixed(1)} mmHg / ${(apneaVt.gas.sao2 * 100).toFixed(1)} %; RR=0: ${apneaRr.gas.pao2.toFixed(1)} mmHg`
+  );
 }

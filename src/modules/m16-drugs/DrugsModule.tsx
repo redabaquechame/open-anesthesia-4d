@@ -8,6 +8,7 @@ import { ArrowLeft, Calculator, Dumbbell, Printer, Search } from 'lucide-react';
 import type { LocaleCode } from '../../standards/clinicalStandards';
 import type { AppModuleId } from '../../standards/programmeTypes';
 import { ALL_CLAIM_FR } from '../../standards/allClaims';
+import { frDate } from '../../standards/provenance';
 import { resolveLine } from '../../standards/sheetLine';
 import { DRUG_CARDS, DRUG_GROUPS, rcpLines, type DrugCard } from './drugCards';
 import { LocalAnaestheticCalculator } from './LocalAnaestheticCalculator';
@@ -61,7 +62,7 @@ export function DrugsModule({ locale, onNavigate }: { locale: LocaleCode; onNavi
   return (
     <main className="flex-1 w-full max-w-[900px] mx-auto px-4 py-6 text-slate-200">
       {open ? (
-        <CardView d={open} onBack={() => setOpenId(null)} onPractice={(m) => onNavigate?.(m)} />
+        <CardView key={open.id} d={open} onBack={() => setOpenId(null)} onPractice={(m) => onNavigate?.(m)} />
       ) : (
         <>
           <h1 className="text-2xl font-semibold text-white">Médicaments</h1>
@@ -151,6 +152,9 @@ function CardView({ d, onBack, onPractice }: { d: DrugCard; onBack: () => void; 
       </div>
       <h1 className="mt-4 text-2xl font-semibold text-white">{d.name}</h1>
       <IsoStrip d={d} />
+      <p role="note" className="mt-3 rounded border border-amber-400/50 bg-amber-400/10 px-2.5 py-1.5 text-[12px] font-medium text-amber-100">
+        Brouillon IA · 0 relecture clinique · Vérifier le poids de référence (poids réel, idéal ou maigre selon la molécule) et la notice du flacon avant toute administration.
+      </p>
 
       <section className="mt-5">
         <h2 className="text-lg font-semibold text-amber-200">Au Maroc</h2>
@@ -175,7 +179,12 @@ function CardView({ d, onBack, onPractice }: { d: DrugCard; onBack: () => void; 
               const quote = ALL_CLAIM_FR[id]?.note;
               const url = r.source.match(URL_RE)?.[0];
               // One source line per label: the section is already in the quote.
-              const label = r.source.replace(URL_RE, '').replace(/RCP § [\d.]+/, 'RCP').replace(/, § [\d.]+/, '').replace(/,\s*\(opened[^)]*\)/, ' (consulté le 3 décembre 2026)').trim();
+              const label = r.source
+                .replace(URL_RE, '')
+                .replace(/RCP § [\d.]+/, 'RCP')
+                .replace(/, § [\d.]+/, '')
+                .replace(/,\s*\(opened\s+(\d{4}-\d{2}-\d{2})\)/, (_m, dt: string) => ` (consulté le ${frDate(dt)})`)
+                .trim();
               sources.set(label, url);
               return (
                 <li key={id} className="text-sm border-s-2 border-oa-hairline ps-3">

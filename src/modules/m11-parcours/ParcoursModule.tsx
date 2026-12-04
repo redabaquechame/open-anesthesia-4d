@@ -56,12 +56,12 @@ function loadProgress(): Progress {
   }
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
 function printPortfolio(p: Programme, progress: Progress) {
   const total = p.stages.reduce((n, s) => n + s.items.length, 0);
   const done = p.stages.reduce((n, s) => n + s.items.filter((i) => progress[i.id]).length, 0);
-  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Portfolio — ${esc(p.label)}</title>
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';"><title>Portfolio — ${esc(p.label)}</title>
 <style>body{font:13px/1.45 system-ui,sans-serif;max-width:820px;margin:24px auto;color:#111}h1{font-size:20px}h2{font-size:15px;margin-top:20px;border-bottom:1px solid #ccc}
 li{margin:3px 0}.ok{color:#0a7a3a}.no{color:#999}small{color:#555}</style></head><body>
 <h1>Portfolio de compétences — ${esc(p.label)}</h1>

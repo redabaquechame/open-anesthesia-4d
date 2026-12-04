@@ -59,7 +59,7 @@ export const MH: CrisisProtocol = {
       critical: false,
       phase: 3,
       repeatable: true,
-      dose: { perKg: 1, unit: 'mg', route: { fr: 'IVD (Dantrium)', en: 'IV push (Dantrium)' } },
+      dose: { perKg: 1, max: 300, unit: 'mg', route: { fr: 'IVD (Dantrium)', en: 'IV push (Dantrium)' } },
       claimId: 'm9-fr-hm-ac',
     },
     {

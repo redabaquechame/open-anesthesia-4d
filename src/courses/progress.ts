@@ -31,11 +31,38 @@ export interface CourseProgress {
 
 export const emptyProgress = (): CourseProgress => ({ v: 1, lessons: {} });
 
+function isBoolRecord(x: unknown): x is Record<string, boolean> {
+  return !!x && typeof x === 'object' && !Array.isArray(x) && Object.values(x).every((v) => typeof v === 'boolean');
+}
+
+function isMasteryEntry(x: unknown): x is { answers: Record<string, boolean>; at: string } {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return false;
+  const m = x as { answers?: unknown; at?: unknown };
+  return isBoolRecord(m.answers) && typeof m.at === 'string';
+}
+
 export function loadProgress(raw: string | null): CourseProgress {
   if (!raw) return emptyProgress();
   try {
-    const p = JSON.parse(raw) as CourseProgress;
-    return p && p.v === 1 && typeof p.lessons === 'object' && p.lessons !== null ? p : emptyProgress();
+    const p = JSON.parse(raw) as Partial<CourseProgress>;
+    if (!p || typeof p !== 'object' || Array.isArray(p) || p.v !== 1 || !p.lessons || typeof p.lessons !== 'object' || Array.isArray(p.lessons)) {
+      return emptyProgress();
+    }
+    const lessons: Record<string, LessonProgress> = {};
+    for (const [id, entry] of Object.entries(p.lessons)) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const lp = entry as LessonProgress;
+      lessons[id] = {
+        ...(isBoolRecord(lp.pretest) ? { pretest: lp.pretest } : {}),
+        ...(isMasteryEntry(lp.mastery) ? { mastery: lp.mastery } : {}),
+        ...(isMasteryEntry(lp.firstMastery) ? { firstMastery: lp.firstMastery } : {}),
+        ...(typeof lp.streak === 'number' && Number.isFinite(lp.streak) && lp.streak >= 0 ? { streak: lp.streak } : {}),
+        ...(typeof lp.unaidedStreak === 'number' && Number.isFinite(lp.unaidedStreak) && lp.unaidedStreak >= 0 ? { unaidedStreak: lp.unaidedStreak } : {}),
+        ...(typeof lp.exercisesDone === 'boolean' ? { exercisesDone: lp.exercisesDone } : {}),
+        ...(typeof lp.labDone === 'boolean' ? { labDone: lp.labDone } : {}),
+      };
+    }
+    return { v: 1, lessons };
   } catch {
     return emptyProgress();
   }

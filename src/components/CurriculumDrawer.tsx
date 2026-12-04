@@ -43,7 +43,7 @@ export function CurriculumDrawer({ locale, onClose }: { locale: LocaleCode; onCl
               )}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-white cursor-pointer">
+          <button onClick={onClose} aria-label={L('Fermer', 'Close')} className="text-slate-400 hover:text-white cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>

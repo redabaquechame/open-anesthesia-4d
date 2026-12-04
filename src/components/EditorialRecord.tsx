@@ -24,8 +24,10 @@ interface Props {
 const DEFAULT_SCOPE = 'Formation uniquement. Avant tout geste, suivez la loi marocaine, le protocole écrit de votre service et la notice du produit utilisé.';
 
 export function EditorialRecord({ claimIds, moduleTab, page, applicability = DEFAULT_SCOPE }: Props) {
-  const r = pageRecord(claimIds, BUILD_DATE);
+  const today = new Date().toISOString().slice(0, 10);
+  const r = pageRecord(claimIds, today);
   const s = PAGE_STATUS[r.status];
+  const staleBuild = Number.isFinite(Date.parse(BUILD_DATE)) && Date.parse(today) - Date.parse(BUILD_DATE) > 180 * 86400_000;
   const fixes = CORRECTIONS.filter((c) => c.modules.includes(moduleTab));
   const [sent, setSent] = useState<string>('');
   const ctx = { moduleTab, locale: 'fr-FR', page };
@@ -38,6 +40,11 @@ export function EditorialRecord({ claimIds, moduleTab, page, applicability = DEF
         <span>Version du {fmtDate(BUILD_DATE)}</span>
       </div>
       <p className="mt-1">{s.detail}</p>
+      {staleBuild && (
+        <p role="note" className="mt-1.5 rounded border border-amber-400/40 bg-amber-400/10 px-2 py-1 text-amber-200">
+          Copie hors ligne ancienne (&gt; 6 mois) : connectez-vous pour vérifier les corrections cliniques.
+        </p>
+      )}
       <details className="mt-2">
         <summary className="min-h-11 flex items-center cursor-pointer text-slate-200">Fiche de la page : rédaction, sources, corrections</summary>
         <dl className="mt-1 grid gap-x-3 gap-y-1.5 sm:grid-cols-[10rem_1fr]">

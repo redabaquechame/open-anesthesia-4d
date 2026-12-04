@@ -23,17 +23,22 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id'];
 
 /** Everything this app keeps on the device (localStorage, sessionStorage, IndexedDB). */
-const LOCAL_PREFIXES = ['oa4d.', 'oa.'];
+const LOCAL_PREFIXES = ['oa4d.', 'oa4d-', 'oa.'];
 const XAPI_DB = 'open-anesthesia-4d-xapi';
 
 function clearLocalData(): number {
   let n = 0;
-  for (const store of [localStorage, sessionStorage]) {
-    for (const k of Object.keys(store)) {
-      if (LOCAL_PREFIXES.some((p) => k.startsWith(p))) {
-        store.removeItem(k);
-        n++;
+  for (const getStore of [() => localStorage, () => sessionStorage]) {
+    try {
+      const store = getStore();
+      for (const k of Object.keys(store)) {
+        if (LOCAL_PREFIXES.some((p) => k.startsWith(p))) {
+          store.removeItem(k);
+          n++;
+        }
       }
+    } catch {
+      /* storage blocked */
     }
   }
   try {
@@ -187,8 +192,7 @@ export function TrustPages() {
             </p>
             <h3 className={H}>Licences</h3>
             <p>
-              Code : licence Apache 2.0. Anatomie 3D : BodyParts3D (DBCLS), CC BY-SA 2.1 JP et CC BY 4.0. Les textes officiels restent la propriété
-              de leurs auteurs : ils sont résumés, cités brièvement et liés, jamais reproduits. Aucun logo d’institution n’est utilisé sans accord.
+              Code applicatif : licence Apache 2.0 (voir <code className="text-xs">LICENSE</code> et <code className="text-xs">NOTICE</code>). Anatomie 3D : BodyParts3D (DBCLS), CC BY-SA 2.1 JP et CC BY 4.0 (séparée du code). Polices IBM Plex : SIL OFL 1.1. Les recommandations et notices officielles (QRH, OMS, DAS 2025, SFAR, HAS, AMMPS, SMAAR, sociétés savantes) restent la propriété de leurs auteurs sous leurs licences propres (y compris non commerciales / sans modification pour certaines) et ne sont pas sous-licenciées sous Apache 2.0 : elles sont résumées, citées et liées (voir <code className="text-xs">THIRD_PARTY_NOTICES.md</code>). Aucun logo ni habillage de fabricant ou d’institution n’est reproduit.
             </p>
             <p className="text-[12px] text-oa-text-muted">Gratuit, sans compte, utilisable hors ligne.</p>
           </>

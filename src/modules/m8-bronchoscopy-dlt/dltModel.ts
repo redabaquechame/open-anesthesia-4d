@@ -15,7 +15,7 @@
  * - airway landmarks come from the BodyParts3D specimen (airway-map.json) or from the Benumof averages;
  * - cuff length 15 mm, tracheal-lumen opening 15 mm above the cuff, cuff wall compliance, airway resistance,
  *   lung compliance, baseline shunt, gravity and HPV weights, lumen sizes (VERIFY) are illustrative;
- * - gas exchange: alveolar gas equation + shunt (Berggren form) + Fick: CaO2 = Cc'O2 − Qs/Qt · VO2/Q.
+ * - gas exchange: alveolar gas equation + shunt (Berggren form) + Fick: CaO2 = Cc'O2 − [s / (1 − s)] · VO2 / (10 · Qt).
  */
 import { INTEGRATED_PATIENT, type PatientState } from '../../patient/patientState';
 import type { Lobe } from './airwayGeometry';
@@ -134,9 +134,9 @@ export const severinghausS = (po2: number) => (po2 <= 0 ? 0 : 1 / (23400 / (po2 
 export const o2Content = (hb: number, po2: number) => 1.34 * hb * severinghausS(po2) + 0.003 * po2;
 /** Inverse of o2Content by bisection. */
 export function po2FromContent(hb: number, c: number): number {
-  let lo = 0.5;
+  if (c <= 0) return 0;
+  let lo = 0;
   let hi = 800;
-  if (c <= o2Content(hb, lo)) return lo;
   if (c >= o2Content(hb, hi)) return hi;
   for (let i = 0; i < 60; i++) {
     const mid = (lo + hi) / 2;
@@ -356,8 +356,8 @@ export function evaluateDlt(inp: DltInputs, spec: SpecimenMeasures, lobeShare: R
   // Mechanics (VCV, square flow, I:E 1:2). Total compliance 50 mL/cmH2O (illustrative).
   const cTotal = 50;
   const ventC = LOBE_LIST.reduce((acc, l) => acc + (lobes[l].ventilated ? cTotal * lobeShare[l] * lobes[l].patency : 0), 0);
-  const ti = 60 / inp.rr / 3;
-  const flow = inp.vtMl / 1000 / ti;
+  const ti = inp.rr > 0 ? 60 / inp.rr / 3 : 1;
+  const flow = inp.rr > 0 ? inp.vtMl / 1000 / ti : 0;
   const usedLumens = (['tracheal', 'bronchial'] as Lumen[]).filter((x) => open(x) && LOBE_LIST.some((l) => lobes[l].ventilated && lobes[l].from.includes(x)));
   const lumenDeltaP = usedLumens.length
     ? Math.min(
@@ -402,11 +402,12 @@ export function evaluateDlt(inp: DltInputs, spec: SpecimenMeasures, lobeShare: R
   const pAO2 = Math.max(0, inp.fio2 * (pb - 47) - paco2 / 0.8);
   const base = 0.05;
   let exchanging = 0;
-  for (const l of LOBE_LIST) if (lobes[l].ventilated && deliveredVt > 0) exchanging += lobes[l].perfusion * lobes[l].patency;
+  for (const l of LOBE_LIST) if (lobes[l].ventilated && deliveredVt > 0 && inp.rr > 0) exchanging += lobes[l].perfusion * lobes[l].patency;
   const shunt = 1 - (1 - base) * exchanging;
   const { hb, vo2MlMin: vo2, cardiacOutputLpm: qt } = INTEGRATED_PATIENT;
   const ccO2 = o2Content(hb, pAO2);
-  const caO2 = ccO2 - shunt * (vo2 / (qt * 10));
+  // Berggren shunt + Fick equation: CaO2 = Cc'O2 - [s / (1 - s)] * [VO2 / (10 * Qt)].
+  const caO2 = shunt >= 0.999 ? 0 : Math.max(0, ccO2 - (shunt / (1 - shunt)) * (vo2 / (qt * 10)));
   const pao2 = po2FromContent(hb, caO2);
 
   const sideMain = inp.side === 'left' ? lm.leftMain : lm.rul[0];
