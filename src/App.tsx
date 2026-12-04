@@ -53,6 +53,7 @@ import { ClinicalStepper } from './components/ClinicalStepper';
 import { UpdateToast } from './components/UpdateToast';
 import { MobileDock } from './components/MobileDock';
 import { AppTabBar } from './components/AppTabBar';
+import { ErrorBoundary } from './components/ErrorBoundary';
 // The search index holds every drug, sheet and lesson title: loaded only when the search opens.
 const SearchDialog = lazy(() => import('./components/search/SearchDialog'));
 import { GROUPS, MODULE_GUIDES } from './standards/moduleGuides';
@@ -137,11 +138,34 @@ const FAULT_KEYS: { key: keyof MachineAndPatientParams['faults']; fr: string; en
   { key: 'o2FlushActive', fr: 'By-pass d’O₂ (flush) actif', en: 'O2 Flush Active (45 L/min)' },
 ];
 
+/**
+ * A shared setup (« #state=… ») is untrusted: keep only known keys with the right type, finite numbers
+ * in a sane range and known choices, so a damaged or old link can neither crash M1 nor feed NaN to the physics.
+ */
+const ENUMS: Partial<Record<keyof MachineAndPatientParams, readonly string[]>> = {
+  driveType: Object.keys(DRIVE_LABELS),
+  ventMode: ['VCV', 'PCV', 'MANUAL_APL_SPONT'],
+  o2Source: ['pipeline', 'concentrator'],
+};
 function decodeHashState(): Partial<MachineAndPatientParams> | null {
   try {
     if (!window.location.hash.startsWith('#state=')) return null;
-    const raw = decodeURIComponent(window.location.hash.slice(7));
-    return JSON.parse(atob(raw)) as Partial<MachineAndPatientParams>;
+    const raw: unknown = JSON.parse(atob(decodeURIComponent(window.location.hash.slice(7))));
+    if (!raw || typeof raw !== 'object') return null;
+    const src = raw as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const [k, def] of Object.entries(DEFAULT_PARAMS) as [keyof MachineAndPatientParams, unknown][]) {
+      const v = src[k];
+      if (k === 'faults') {
+        if (v && typeof v === 'object') out.faults = Object.fromEntries(Object.entries(v).filter(([f, b]) => f in DEFAULT_PARAMS.faults && typeof b === 'boolean'));
+      } else if (ENUMS[k]) {
+        if (typeof v === 'string' && ENUMS[k]!.includes(v)) out[k] = v;
+      } else if (typeof def === 'number') {
+        if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 10000) out[k] = v;
+      } else if (typeof def === 'boolean' && typeof v === 'boolean') out[k] = v;
+    }
+    if (typeof src.freshGasCompensation === 'boolean') out.freshGasCompensation = src.freshGasCompensation;
+    return out as Partial<MachineAndPatientParams>;
   } catch {
     return null;
   }
@@ -276,7 +300,12 @@ export default function App() {
     if (activeModule !== 'M1_M2' || !viewportRef.current) return;
     let ws: WorkstationScene | null = null;
     let cancelled = false;
-    void import('./modules/m1-workstation/WorkstationScene').then(({ WorkstationScene: Scene }) => {
+    void import('./modules/m1-workstation/WorkstationScene').catch(() => {
+      setGpuBadge('3D non chargée : vérifiez la connexion puis rechargez');
+      return null;
+    }).then((mod) => {
+      if (!mod) return;
+      const Scene = mod.WorkstationScene;
       if (cancelled || !viewportRef.current) return;
       const scene = new Scene(viewportRef.current);
       ws = scene;
@@ -401,7 +430,7 @@ export default function App() {
           <div className="relative min-w-0">
             <button
               onClick={() => { setShowModMenu((s) => !s); setShowSettings(false); }}
-              className="h-8 max-w-[62vw] sm:max-w-none px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center gap-2 text-xs text-slate-100 cursor-pointer"
+              className="h-8 max-w-full px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center gap-2 text-xs text-slate-100 cursor-pointer"
               aria-expanded={showModMenu}
               aria-haspopup="menu"
             >
@@ -421,7 +450,7 @@ export default function App() {
                       </>
                     );
                   })()}
-                  <span className="truncate">{fr ? MODULES_META.find((m) => m.id === activeModule)?.titleFr : MODULES_META.find((m) => m.id === activeModule)?.titleEn}</span>
+                  <span className="truncate min-w-0">{fr ? MODULES_META.find((m) => m.id === activeModule)?.titleFr : MODULES_META.find((m) => m.id === activeModule)?.titleEn}</span>
                 </>
               )}
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -482,7 +511,7 @@ export default function App() {
 
           <button
             onClick={() => { setShowSearch(true); setShowModMenu(false); setShowSettings(false); }}
-            className="h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
+            className="shrink-0 h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
             aria-label="Chercher (Ctrl + K)"
             title="Chercher (Ctrl + K)"
           >
@@ -493,7 +522,7 @@ export default function App() {
 
           <button
             onClick={() => setShowEvidence(true)}
-            className="h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
+            className="shrink-0 h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
             title={L('Sources et équations', 'Evidence and equations')}
           >
             <BookOpen className="w-3.5 h-3.5" />
@@ -501,7 +530,7 @@ export default function App() {
           </button>
 
           {/* Settings and tools popover */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => { setShowSettings((s) => !s); setShowModMenu(false); }}
               className="w-8 h-8 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center justify-center cursor-pointer"
@@ -1044,13 +1073,17 @@ export default function App() {
           />
         </main>
       ) : (
-        <ModuleRouter activeModule={activeModule} locale={locale} onNavigate={(m) => goTo(m)} />
+        <ErrorBoundary scope="room" resetKey={activeModule}>
+          <ModuleRouter activeModule={activeModule} locale={locale} onNavigate={(m) => goTo(m)} />
+        </ErrorBoundary>
       )}
       {!isM1 && <AppTabBar active={activeModule} onGo={(m) => goTo(m)} onSearch={() => setShowSearch(true)} />}
       {showSearch && (
+        <ErrorBoundary scope="room" silent resetKey={String(showSearch)}>
         <Suspense fallback={null}>
           <SearchDialog onClose={() => setShowSearch(false)} onOpen={(m, item) => goTo(m as ModuleId, item)} />
         </Suspense>
+        </ErrorBoundary>
       )}
 
       {/* SLIDE-OVER: SFAR FOSO / ASA / Mapleson Drawer */}

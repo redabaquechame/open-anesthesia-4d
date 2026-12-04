@@ -105,8 +105,10 @@ export function runCrisisPreopChecks(check: Check) {
   for (const p of CRISES) {
     let run = startRun(p);
     for (const id of modelSequence(p)) run = doAction(p, run, id);
-    const s = orderAgreement(p, run.log).score;
-    check(`M9 ${p.id}: reference sequence scores 100 % for order`, s === 1, `${Math.round(s * 100)} %`);
+    const { score: s, pairs } = orderAgreement(p, run.log);
+    // A crisis whose key steps all belong to one stage has no order to judge: the debrief says « non évaluable ».
+    const oneStage = new Set(p.actions.filter((a) => a.critical).map((a) => a.phase)).size === 1;
+    check(`M9 ${p.id}: reference sequence scores 100 % for order (or not judged if one stage)`, oneStage ? pairs === 0 : s === 1, oneStage ? 'one stage: not judged' : `${Math.round(s * 100)} %`);
   }
   {
     const p = CRISES.find((c) => c.id === 'last')!;

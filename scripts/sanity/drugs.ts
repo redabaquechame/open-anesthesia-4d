@@ -8,7 +8,7 @@ import { resolveLine } from '../../src/standards/sheetLine';
 import { OFFICIAL_RESOURCES } from '../../src/standards/officialResources';
 import { DRUG_CLAIMS } from '../../src/standards/courseClaims/drugs';
 import { DRUG_CARDS, DRUG_GROUPS, RCP_SECTIONS, rcpLines } from '../../src/modules/m16-drugs/drugCards';
-import { LA_AGENTS, LA_LIMITS, TECHNIQUES, laFractions } from '../../src/modules/m16-drugs/laLimits';
+import { LA_AGENTS, LA_CALC_CLAIMS, LA_LIMITS, TECHNIQUES, appliedLimit, laFractions } from '../../src/modules/m16-drugs/laLimits';
 
 type Check = (name: string, ok: boolean, detail: string) => void;
 
@@ -44,6 +44,17 @@ export function runDrugChecks(check: Check) {
   const unknown = grouped.filter((id) => !DRUG_CARDS.some((d) => d.id === id));
   check('M16 each card sits in exactly one group', off.length === 0 && unknown.length === 0, [...off, ...unknown].join(', ') || `${grouped.length} cards`);
 
+  // « Les sources ne disent pas la même chose »: every number in the note is in the card's lines or the note's own lines.
+  const numsOf = (s: string) => (s.match(/\d+(?:[,.]\d+)?/g) ?? []).map((n) => n.replace('.', ','));
+  const badCompare = DRUG_CARDS.filter((d) => d.compare).flatMap((d) => {
+    const lines = [...d.ma, ...rcpLines(d.id).flatMap((s) => s.lines), ...(d.compare!.lines ?? [])];
+    const resolved = lines.map((l) => resolveLine(l));
+    if (resolved.some((r) => !r?.sourced)) return [`${d.id}: unresolved line`];
+    const pool = resolved.map((r) => r!.text).join(' ').replace(/(\d)\.(\d)/g, '$1,$2');
+    return numsOf(d.compare!.text).filter((n) => !pool.includes(n)).map((n) => `${d.id}: ${n}`);
+  });
+  check('M16 comparison notes hold no number absent from their sourced lines', badCompare.length === 0, badCompare.join(', ') || `${DRUG_CARDS.filter((d) => d.compare).length} notes`);
+
   // Calculator: each limit is in its claim's French text; concentrations are the Moroccan presentations.
   const badLimits: string[] = [];
   for (const id of LA_AGENTS) {
@@ -55,6 +66,13 @@ export function runDrugChecks(check: Check) {
     }
   }
   check('M16 calculator limits appear in their sourced claims', badLimits.length === 0, badLimits.join(', ') || 'all limits');
+  const badPerKg = LA_AGENTS.filter((id) => {
+    const k = LA_LIMITS[id].perKg;
+    return CLAIM_BY_ID.get(k.claim)?.status !== 'sourced' || !(ALL_CLAIM_FR[k.claim]?.claim ?? '').includes(`${frNum(k.mgPerKg)} mg/kg`);
+  });
+  check('M16 calculator per-kg maxima appear in their sourced claims', badPerKg.length === 0, badPerKg.join(', ') || 'all per-kg values');
+  const missingCalc = LA_CALC_CLAIMS.filter((id) => !CLAIM_BY_ID.has(id) || !ALL_CLAIM_FR[id]?.claim);
+  check('M16 calculator: every claim it shows exists with French text', missingCalc.length === 0, missingCalc.join(', ') || `${new Set(LA_CALC_CLAIMS).size} claims`);
   const ammpsLa = OFFICIAL_RESOURCES.find((r) => r.id === 'ma-ammps-liste-medicaments')?.keyPoints?.find((k) => k.startsWith('Anesthésiques locaux')) ?? '';
   const pctText: Record<number, string> = { 10: '1 %', 20: '2 %', 2.5: '0,25 %', 5: '0,5 %' };
   const badConc = LA_AGENTS.flatMap((id) =>
@@ -63,9 +81,21 @@ export function runDrugChecks(check: Check) {
   check('M16 calculator concentrations are those marketed in Morocco (AMMPS)', badConc.length === 0, badConc.join(', ') || 'all concentrations');
   check('M16 calculator method claim is labelled illustrative', CLAIM_BY_ID.get('rx-la-calc-method')?.status === 'illustrative', String(CLAIM_BY_ID.get('rx-la-calc-method')?.status));
 
-  // Arithmetic: 10 ml lidocaine 2 % (200 mg of 400) + 15 ml bupivacaine 0,5 % (75 mg of 150) = 100 % for a block.
-  const r = laFractions('bloc', { lidocaine: { mgPerMl: 20, ml: 10 }, bupivacaine: { mgPerMl: 5, ml: 15 }, ropivacaine: { mgPerMl: 7.5, ml: 0 } });
-  check('M16 calculator adds fractions (lido 200/400 + bupi 75/150 = 100 %)', Math.abs(r.total - 1) < 1e-9, `${(r.total * 100).toFixed(1)} %`);
-  const inf = laFractions('infiltration', { lidocaine: { mgPerMl: 10, ml: 0 }, bupivacaine: { mgPerMl: 5, ml: 0 }, ropivacaine: { mgPerMl: 7.5, ml: 20 } });
-  check('M16 calculator does not count an agent without a limit', inf.total === 0 && inf.parts.find((p) => p.id === 'ropivacaine')!.mg === 150, `${inf.total}`);
+  // Arithmetic, 100 kg (label limits are the lower): 10 ml lidocaine 2 % (200 of 400) + 15 ml bupivacaine 0,5 % (75 of 150) = 100 %.
+  const none = { mgPerMl: 7.5, ml: 0 };
+  const adult = { weightKg: 100, pregnant: false };
+  const r = laFractions('bloc', { lidocaine: { mgPerMl: 20, ml: 10 }, bupivacaine: { mgPerMl: 5, ml: 15 }, ropivacaine: none }, adult);
+  check('M16 calculator adds fractions (100 kg: lido 200/400 + bupi 75/150 = 100 %)', Math.abs(r.total - 1) < 1e-9, `${(r.total * 100).toFixed(1)} %`);
+  // 45 kg: lidocaine limit is 4,5 × 45 = 202,5 mg, so 300 mg is over the limit although it is under the label's 400 mg.
+  const light = laFractions('bloc', { lidocaine: { mgPerMl: 20, ml: 15 }, bupivacaine: { mgPerMl: 5, ml: 0 }, ropivacaine: none }, { weightKg: 45, pregnant: false });
+  const lp = light.parts.find((p) => p.id === 'lidocaine')!;
+  check('M16 calculator uses weight when lower (45 kg: lidocaine 300 mg > 202,5 mg)', lp.limit.by === 'weight' && Math.abs(lp.limit.mg - 202.5) < 1e-9 && light.total > 1, `${lp.limit.mg} mg, ${(light.total * 100).toFixed(0)} %`);
+  // Pregnancy halves the lidocaine epidural label limit (400 -> 200 mg), not the block limit.
+  const pe = appliedLimit('lidocaine', 'peridurale', { weightKg: 100, pregnant: true });
+  const pb = appliedLimit('lidocaine', 'bloc', { weightKg: 100, pregnant: true });
+  check('M16 calculator halves lidocaine epidural in pregnancy only', pe.mg === 200 && pe.label?.claim === 'rx-lidocaine-dose-2' && pb.mg === 400, `${pe.mg} / ${pb.mg} mg`);
+  // An agent without a label limit for the technique still gets its per-kg limit (ropivacaine infiltration, 70 kg: 210 mg).
+  const inf = laFractions('infiltration', { lidocaine: { mgPerMl: 10, ml: 0 }, bupivacaine: { mgPerMl: 5, ml: 0 }, ropivacaine: { mgPerMl: 7.5, ml: 20 } }, { weightKg: 70, pregnant: false });
+  const rp = inf.parts.find((p) => p.id === 'ropivacaine')!;
+  check('M16 calculator gives ropivacaine infiltration its per-kg limit', rp.mg === 150 && rp.limit.by === 'weight' && Math.abs(rp.limit.mg - 210) < 1e-9, `${rp.mg} of ${rp.limit.mg} mg`);
 }

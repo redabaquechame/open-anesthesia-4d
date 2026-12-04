@@ -12,7 +12,7 @@ import { emptyProgress, gain, lessonState, loadProgress, recordExercise, testRes
 import { rngFor } from '../../src/lesson/roomOfErrors';
 import type { FaultFlags } from '../../src/physics/circuitLungKernel';
 import { DRUG_CARDS, rcpLines } from '../../src/modules/m16-drugs/drugCards';
-import { LA_AGENTS, LA_LIMITS } from '../../src/modules/m16-drugs/laLimits';
+import { LA_CALC_CLAIMS } from '../../src/modules/m16-drugs/laLimits';
 
 type Check = (name: string, ok: boolean, detail: string) => void;
 
@@ -50,7 +50,7 @@ export function runCourseChecks(check: Check) {
   });
   // Drug-label claims are shown on the cards and by the calculator of the « Médicaments » room (M16).
   const onDrugCards = DRUG_CARDS.flatMap((d) => rcpLines(d.id).flatMap((s) => s.lines.flatMap((l) => ('claim' in l ? [l.claim] : []))));
-  const inCalculator = ['rx-la-calc-method', ...LA_AGENTS.flatMap((id) => Object.values(LA_LIMITS[id].limits).map((l) => l!.claim))];
+  const inCalculator = LA_CALC_CLAIMS;
   const taught = new Set([...courseClaimIds(), ...QUESTIONS.flatMap((x) => x.claimIds), ...onDrugCards, ...inCalculator]);
   const orphans = COURSE_CLAIMS.filter((c) => !taught.has(c.id)).map((c) => c.id);
   check('Courses: course claims are unique, cited, worded in French and used', badClaims.length === 0 && orphans.length === 0, [...badClaims, ...orphans.map((o) => `${o}: unused`)].slice(0, 6).join('; ') || `${COURSE_CLAIMS.length} course claims`);

@@ -177,6 +177,21 @@ function CardView({ d, onBack, onPractice }: { d: DrugCard; onBack: () => void; 
         </section>
       ))}
 
+      {d.compare && (
+        <section className="mt-5 rounded border border-amber-400/40 bg-amber-400/5 p-3 text-sm">
+          <h2 className="text-base font-semibold text-amber-200">Les sources ne disent pas la même chose</h2>
+          <p className="mt-1">{d.compare.text}</p>
+          {(d.compare.lines ?? []).map((l, i) => {
+            const r = resolveLine(l);
+            if (!r) return null;
+            sources.set(r.source.replace(URL_RE, '').trim(), r.url ?? r.source.match(URL_RE)?.[0]);
+            return (
+              <p key={i} className="mt-2 text-[13px] border-s-2 border-amber-400/70 ps-3 text-slate-200">{r.text}</p>
+            );
+          })}
+        </section>
+      )}
+
       <footer className="mt-5 text-[12px] text-oa-text-muted">
         <span className="font-semibold text-slate-300">Sources : </span>
         <ul className="mt-1 space-y-1">

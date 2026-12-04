@@ -60,9 +60,9 @@ export const CRISES_ITEMS: Q[] = [
 
   // ── Anaphylaxie ──────────────────────────────────────────────────────────
   { id: 'q-cr-ana-first', claimIds: ['cr-erc2025-anaphylaxis-im-adrenaline'], topic: 'crises', audience: ALL, level: 1, vital: true,
-    stem: 'Selon l’ERC 2025, quel est le traitement d’urgence de l’anaphylaxie de l’adulte ?',
+    stem: 'Selon l’ERC 2025, quel est le traitement d’urgence de l’anaphylaxie de l’adulte hors du bloc, sans voie veineuse ni monitorage (service, salle d’attente, consultation) ?',
     options: ['Adrénaline intramusculaire 500 µg (1 mg/mL), répétée après 5 minutes si besoin', 'Corticoïdes et antihistaminique IV, avant toute adrénaline', 'Adrénaline en bolus IV de 1 mg d’emblée, sans titration', 'Remplissage seul pendant 30 minutes, puis adrénaline'],
-    answer: 0, why: 'Adrénaline IM 500 µg à 1 mg/mL dès la suspicion, répétée si pas d’amélioration en 5 min ; remplissage précoce.' },
+    answer: 0, why: 'Adrénaline IM 500 µg à 1 mg/mL dès la suspicion, répétée si pas d’amélioration en 5 min ; remplissage précoce. Au bloc, patient perfusé et monitoré, la référence est la SFAR/SFA 2025 : adrénaline IV titrée selon le grade.' },
   { id: 'q-cr-ana-causes', claimIds: ['cr-nap6-incidence-and-causes'], topic: 'crises', audience: IM, level: 2,
     stem: 'Dans NAP6, quels agents ont été le plus souvent responsables ?',
     options: ['Les antibiotiques, puis les curares', 'Les anesthésiques locaux, puis le latex', 'Les morphiniques, puis les hypnotiques', 'Les halogénés, puis le protoxyde d’azote'],

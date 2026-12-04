@@ -318,6 +318,27 @@ const CASES_LIST: Case[] = [
     },
   },
   {
+    id: 'mh-arrest-is-final', finding: 'ChatGPT review 2026-12-03', status: 'fixed',
+    run: () => {
+      // No dantrolene before the 9-min arrest; trigger removed and dantrolene given afterwards must not restart the heart.
+      let r = startRun(MH);
+      for (let i = 0; i < 1100; i++) r = stepRun(MH, r, 0.5, 70);
+      r = doAction(MH, r, 'trigger');
+      r = doAction(MH, r, 'dantrolene');
+      for (let i = 0; i < 400; i++) r = stepRun(MH, r, 0.5, 70);
+      const v = r.vitals as unknown as { hr: number; rhythm?: string };
+      return { ok: v.hr < 20, detail: `late treatment after arrest, 200 s later: HR ${v.hr?.toFixed?.(0)} ${v.rhythm ?? ''}` };
+    },
+  },
+  {
+    id: 'order-not-judged-without-pairs', finding: 'ChatGPT review 2026-12-03', status: 'fixed',
+    run: () => {
+      // Doing nothing (or a single key step) must not show « ordre 100 % ».
+      const none = buildDebrief(ARREST, startRun(ARREST));
+      return { ok: none.orderPairs === 0 && none.orderScore === 0, detail: `no action: pairs ${none.orderPairs}, score ${none.orderScore}` };
+    },
+  },
+  {
     id: 'distractors-have-consequences', finding: 'M9 probe', status: 'fixed',
     run: () => {
       // MH: turning sevoflurane down instead of removing it leaves the crisis running even with dantrolene.

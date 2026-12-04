@@ -10,6 +10,7 @@ import { DEROULEMENT_CLAIMS } from './deroulement';
 import { AIRWAY_CLAIMS } from './airway';
 import { CRISES_CLAIMS } from './crises';
 import { DRUG_CLAIMS } from './drugs';
+import { LA_DOSING_CLAIMS } from './laDosing';
 
 export type { CourseClaim, CourseClaimSet };
 
@@ -20,6 +21,7 @@ export const COURSE_CLAIM_SETS: CourseClaimSet[] = [
   { course: 'airway', title: 'Les voies aériennes de l’adulte', claims: AIRWAY_CLAIMS },
   { course: 'crises', title: 'Les crises au bloc opératoire', claims: CRISES_CLAIMS },
   { course: 'medicaments', title: 'Fiches médicaments (RCP)', claims: DRUG_CLAIMS },
+  { course: 'medicaments-al', title: 'Dose maximale d’anesthésiques locaux (poids et terrain)', claims: LA_DOSING_CLAIMS },
 ];
 
 export const COURSE_CLAIMS: CourseClaim[] = COURSE_CLAIM_SETS.flatMap((s) => s.claims);

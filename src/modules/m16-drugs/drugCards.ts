@@ -25,6 +25,11 @@ export interface DrugCard {
   /** Moroccan lines first: availability (AMMPS) and the CHU sheets. */
   ma: SheetLine[];
   practice?: { module: AppModuleId; label: string };
+  /**
+   * When two sources on the card disagree: which one to follow and why they differ. Holds no number that is not
+   * in the card's lines or in `compareLines` (scripts/sanity/drugs.ts checks it).
+   */
+  compare?: { text: string; lines?: SheetLine[] };
 }
 
 export const DRUG_GROUPS: { title: string; ids: string[] }[] = [
@@ -65,6 +70,10 @@ export const DRUG_CARDS: DrugCard[] = [
   {
     id: 'cefazoline', name: 'Céfazoline',
     ma: [{ resource: AMMPS, startsWith: 'Céphalosporines injectables' }, { resource: FES, startsWith: 'Antibioprophylaxie (p. 36' }],
+    compare: {
+      text: 'Trois textes, trois façons de dire le moment : la fiche de Fès « au plus tard 1 h avant l’incision », le RCP 30 minutes à 1 heure avant la chirurgie, la SFAR/SPILF 2024 au plus tôt 60 minutes avant l’incision et au plus tard avant elle. Lue à la lettre, la fiche de Fès place l’injection plus d’une heure avant l’incision, ce que la SFAR/SPILF 2024 exclut. Le RCP et la SFAR se recouvrent : injecter dans l’heure qui précède l’incision respecte ces deux textes. La recommandation de 2024 est la plus récente et la seule graduée ; si la fiche de votre bloc dit autre chose, signalez l’écart.',
+      lines: [{ claim: 'dr-sfar-abp-timing' }],
+    },
   },
   {
     id: 'tranexamique', name: 'Acide tranexamique',
@@ -120,11 +129,19 @@ export const DRUG_CARDS: DrugCard[] = [
     id: 'sugammadex', name: 'Sugammadex', iso: NMB_REVERSAL,
     ma: [{ resource: AMMPS, startsWith: 'Curare et antagoniste' }, { resource: FES, startsWith: 'Sugammadex' }],
     practice: { module: 'M5', label: 'Curares et TOF' },
+    compare: {
+      text: 'Insuffisance rénale : le RCP n’a qu’une contre-indication, l’allergie ; il déconseille le sugammadex si la clairance est inférieure à 30 mL/min (mise en garde, pas contre-indication). La fiche de Fès retient cette clairance < 30 ml/min comme contre-indication : c’est un choix de service, plus prudent que le RCP. À l’examen, dites « non recommandé » et citez le RCP ; au bloc, suivez la fiche de votre service.',
+      lines: [{ claim: 'm5-sugammadex-renal' }],
+    },
   },
   {
     id: 'neostigmine', name: 'Néostigmine', iso: NMB_REVERSAL,
     ma: [{ resource: AMMPS, startsWith: 'Antagonistes et anticholinergique' }, { resource: FES, startsWith: 'Chariot d’urgence' }],
     practice: { module: 'M5', label: 'Curares et TOF' },
+    compare: {
+      text: 'Deux RCP, deux façons de doser l’atropine associée : celui de la néostigmine dit « la moitié de la dose de néostigmine », celui de l’atropine donne une fourchette fixe de 0,6 à 1,2 mg chez l’adulte. À forte dose de néostigmine, la moitié dépasse cette fourchette. Suivez le protocole de votre service et surveillez la fréquence cardiaque. Quand antagoniser : le RCP attend quatre réponses au train de quatre ; la recommandation européenne de l’ESAIC demande un rapport TOF > 0,2, ce qui suppose un moniteur quantitatif. Les deux vont dans le même sens (ne jamais antagoniser un bloc profond) ; le rapport est le critère le plus précis.',
+      lines: [{ claim: 'rx-atropine-dose-2' }, { resource: 'esaic-nmb-2023', startsWith: 'Néostigmine seulement après' }],
+    },
   },
   {
     id: 'atropine', name: 'Atropine', iso: ANTICHOLINERGIC,
@@ -156,6 +173,9 @@ export const DRUG_CARDS: DrugCard[] = [
   {
     id: 'noradrenaline', name: 'Noradrénaline', iso: VASOPRESSOR,
     ma: [{ resource: AMMPS, startsWith: 'Vasopresseurs et antiarythmique' }, { resource: FES, startsWith: 'Noradrénaline (p. 40)' }],
+    compare: {
+      text: 'Attention aux milligrammes. Le RCP français lu (Aguettant) compte en tartrate : 8 mg de tartrate dans 4 ml, soit 4 mg de noradrénaline base. La fiche de Fès écrit 8 mg/2 ml (4 mg/ml) sans dire s’il s’agit de tartrate ou de base : ce peut être une autre présentation. 8 mg de tartrate = 4 mg de base : confondre les deux double ou divise par deux la dose. Avant de préparer la seringue, lisez sur l’ampoule le volume et la forme (tartrate ou base). Dilution : la fiche de Fès demande du glucosé 5 % et déclare le sérum salé 0,9 % incompatible ; le RCP accepte glucose 5 %, chlorure de sodium 0,9 % ou un mélange des deux. Suivez la fiche de votre service.',
+    },
   },
   {
     id: 'adrenaline', name: 'Adrénaline', iso: ADRENALINE,

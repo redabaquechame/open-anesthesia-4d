@@ -14,7 +14,14 @@ export interface Route {
 
 export function parseHash(hash = typeof window === 'undefined' ? '' : window.location.hash): Route {
   if (!hash || hash === '#' || hash.startsWith('#state=')) return { module: null, item: null };
-  const [m, ...rest] = decodeURIComponent(hash.slice(1)).split(':');
+  // A link cut short (« #M16:% ») must not throw: fall back to the raw text.
+  let text = hash.slice(1);
+  try {
+    text = decodeURIComponent(text);
+  } catch {
+    /* malformed escape: keep it as is */
+  }
+  const [m, ...rest] = text.split(':');
   return { module: m.toUpperCase().replace('+', '_') || null, item: rest.join(':') || null };
 }
 

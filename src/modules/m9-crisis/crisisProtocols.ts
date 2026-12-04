@@ -66,8 +66,8 @@ const LAST: CrisisProtocol = {
       id: 'lipidInfusion',
       label: { fr: 'Émulsion lipidique 20 % : perfusion après le bolus', en: '20% lipid emulsion: infusion after the bolus' },
       detail: {
-        fr: '> 70 kg : 250 mL en 15–20 min ; < 70 kg : 0,25 mL/kg/min. Si instable : 0,5 mL/kg/min. Poursuivre au moins 10 min après le retour à l’équilibre ; dose cumulée maximale 12 mL/kg (800 mL pour 70 kg).',
-        en: '> 70 kg: 250 mL over 15–20 min; < 70 kg: 0.25 mL/kg/min. If unstable: 0.5 mL/kg/min. Continue at least 10 min after recovery; maximum cumulative dose 12 mL/kg (800 mL for 70 kg).',
+        fr: '> 70 kg : 250 mL en 15–20 min ; < 70 kg : 0,25 mL/kg/min. Si instable : 0,5 mL/kg/min. Poursuivre au moins 10 min après le retour à l’équilibre ; dose cumulée maximale 12 mL/kg (la fiche SFAR écrit « maximum 800 mL pour 70 kg » ; le calcul exact donne 840 mL).',
+        en: '> 70 kg: 250 mL over 15–20 min; < 70 kg: 0.25 mL/kg/min. If unstable: 0.5 mL/kg/min. Continue at least 10 min after recovery; maximum cumulative dose 12 mL/kg (the SFAR sheet says « maximum 800 mL for 70 kg »; the exact product is 840 mL).',
       },
       critical: true,
       phase: 2,

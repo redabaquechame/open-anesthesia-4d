@@ -1,6 +1,6 @@
 # Clinical review pack
 
-Generated 2026-12-03. One checklist per module; each takes about an hour.
+Generated 2026-12-04. One checklist per module; each takes about an hour.
 
 ## What the statuses mean
 
@@ -30,6 +30,7 @@ Generated 2026-12-03. One checklist per module; each takes about an hour.
 | [Cours — Les voies aériennes de l’adulte](cours-airway.md) | 53 | 53 | 0 | 0 |
 | [Cours — Les crises au bloc opératoire](cours-crises.md) | 63 | 63 | 0 | 0 |
 | [Cours — Fiches médicaments (RCP)](cours-medicaments.md) | 301 | 300 | 0 | 1 |
+| [Cours — Dose maximale d’anesthésiques locaux (poids et terrain)](cours-medicaments-al.md) | 7 | 7 | 0 | 0 |
 
 ## How corrections flow back
 

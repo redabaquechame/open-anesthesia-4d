@@ -44,12 +44,12 @@ export const MH: CrisisProtocol = {
       id: 'dantrolene',
       label: { fr: 'Dantrolène 2,5 mg/kg IVD', en: 'Dantrolene 2.5 mg/kg IV push' },
       detail: {
-        fr: 'Attention : Dantrium ≠ Agilus. Dantrium : flacon de 20 mg dans une seringue de 60 mL (70 kg : 175 mg, soit 8,75 flacons). Agilus : flacon de 120 mg dans une seringue de 20 mL. La RPP SFAR 2019 donne 2 à 3 mg/kg.',
-        en: 'Caution: Dantrium ≠ Agilus. Dantrium: 20 mg vial in a 60 mL syringe (70 kg: 175 mg, i.e. 8.75 vials). Agilus: 120 mg vial in a 20 mL syringe. The 2019 SFAR RPP gives 2 to 3 mg/kg.',
+        fr: 'Attention : Dantrium ≠ Agilus. Dantrium : flacon de 20 mg dans une seringue de 60 mL (70 kg : 175 mg, soit 8,75 flacons). Agilus : flacon de 120 mg dans une seringue de 20 mL. La RPP SFAR 2019 donne 2 à 3 mg/kg. L’EMHG 2024 calcule sur le poids réel et plafonne chaque dose à 300 mg : l’outil applique ce plafond (au-delà de 120 kg).',
+        en: 'Caution: Dantrium ≠ Agilus. Dantrium: 20 mg vial in a 60 mL syringe (70 kg: 175 mg, i.e. 8.75 vials). Agilus: 120 mg vial in a 20 mL syringe. The 2019 SFAR RPP gives 2 to 3 mg/kg. EMHG 2024 uses actual body weight and caps each dose at 300 mg: the tool applies this cap (above 120 kg).',
       },
       critical: true,
       phase: 2,
-      dose: { perKg: 2.5, unit: 'mg', route: { fr: 'IVD', en: 'IV push' } },
+      dose: { perKg: 2.5, max: 300, unit: 'mg', route: { fr: 'IVD', en: 'IV push' } },
       claimId: 'm9-fr-hm-ac',
     },
     {
@@ -80,7 +80,10 @@ export const MH: CrisisProtocol = {
     {
       id: 'bicarb',
       label: { fr: 'Acidose métabolique (pH < 7,2) : bicarbonate de sodium 1 mEq/kg', en: 'Metabolic acidosis (pH < 7.2): sodium bicarbonate 1 mEq/kg' },
-      detail: { fr: 'Ou selon le déficit en bases : volume de bicarbonate à 8,4 % (mL) = déficit × poids × 0,2.', en: 'Or from the base deficit: volume of 8.4% bicarbonate (mL) = deficit × weight × 0.2.' },
+      detail: {
+        fr: 'Ou selon le déficit en bases : volume de bicarbonate à 8,4 % (mL) = déficit × poids × 0,2. La fiche britannique QRH 3-8 donne une dose fixe de 50 mmol si le pH reste < 7,2 malgré l’hyperventilation : chez un patient lourd, 1 mEq/kg en donne bien plus. Contrôlez les gaz du sang avant de répéter.',
+        en: 'Or from the base deficit: volume of 8.4% bicarbonate (mL) = deficit × weight × 0.2. The UK QRH 3-8 card gives a fixed 50 mmol if pH stays < 7.2 despite hyperventilation: in a heavy patient 1 mEq/kg gives much more. Check blood gases before repeating.',
+      },
       critical: false,
       phase: 3,
       dose: { perKg: 1, unit: 'mmol', route: { fr: 'IV (1 mL/kg de bicarbonate à 8,4 %)', en: 'IV (1 mL/kg of 8.4% bicarbonate)' } },
@@ -89,6 +92,10 @@ export const MH: CrisisProtocol = {
     {
       id: 'hyperK',
       label: { fr: 'Hyperkaliémie : insuline 30 UI + glucosé 30 % 300 mL', en: 'Hyperkalaemia: insulin 30 IU + 300 mL of 30% glucose' },
+      detail: {
+        fr: 'Dose de l’aide cognitive SFAR, retenue ici. La fiche britannique QRH 3-8 donne une autre dose : 10 UI d’insuline avec 50 mL de glucosé à 50 %. Suivez le protocole de votre service et contrôlez la glycémie.',
+        en: 'Dose of the SFAR cognitive aid, used here. The UK QRH 3-8 card gives another dose: 10 IU of insulin with 50 mL of 50% glucose. Follow your unit’s protocol and check blood glucose.',
+      },
       critical: false,
       phase: 3,
       dose: { fixed: 30, unit: 'IU', route: { fr: 'd’insuline IV avec 300 mL de glucosé à 30 %', en: 'insulin IV with 300 mL of 30% glucose' } },
@@ -113,21 +120,21 @@ export const MH: CrisisProtocol = {
   // Simulator model (claim m9-mh-causality): dantrolene only resolves the crisis once the trigger is removed.
   // With the volatile still running, dantrolene slows the course but the patient keeps deteriorating.
   target: (t, done) => {
-    const dant = after(done, 'dantrolene', t, 60);
-    const off = done.has('trigger');
-    const cool = done.has('cool');
-    if (dant && off) return { hr: 92, sbp: 124, dbp: 72, spo2: 98, etco2: 40, tempC: cool ? 37.3 : 38.1, rhythm: 'sinus' };
-    // Once in VF the patient stays there: a late drug does not restart the heart without CPR.
     const dantAt = done.get('dantrolene');
-    if (t > 540 && (dantAt === undefined || dantAt > 540)) return { hr: 0, sbp: 0, dbp: 0, spo2: 70, etco2: 20, tempC: 41, rhythm: 'VF' };
+    const offAt = done.get('trigger');
+    const cool = done.has('cool');
+    // When the heart stops: at 9 min without dantrolene, or 7 min after dantrolene if the trigger is still running.
+    const arrestAt = dantAt === undefined || dantAt > 540 ? 540 : offAt === undefined || offAt > dantAt + 420 ? dantAt + 420 : Infinity;
+    // Checked first: once in VF the patient stays there, whatever is given afterwards (audit 2026-12-03).
+    if (t > arrestAt) return { hr: 0, sbp: 0, dbp: 0, spo2: 70, etco2: 20, tempC: 41, rhythm: 'VF' };
+    const dant = after(done, 'dantrolene', t, 60);
+    const off = offAt !== undefined;
+    if (dant && off) return { hr: 92, sbp: 124, dbp: 72, spo2: 98, etco2: 40, tempC: cool ? 37.3 : 38.1, rhythm: 'sinus' };
     if (dant && !off) {
       // Partial, transient response, then worsening while exposure continues, up to arrest.
-      const since = t - (done.get('dantrolene') as number);
-      if (since > 420) return { hr: 0, sbp: 0, dbp: 0, spo2: 70, etco2: 20, tempC: 41, rhythm: 'VF' };
-      const worse = since > 240;
+      const worse = t - (dantAt as number) > 240;
       return { hr: worse ? 146 : 128, sbp: worse ? 104 : 116, dbp: worse ? 58 : 64, spo2: worse ? 91 : 94, etco2: worse ? 78 : 66, tempC: cool ? 39.2 : 40.2, rhythm: 'sinusTachy' };
     }
-    if (t > 540) return { hr: 0, sbp: 0, dbp: 0, spo2: 70, etco2: 20, tempC: 41, rhythm: 'VF' };
     return { hr: off ? 132 : 150, sbp: 118, dbp: 64, spo2: off ? 96 : 91, etco2: off ? 62 : 85, tempC: cool ? 38.8 : 40.8, rhythm: 'sinusTachy' };
   },
   timingIssues: (log) => {

@@ -369,7 +369,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
             <div className="font-bold text-cyan-300">{L('Débriefing', 'Debrief')} — {T(protocol.title)}</div>
             <div className="text-slate-300">
               {L('Gestes clés faits', 'Key steps done')}: {debrief.criticalDone.length}/{debrief.criticalDone.length + debrief.criticalMissed.length} · {L('ordre', 'order')}{' '}
-              {Math.round(debrief.orderScore * 100)} %
+              {debrief.orderPairs > 0 ? `${Math.round(debrief.orderScore * 100)} %` : L('non évaluable (moins de deux gestes clés à comparer)', 'not judged (fewer than two key steps to compare)')}
             </div>
             <p className="text-[10px] text-slate-500 -mt-1">
               {L(

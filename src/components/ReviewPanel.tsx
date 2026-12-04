@@ -27,19 +27,22 @@ const STATUS_META: Record<ClaimStatus, { label: Record<'fr' | 'en', string>; cls
 const lang = (l: LocaleCode): 'fr' | 'en' => (l.startsWith('fr') ? 'fr' : 'en');
 
 /** The curriculum's claims are loaded only when its screen is open: they stay out of the first download. */
+// Rooms whose claims live outside the core registry (see roomClaims.ts).
+const LAZY_ROOMS = new Set(['M12', 'M14', 'M15', 'M16']);
+
 function useModuleClaims(tab: string) {
-  const [curriculum, setCurriculum] = useState<{ claims: ClinicalClaim[]; fr: typeof CLAIM_FR } | null>(null);
-  const wanted = tab === 'M14';
+  const [curriculum, setCurriculum] = useState<{ tab: string; claims: ClinicalClaim[]; fr: typeof CLAIM_FR } | null>(null);
+  const wanted = LAZY_ROOMS.has(tab);
   useEffect(() => {
     if (!wanted) return;
     let alive = true;
-    void import('../courses/claims').then((m) => alive && setCurriculum({ claims: m.CURRICULUM_CLAIMS, fr: m.ALL_CLAIM_FR }));
+    void import('../standards/roomClaims').then((m) => m.roomClaims(tab)).then((r) => alive && setCurriculum({ tab, ...r }));
     return () => {
       alive = false;
     };
-  }, [wanted]);
+  }, [wanted, tab]);
   const own = useMemo(() => claimsForModule(tab), [tab]);
-  return wanted ? (curriculum ?? { claims: [], fr: CLAIM_FR }) : { claims: own, fr: CLAIM_FR };
+  return wanted ? (curriculum?.tab === tab ? curriculum : { claims: [], fr: CLAIM_FR }) : { claims: own, fr: CLAIM_FR };
 }
 
 export const BETA_NOTICE: Record<LocaleCode, string> = {
