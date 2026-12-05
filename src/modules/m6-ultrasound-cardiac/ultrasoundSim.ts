@@ -27,7 +27,9 @@ export const ACOUSTIC: Record<Tissue, { z: number; att: number; scatter: number 
   muscle: { z: 1.7, att: 1.0, scatter: 0.32 },
   artery: { z: 1.61, att: 0.15, scatter: 0.004 },
   vein: { z: 1.61, att: 0.15, scatter: 0.006 },
-  nerve: { z: 1.6, att: 0.8, scatter: 0.55 },
+  // Supraclavicular trunks/divisions look like a cluster of hypoechoic nodules (Yang 1998, AJR 171:1631):
+  // dark inside, outlined by the bright echo of their sheath (wall echo below).
+  nerve: { z: 1.6, att: 0.8, scatter: 0.05 },
   bone: { z: 7.8, att: 12, scatter: 0.6 },
   air: { z: 0.0004, att: 40, scatter: 0 },
   la: { z: 1.5, att: 0.08, scatter: 0.002 },
@@ -271,7 +273,7 @@ export class UltrasoundSimulator {
           const R = ((z2 - z1) / (z2 + z1)) ** 2;
           // Specular boundary echo (bright interface), spread over two rows.
           // Vessel walls and nerve sheaths are fibrous layers: add a wall echo on top of the impedance step.
-          const wall = TISSUES[t] === 'artery' || TISSUES[prev] === 'artery' ? 0.22 : TISSUES[t] === 'vein' || TISSUES[prev] === 'vein' ? 0.12 : TISSUES[t] === 'nerve' || TISSUES[prev] === 'nerve' ? 0.1 : 0;
+          const wall = TISSUES[t] === 'artery' || TISSUES[prev] === 'artery' ? 0.22 : TISSUES[t] === 'vein' || TISSUES[prev] === 'vein' ? 0.12 : TISSUES[t] === 'nerve' || TISSUES[prev] === 'nerve' ? 0.3 : 0;
           let spec = intensity * Math.min(1, R * 60 + 0.002 + wall);
           // Strong reflectors (bone cortex, pleura/air): near-total reflection plus the finite pulse
           // length make a thick, saturated line.
@@ -292,6 +294,27 @@ export class UltrasoundSimulator {
       }
     }
 
+    // Below the pleural line: lung sliding and A-lines (Lichtenstein 2014, Ann Intensive Care 4:1).
+    // Under a rib the beam is gone (anechoic shadow, still); under the pleura the reverberations of the
+    // pleural line make a faint grainy texture that slides to and fro with breathing. That difference is
+    // how the pleura is told from the rib. Its strength follows the energy that reached the pleura, so the
+    // pleura hidden in a rib's shadow shows nothing.
+    const slide = Math.round(2.2 * Math.sin((s.time * 2 * Math.PI) / 4)); // ~15 breaths/min, illustrative
+    const softEcho = ACOUSTIC.soft.scatter * 0.02;
+    for (let c = 0; c < cols; c++) {
+      const pr = pleuraRows[c];
+      if (pr < 1) continue;
+      const incident = this.beamAtten[(pr - 1) * cols + c];
+      const tgcAtPleura = Math.pow(tgcPerRow, pr);
+      // Depth attenuation is undone by the TGC; only an obstacle (bone) leaves the product small.
+      if (incident * tgcAtPleura < 0.05) continue;
+      const decayRows = Math.max(6, rows * 0.22);
+      for (let r = pr + 2; r < rows; r++) {
+        const h = hash3(c + slide, r, 7);
+        const grain = Math.sqrt(-2 * Math.log(1 - h * 0.999));
+        echo[r * cols + c] += incident * softEcho * 0.55 * grain * Math.exp(-(r - pr) / decayRows) * tgcAtPleura;
+      }
+    }
     // A-lines: reverberations of the pleural line at multiples of its depth, with lung "shimmer".
     for (let c = 0; c < cols; c++) {
       const pr = pleuraRows[c];
@@ -369,7 +392,10 @@ export class UltrasoundSimulator {
         out[o + 2] = Math.min(255, px + 4);
         out[o + 3] = 255;
         const k = labelKey[i];
-        if (k >= 0) {
+        // Bone and lung are seen only by their bright upper surface (cortex, pleural line); everything
+        // below is shadow or artefact. Their label goes on that line, not in the dark area beneath it.
+        const surfaceOnly = labels[i] === TID.bone || labels[i] === TID.air;
+        if (k >= 0 && (!surfaceOnly || (r > 0 && labelKey[i - cols] !== k))) {
           const name = labelFor(k);
           if (name) {
             const cc = (centroids[name] ??= { x: 0, y: 0, n: 0 });

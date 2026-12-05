@@ -55,16 +55,39 @@ const MESH_SPEC: Record<string, { mat: MaterialKey; tissue?: Tissue; priority?: 
   brachiocephalicArtery: { mat: 'artery', tissue: 'artery', priority: 8 },
 };
 
+/**
+ * Coronal oblique view (Yadav 2016, PMC4784208): the probe is turned from the artery's exact short axis
+ * toward the line of the clavicle. Straight across the artery, the beam plane would run along the shaft of
+ * the first rib (model: lateral shaft at x ≈ −0.5 to −2 cm running antero-posteriorly), showing one long rib
+ * line with the pleura hidden under it. Turned by this angle, the rib is crossed obliquely and the pleura
+ * shows on the antero-medial side, as in the classic image. The beam stays perpendicular to the artery,
+ * so there is still no Doppler colour at zero tilt. Angle chosen to reproduce the published view (Simulator
+ * model).
+ */
+const OBLIQUE_DEG = 18;
+/**
+ * Default probe position: this far medial (+x) along the artery from where it is closest to the rib, so the
+ * beam passes where the artery leaves the rib shaft and arches over the pleural dome: artery, rib, pleura
+ * and plexus are then in one image, as Yadav 2016 requires before needling (Simulator model).
+ */
+const VIEW_SHIFT_M = 0.008;
+
 /** Orthonormal probe basis for a given slide and tilt. */
 function probeFrame(slideMm: number, tiltDeg: number, compression: number): ProbeFrame & { center: THREE.Vector3 } {
   const e0 = ARTERY_TANGENT.clone();
   const down = new THREE.Vector3(0, -1, 0);
   const d0 = down.sub(e0.clone().multiplyScalar(down.dot(e0))).normalize();
-  const u0 = new THREE.Vector3().crossVectors(e0, d0).normalize(); // points posterior (−z)
+  const uStraight = new THREE.Vector3().crossVectors(e0, d0).normalize(); // points posterior (−z)
+  // Turn the posterior end of the probe laterally (−x is lateral in this model: acromion at x ≈ −10 cm).
+  const rot = THREE.MathUtils.degToRad(OBLIQUE_DEG);
+  const uA = uStraight.clone().applyAxisAngle(d0, rot);
+  const uB = uStraight.clone().applyAxisAngle(d0, -rot);
+  const u0 = uA.x < uB.x ? uA : uB; // postero-lateral
+  const eRot = new THREE.Vector3().crossVectors(d0, u0).normalize();
   const tilt = THREE.MathUtils.degToRad(tiltDeg);
   const d = d0.clone().applyAxisAngle(u0, tilt);
-  const e = e0.clone().applyAxisAngle(u0, tilt);
-  const center = ARTERY_AT_RIB.clone().addScaledVector(e0, slideMm / 1000);
+  const e = eRot.clone().applyAxisAngle(u0, tilt);
+  const center = ARTERY_AT_RIB.clone().addScaledVector(e0, slideMm / 1000 + VIEW_SHIFT_M);
   const origin = center.clone().addScaledVector(d, -(ARTERY_DEPTH_M - compression * 0.003));
   return { origin, u: u0, d, e, center };
 }
@@ -225,8 +248,12 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
       };
 
       // ── Schematic pleural dome (cervical pleura over the lung apex) ──
-      const domeCenter = ARTERY_AT_RIB.clone().add(new THREE.Vector3(0.012, -0.041, -0.004));
-      const domeRadii = new THREE.Vector3(0.042, 0.03, 0.032);
+      // Inside the curve of the first rib (medial to its lateral shaft, model x > 0), its top a few mm under
+      // the subclavian artery, which arches over it. The earlier dome sat lateral and under the rib, so the
+      // rib's shadow always hid the pleura. Model frame: metres, origin = first-rib centroid, −x lateral.
+      // Size and place found by search: the highest dome that holds no vertex of the bones or vessels.
+      const domeCenter = new THREE.Vector3(0.008, -0.036, 0.0);
+      const domeRadii = new THREE.Vector3(0.018, 0.036, 0.022);
       // Only the upper half (the cupola) is drawn, faint, so it does not hide the vessels and rib.
       const domeMat = M.clone('pleura');
       domeMat.transparent = true;
@@ -292,7 +319,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
       if (meshes.clavicle) addLabel(centerOf(meshes.clavicle), new THREE.Vector3(-0.02, -0.015, 0.03), L('Clavicle', 'Clavicule'), '#e2e8f0');
       if (meshes.firstRib) addLabel(centerOf(meshes.firstRib).add(new THREE.Vector3(0, 0, -0.015)), new THREE.Vector3(-0.015, -0.025, -0.02), L('First rib', '1re côte'), '#e2e8f0');
       addLabel(nerveSegs[0].a.clone(), new THREE.Vector3(-0.012, 0.02, -0.02), L('Brachial plexus (schematic)', 'Plexus brachial (schéma)'), '#facc15');
-      addLabel(domeCenter.clone().add(new THREE.Vector3(-0.02, 0.022, -0.02)), new THREE.Vector3(-0.02, -0.02, -0.02), L('Pleura / lung apex (schematic)', 'Plèvre / apex pulmonaire (schéma)'), '#f472b6');
+      addLabel(domeCenter.clone().add(new THREE.Vector3(0.004, domeRadii.y * 0.92, -0.006)), new THREE.Vector3(0.03, -0.004, -0.03), L('Pleura / lung apex (schematic)', 'Plèvre / apex pulmonaire (schéma)'), '#f472b6');
 
       // Tissue lists for the simulator
       const meshTissues: MeshTissue[] = [];
@@ -804,7 +831,9 @@ function drawDisplay(
     const colors: Record<string, string> = {};
     for (const [name, cc] of Object.entries(centroids)) {
       if (!cc || cc.n < 25) continue;
-      const x = ox + (cc.x / cols) * iw;
+      const tw0 = ctx.measureText(name).width;
+      // Keep the whole label inside the image (a vessel at the edge must not have its name cut off).
+      const x = Math.min(ox + iw - tw0 / 2 - 4, Math.max(ox + tw0 / 2 + 4, ox + (cc.x / cols) * iw));
       const y = oy + (cc.y / rows) * ih;
       const col = colors[name] ?? (/(artery|artère)/i.test(name) ? '#f87171' : /(vein|veine)/i.test(name) ? '#60a5fa' : /plexus/i.test(name) ? '#fde047' : /(pleura|plèvre)/i.test(name) ? '#f472b6' : /(anaesthetic|anesthésique)/i.test(name) ? '#22d3ee' : '#e2e8f0');
       const tw = ctx.measureText(name).width;
@@ -813,7 +842,11 @@ function drawDisplay(
       ctx.fillStyle = col;
       ctx.fillText(name, x - tw / 2, y - 8);
     }
-    ctx.fillStyle = '#64748b';
-    ctx.fillText(fr ? '← antérieur   postérieur →' : '← anterior   posterior →', ox + 4, oy + ih - 4);
+    const orient = fr ? '← antéro-médial   postéro-latéral →' : '← anteromedial   posterolateral →';
+    const ow = ctx.measureText(orient).width;
+    ctx.fillStyle = 'rgba(2,6,23,0.75)';
+    ctx.fillRect(ox + 1, oy + ih - 16, ow + 8, 14);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(orient, ox + 4, oy + ih - 5);
   }
 }

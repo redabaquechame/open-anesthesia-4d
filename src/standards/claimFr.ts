@@ -276,8 +276,12 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
 
   // ── M6 ─────────────────────────────────────────────────────────────
   'm6-sono-anatomy': {
-    claim: 'Coupe sus-claviculaire : artère subclavière, plexus latéral/superficiel, première côte et plèvre en profondeur.',
-    note: 'Clavicule, côtes, artère et veine subclavières sont de vrais maillages BodyParts3D ; les troncs du plexus, leur position et le dôme pleural sont schématiques (absents de l’archive).',
+    claim: 'Coupe sus-claviculaire, coronale oblique : artère subclavière, première côte, plèvre et plexus dans la même image ; plexus latéral/superficiel à l’artère, en amas de nodules hypoéchogènes ; première côte et plèvre en profondeur.',
+    note: 'Clavicule, côtes, artère et veine subclavières sont de vrais maillages BodyParts3D ; les troncs du plexus, leur position et le dôme pleural sont schématiques (absents de l’archive). La coupe suit Yadav 2016 (PMC4784208, texte intégral ouvert le 2026-12-05 : coupe coronale oblique ; artère « au-dessus de la première côte hyperéchogène » ; artère, côte, plèvre et plexus visibles ensemble avant de piquer). Nodules hypoéchogènes : Yang 1998, AJR 171:1631 (PMID 9843302, résumé lu le 2026-12-05). Choix du simulateur (2026-12-05) : sonde tournée de 18° depuis le petit axe de l’artère vers la clavicule et placée 8 mm en dedans du point où l’artère touche la côte, pour que le faisceau ne longe pas la diaphyse costale ; dôme pleural placé dans la courbe de la première côte, son sommet juste sous l’artère (le plus grand dôme sans aucun sommet d’os ni de vaisseau). Dans ce modèle, l’artère est alors à côté de la côte, pas dessus.',
+  },
+  'm6-sono-pleura-rib': {
+    claim: 'On distingue la côte de la plèvre par ce qui est en dessous : la côte projette une ombre acoustique noire ; la ligne pleurale, ligne horizontale brillante, montre le glissement pleural (va-et-vient à la ligne pleurale, qui s’étend en dessous) et des lignes A (répétitions horizontales de la ligne pleurale).',
+    note: 'Texte intégral ouvert le 2026-12-05 (Lichtenstein 2014, Ann Intensive Care 4:1, PMC3895677) : ombres costales sous les côtes ; ligne pleurale horizontale hyperéchogène ; glissement = mouvement de va-et-vient à la ligne pleurale ; lignes A = répétitions horizontales de la ligne pleurale. Le simulateur dessine le glissement comme un grain mobile discret sous la plèvre (amplitude, décroissance et période respiratoire de 4 s illustratives).',
   },
   'm6-anatomy-meshes': {
     claim: 'Les formes des os et des vaisseaux proviennent du modèle BodyParts3D d’homme adulte (côté droit).',
@@ -285,7 +289,7 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
   },
   'm6-us-physics': {
     claim: 'L’image en mode B est calculée : réflexion R = ((Z2 − Z1)/(Z2 + Z1))² à chaque interface, atténuation en dB/cm/MHz, speckle, compensation gain-temps, compression logarithmique. Le cône d’ombre osseux, la ligne pleurale, les lignes A et le renforcement postérieur derrière les vaisseaux découlent de ces règles.',
-    note: 'Modèle du simulateur. Les valeurs d’impédance, d’atténuation et de diffusion sont des chiffres typiques de manuels saisis de mémoire ; les règles des lignes A et des réflecteurs forts sont des simplifications.',
+    note: 'Modèle du simulateur. Les valeurs d’impédance, d’atténuation et de diffusion sont des chiffres typiques de manuels saisis de mémoire ; les règles des lignes A, des réflecteurs forts et du glissement pleural sont des simplifications. Diffusion nerveuse basse avec écho de gaine brillant, pour des troncs hypoéchogènes (2026-12-05).',
   },
   'm6-doppler-angle': {
     claim: 'Le Doppler ne mesure que la composante de la vitesse le long du faisceau (Δf = 2·f0·v·cos θ / c) : maximale à 0°, nulle à 90° ; un vaisseau coupé exactement en petit axe n’affiche aucune couleur.',

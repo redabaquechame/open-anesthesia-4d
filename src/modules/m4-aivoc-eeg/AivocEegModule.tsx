@@ -3,6 +3,9 @@ import { SimClock, bindPageVisibility, makeFrameDriver } from '../../sim/simCloc
 import { SimSpeedControl } from '../../components/SimSpeedControl';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { createLabel, type AnatomyLabel } from '../../engine/labels';
+import { makeSceneText, type SceneText } from './sceneText';
 import { Brain, Layers, RotateCcw, Zap } from 'lucide-react';
 import {
   createTieredRenderer,
@@ -21,10 +24,72 @@ import {
 } from '../../physics/aivocEegKernel';
 
 const DSA_COLS = 44; // time columns
-const DSA_ROWS = 30; // 1..30 Hz
+const DSA_ROWS = 30; // 1..30 Hz: the kernel's spectrum30Hz has one bin per Hz from 1 to 30 Hz
+/** One DSA column per 0.12 s of raw-EEG (real) time, so the window spans (DSA_COLS − 1) × 0.12 s. */
+const DSA_COL_SEC = 0.12;
 /** Raw EEG sampling rate (Hz) and trace length (4 s). */
 const EEG_SAMPLE_HZ = 128;
 const EEG_TRACE_SAMPLES = EEG_SAMPLE_HZ * 4;
+
+// DSA surface size in scene units: x = time (oldest left, newest right), z = frequency (1 Hz at the
+// front edge, 30 Hz at the back, so the flat 2D view reads like a monitor DSA with low frequencies at
+// the bottom), y = relative power.
+const DSA_W = 7.2;
+const DSA_D = 4.4;
+const DSA_H = 1.9;
+const DSA_FREQ_TICKS = [1, 5, 10, 15, 20, 25, 30];
+/**
+ * Bands bracketed on the frequency axis: the bin ranges the kernel itself shapes in
+ * synthesizeEegSpectrum (slow/delta around 2 Hz, frontal alpha around 10 Hz, awake beta/EMG plateau
+ * from 14 Hz). Claim m4-eeg-signatures (illustrative). The grid starts at 1 Hz, so delta starts there.
+ */
+const DSA_BANDS: { from: number; to: number; fr: string; en: string; short: string; color: string }[] = [
+  { from: 1, to: 4, fr: 'δ lentes', en: 'δ slow', short: 'δ', color: '#fb7185' },
+  { from: 8, to: 12, fr: 'α frontal', en: 'frontal α', short: 'α', color: '#fde047' },
+  { from: 14, to: 30, fr: 'β / EMG', en: 'β / EMG', short: 'β', color: '#94a3b8' },
+];
+/** Colour scale for relative power 0..1 (sRGB hex). The legend gradient uses the same stops. */
+const DSA_STOPS: [number, string][] = [
+  [0, '#0b1a4a'],
+  [0.2, '#1d4ed8'],
+  [0.42, '#06b6d4'],
+  [0.62, '#a3e635'],
+  [0.78, '#facc15'],
+  [0.9, '#f97316'],
+  [1, '#dc2626'],
+];
+const DSA_NO_DATA = '#334155';
+const DSA_GRADIENT_CSS = `linear-gradient(to right, ${DSA_STOPS.map(([p, c]) => `${c} ${Math.round(p * 100)}%`).join(', ')})`;
+
+/** 101-entry lookup table of linear-space colours, interpolated in sRGB like the CSS legend. */
+const DSA_LUT = (() => {
+  const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const out = new Float32Array(101 * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i <= 100; i++) {
+    const p = i / 100;
+    let k = 0;
+    while (k < DSA_STOPS.length - 2 && p > DSA_STOPS[k + 1][0]) k++;
+    const [p0, h0] = DSA_STOPS[k];
+    const [p1, h1] = DSA_STOPS[k + 1];
+    const t = Math.min(1, Math.max(0, (p - p0) / (p1 - p0)));
+    const a = hex(h0);
+    const b = hex(h1);
+    c.setRGB(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, THREE.SRGBColorSpace);
+    out[i * 3] = c.r;
+    out[i * 3 + 1] = c.g;
+    out[i * 3 + 2] = c.b;
+  }
+  return out;
+})();
+
+/** Camera presets per view: direction/distance from the target, and the half-width that must stay in frame. */
+const VIEW_CAMERA = {
+  dsa_3d: { pos: new THREE.Vector3(0, 4.5, 6.6), target: new THREE.Vector3(0.3, -0.15, 0.45), halfW: 4.9 },
+  compartments_synapse: { pos: new THREE.Vector3(0, 2.5, 6.4), target: new THREE.Vector3(0, 0, 0), halfW: 5.0 },
+} as const;
+/** Compartment fill height at a display scale of 1 (scene units). */
+const COMP_H = 1.6;
 
 // French display text for the kernel's brain-state labels (keys must match aivocEegKernel output exactly;
 // unknown labels fall back to the kernel's English text).
@@ -97,6 +162,11 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
   const dsaGridRef = useRef<Float32Array[]>(
     Array.from({ length: DSA_COLS }, () => new Float32Array(DSA_ROWS))
   );
+  /** Number of DSA columns that hold real spectra (the rest are drawn grey as "no data yet"). */
+  const dsaFilledRef = useRef(0);
+  /** Narrow viewport (phone): short in-scene tags, full names in the legend under the canvas. */
+  const [narrow, setNarrow] = useState(false);
+  const narrowRef = useRef(false);
 
   // Refs synced to RAF loop
   const cfgRef = useRef({
@@ -133,10 +203,15 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
     canvas.className = 'block w-full h-full outline-none';
     container.appendChild(canvas);
 
+    // DOM label layer (axis ticks, compartment names) on top of the WebGL canvas.
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
+    container.appendChild(labelRenderer.domElement);
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#070b14');
     const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 80);
-    camera.position.set(0, 4.2, 6.2);
+    camera.position.copy(VIEW_CAMERA.dsa_3d.pos);
 
     let disposed = false;
     let rafId: number | null = null;
@@ -145,42 +220,198 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
     let ro: ResizeObserver | null = null;
     let unbindVisibility: (() => void) | null = null;
 
-    // Group A: 3D-to-2D Unfolding DSA Terrain
+    const lineMat = (color: string, opacity = 1) =>
+      new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity });
+    const segments = (pts: number[], mat: THREE.LineBasicMaterial) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      return new THREE.LineSegments(g, mat);
+    };
+    /** Texts whose wording depends on the language (re-set when the locale changes). */
+    const i18nTexts: { t: SceneText; fr: string; en: string }[] = [];
+    const addText = (
+      parent: THREE.Object3D,
+      pos: [number, number, number],
+      fr: string,
+      en: string,
+      opts: Parameters<typeof makeSceneText>[1] = {},
+    ) => {
+      const t = makeSceneText(frRef.current ? fr : en, opts);
+      t.obj.position.set(...pos);
+      parent.add(t.obj);
+      if (fr !== en) i18nTexts.push({ t, fr, en });
+      return t;
+    };
+
+    // ── Group A: DSA surface (time × frequency × relative power), with axes ──────────────────────
     const dsaGroup = new THREE.Group();
-    const terrainGeo = new THREE.PlaneGeometry(7.2, 4.4, DSA_COLS - 1, DSA_ROWS - 1);
-    terrainGeo.rotateX(-Math.PI / 2);
+    const terrainGeo = new THREE.PlaneGeometry(DSA_W, DSA_D, DSA_COLS - 1, DSA_ROWS - 1);
+    terrainGeo.rotateX(-Math.PI / 2); // geometry row 0 ends up at the back edge (z = −DSA_D/2)
     const vertCount = terrainGeo.attributes.position.count;
     const colors = new Float32Array(vertCount * 3);
     terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const terrainMat = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.45,
-      metalness: 0.1,
-      side: THREE.DoubleSide,
-    });
+    // Unlit and not tone-mapped: the colour on screen is exactly the legend colour for that power.
+    const terrainMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
     const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
     dsaGroup.add(terrainMesh);
+    const noData = new THREE.Color(DSA_NO_DATA);
+
+    const freqZ = (hz: number) => DSA_D / 2 - ((hz - 1) / (DSA_ROWS - 1)) * DSA_D;
+    const colX = (col: number) => -DSA_W / 2 + (col / (DSA_COLS - 1)) * DSA_W;
+    /** Vertex index of (frequency bin r = Hz − 1, time column). 1 Hz sits on the front edge. */
+    const vIdx = (r: number, col: number) => (DSA_ROWS - 1 - r) * DSA_COLS + col;
+
+    // Grid lines draped on the surface (at the frequency ticks and every second) so the relief reads in 3D.
+    const timeTicksSec: number[] = [];
+    for (let s = 0; s <= (DSA_COLS - 1) * DSA_COL_SEC + 1e-9; s += 1) timeTicksSec.push(s);
+    const tickCols = timeTicksSec.map((s) => DSA_COLS - 1 - s / DSA_COL_SEC);
+    const gridSegCount = DSA_FREQ_TICKS.length * (DSA_COLS - 1) + tickCols.length * (DSA_ROWS - 1);
+    const gridPos = new Float32Array(gridSegCount * 6);
+    const gridGeo = new THREE.BufferGeometry();
+    gridGeo.setAttribute('position', new THREE.BufferAttribute(gridPos, 3));
+    const gridLines = new THREE.LineSegments(gridGeo, lineMat('#0f172a', 0.45));
+    dsaGroup.add(gridLines);
+
+    const axisMat = lineMat('#94a3b8');
+    const axisPts: number[] = [];
+    // Frequency axis (left edge) with ticks.
+    const fx = -DSA_W / 2 - 0.4; // clear of the relief, which leans outward in perspective
+    axisPts.push(fx, 0, freqZ(1), fx, 0, freqZ(30));
+    for (const hz of DSA_FREQ_TICKS) {
+      axisPts.push(fx, 0, freqZ(hz), fx - 0.12, 0, freqZ(hz));
+      addText(dsaGroup, [fx - 0.2, 0, freqZ(hz)], String(hz), String(hz), { align: 'right', color: '#e2e8f0' });
+    }
+    addText(dsaGroup, [fx - 0.2, 0, freqZ(30) - 0.5], 'fréquence (Hz)', 'frequency (Hz)', { bold: true, color: '#e2e8f0', pill: true });
+    // Time axis (front edge): 0 s = newest column on the right.
+    const tz = DSA_D / 2 + 0.14;
+    axisPts.push(colX(0), 0, tz, colX(DSA_COLS - 1), 0, tz);
+    timeTicksSec.forEach((s, i) => {
+      const x = colX(tickCols[i]);
+      axisPts.push(x, 0, tz, x, 0, tz + 0.1);
+      const fr = s === 0 ? 'maintenant' : `−${s} s`;
+      const en = s === 0 ? 'now' : `−${s} s`;
+      addText(dsaGroup, [x, 0, tz + 0.32], fr, en, { color: '#e2e8f0' });
+    });
+    addText(
+      dsaGroup,
+      [0, 0, tz + 0.72],
+      'temps (réel) → la colonne la plus récente arrive à droite',
+      'time (real) → newest column enters on the right',
+      { bold: true, color: '#e2e8f0', pill: true },
+    );
+    dsaGroup.add(segments(axisPts, axisMat));
+    // Band brackets (right edge), coloured like their labels.
+    const bx = DSA_W / 2 + 0.14;
+    /** Band names: full on wide screens, Greek letter only on phones. */
+    const bandTexts: { t: SceneText; fr: string; en: string; short: string }[] = [];
+    for (const b of DSA_BANDS) {
+      const z0 = freqZ(b.from) - 0.04;
+      const z1 = freqZ(b.to) + 0.04;
+      dsaGroup.add(
+        segments([bx, 0, z0, bx, 0, z1, bx, 0, z0, bx - 0.08, 0, z0, bx, 0, z1, bx - 0.08, 0, z1], lineMat(b.color)),
+      );
+      const t = makeSceneText(b.fr, { align: 'left', color: b.color, bold: true, pill: true });
+      t.obj.position.set(bx + 0.1, 0, (z0 + z1) / 2);
+      dsaGroup.add(t.obj);
+      bandTexts.push({ t, fr: b.fr, en: b.en, short: b.short });
+    }
     scene.add(dsaGroup);
 
-    // Group B: 3-Compartment Fluid Chambers + Cellular GABA_A Synapse
+    // ── Group B: three-compartment model (schematic) + GABA_A receptor ───────────────────────────
     const compGroup = new THREE.Group();
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: 0x94a3b8,
+      transparent: true,
+      opacity: 0.13,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
     const makeTank = (x: number, color: number, radius: number) => {
-      const fill = new THREE.Mesh(
-        new THREE.CylinderGeometry(radius, radius, 2.2, 18),
-        new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35 })
-      );
-      fill.position.set(x, 0, -0.5);
-      compGroup.add(fill);
+      const shell = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.06, radius * 1.06, COMP_H * 1.4, 28, 1, true), shellMat);
+      shell.position.set(x, COMP_H * 0.7, 0);
+      const fillGeo = new THREE.CylinderGeometry(radius, radius, 1, 28);
+      fillGeo.translate(0, 0.5, 0); // base at y = 0, scale.y = fill height
+      const fill = new THREE.Mesh(fillGeo, new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35 }));
+      fill.position.set(x, 0, 0);
+      compGroup.add(shell, fill);
       return fill;
     };
-    const v1Tank = makeTank(-2.6, 0x38bdf8, 0.55);
-    const v2Tank = makeTank(-1.1, 0x818cf8, 0.72);
-    const v3Tank = makeTank(0.7, 0xa855f7, 0.9);
-    const ceTank = makeTank(2.5, 0x34d399, 0.48);
+    const TANKS = {
+      v2: { x: -3.5, r: 0.5, color: 0x818cf8, css: '#a5b4fc' },
+      v1: { x: -1.5, r: 0.45, color: 0x38bdf8, css: '#7dd3fc' },
+      v3: { x: 0.85, r: 0.7, color: 0xa855f7, css: '#d8b4fe' },
+      ce: { x: 2.65, r: 0.26, color: 0x34d399, css: '#6ee7b7' },
+    } as const;
+    const v1Tank = makeTank(TANKS.v1.x, TANKS.v1.color, TANKS.v1.r);
+    const v2Tank = makeTank(TANKS.v2.x, TANKS.v2.color, TANKS.v2.r);
+    const v3Tank = makeTank(TANKS.v3.x, TANKS.v3.color, TANKS.v3.r);
+    const ceTank = makeTank(TANKS.ce.x, TANKS.ce.color, TANKS.ce.r);
 
-    // Cellular GABA_A pentameric receptor ring + instanced Cl- ions flooding pore
+    // Transfer arrows (no numbers: the rate constants are named, not valued).
+    const arrowMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0x64748b, emissiveIntensity: 0.4 });
+    const up = new THREE.Vector3(0, 1, 0);
+    const addArrow = (from: THREE.Vector3, to: THREE.Vector3, mat: THREE.Material = arrowMat) => {
+      const dir = to.clone().sub(from);
+      const len = dir.length();
+      dir.normalize();
+      const headLen = 0.18;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, len - headLen, 10), mat);
+      shaft.quaternion.setFromUnitVectors(up, dir);
+      shaft.position.copy(from).addScaledVector(dir, (len - headLen) / 2);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.085, headLen, 14), mat);
+      head.quaternion.setFromUnitVectors(up, dir);
+      head.position.copy(to).addScaledVector(dir, -headLen / 2);
+      compGroup.add(shaft, head);
+    };
+    const V = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
+    const v1R = TANKS.v1.x + TANKS.v1.r + 0.06;
+    const v1L = TANKS.v1.x - TANKS.v1.r - 0.06;
+    const v2R = TANKS.v2.x + TANKS.v2.r + 0.08;
+    const v3L = TANKS.v3.x - TANKS.v3.r - 0.08;
+    addArrow(V(v1L, 1.0), V(v2R, 1.0)); // k12: V1 → V2
+    addArrow(V(v2R, 0.5), V(v1L, 0.5)); // k21: V2 → V1
+    addArrow(V(v1R, 1.0), V(v3L, 1.0)); // k13: V1 → V3
+    addArrow(V(v3L, 0.5), V(v1R, 0.5)); // k31: V3 → V1
+    addArrow(V(TANKS.v1.x, -0.06), V(TANKS.v1.x, -0.75)); // k10: elimination
+    // ke0: V1 → effect site, curved in front of V3 (the effect site has no mass back-flow in the model).
+    const keMat = new THREE.MeshStandardMaterial({ color: 0x6ee7b7, emissive: 0x10b981, emissiveIntensity: 0.4 });
+    const keCurve = new THREE.QuadraticBezierCurve3(
+      V(TANKS.v1.x + 0.25, 0.25, TANKS.v1.r * 0.8),
+      V(TANKS.v3.x, 0.05, 1.95),
+      V(TANKS.ce.x - 0.08, 0.25, TANKS.ce.r + 0.08),
+    );
+    compGroup.add(new THREE.Mesh(new THREE.TubeGeometry(keCurve, 40, 0.03, 8, false), keMat));
+    {
+      const end = keCurve.getPoint(1);
+      const tan = keCurve.getTangent(1).normalize();
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.18, 14), keMat);
+      head.quaternion.setFromUnitVectors(up, tan);
+      head.position.copy(end).addScaledVector(tan, 0.06);
+      compGroup.add(head);
+    }
+    const kText = (pos: [number, number, number], fr: string, en: string, color = '#e2e8f0') =>
+      addText(compGroup, pos, fr, en, { color, bold: true, size: 11, pill: true });
+    const midL = (v1L + v2R) / 2;
+    const midR = (v1R + v3L) / 2;
+    kText([midL, 1.27, 0], 'k12', 'k12');
+    kText([midL, 0.23, 0], 'k21', 'k21');
+    kText([midR, 1.27, 0], 'k13', 'k13');
+    kText([midR, 0.23, 0], 'k31', 'k31');
+    kText([TANKS.v1.x + 0.12, -0.98, 0], 'k10 (élimination)', 'k10 (elimination)');
+    const kePt = keCurve.getPoint(0.55);
+    kText([kePt.x, kePt.y - 0.22, kePt.z], 'ke0', 'ke0', '#6ee7b7');
+
+    // GABA_A receptor: five subunits around a central pore, in a membrane slab; Cl⁻ ions flow through the pore.
+    const SYN_X = 4.15;
+    const SYN_Y = 1.15;
+    const membrane = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.42, 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.16, depthWrite: false }),
+    );
+    membrane.position.set(SYN_X, SYN_Y, 0);
+    compGroup.add(membrane);
     const receptorRing = new THREE.Group();
-    receptorRing.position.set(0, -1.75, 1.35);
+    receptorRing.position.set(SYN_X, SYN_Y, 0);
     const subMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25 });
     for (let i = 0; i < 5; i++) {
       const ang = (i / 5) * Math.PI * 2;
@@ -193,10 +424,38 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
     const clCount = 48;
     const clMesh = new THREE.InstancedMesh(
       new THREE.SphereGeometry(0.06, 6, 6),
-      new THREE.MeshBasicMaterial({ color: 0x34d399 }),
+      new THREE.MeshBasicMaterial({ color: 0xfde047 }),
       clCount
     );
     compGroup.add(clMesh);
+
+    // Labels: name of each compartment in the model + its live value (what the kernel state exposes).
+    const tankLabel = (t: { x: number; css: string }) => {
+      const l = createLabel({
+        anchor: new THREE.Vector3(t.x, COMP_H * 1.4, 0),
+        offset: new THREE.Vector3(0, 0.38, 0),
+        text: '',
+        color: t.css,
+        dotRadius: 0.035,
+      });
+      compGroup.add(l.group);
+      return l;
+    };
+    const compLabels: Record<'v1' | 'v2' | 'v3' | 'ce', AnatomyLabel> = {
+      v1: tankLabel(TANKS.v1),
+      v2: tankLabel(TANKS.v2),
+      v3: tankLabel(TANKS.v3),
+      ce: tankLabel(TANKS.ce),
+    };
+    const synLabel = createLabel({
+      anchor: new THREE.Vector3(SYN_X, SYN_Y - 0.95, 0.3),
+      offset: new THREE.Vector3(0, -0.55, 0.25),
+      text: '',
+      color: '#38bdf8',
+      dotRadius: 0.035,
+    });
+    compGroup.add(synLabel.group);
+    compGroup.position.set(-0.3, -0.95, 0);
     scene.add(compGroup);
 
     createTieredRenderer(canvas).then((handle) => {
@@ -214,13 +473,38 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
       dir.position.set(4, 8, 4);
       scene.add(dir);
 
+      /** Distance that keeps ±halfW in frame horizontally (phones are narrow; desktop keeps the preset). */
+      const fitDistance = (mode: keyof typeof VIEW_CAMERA) => {
+        const preset = VIEW_CAMERA[mode];
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        return Math.max(preset.pos.length(), preset.halfW / (tanHalf * camera.aspect));
+      };
+      let shownView: keyof typeof VIEW_CAMERA | null = null;
+      const applyView = (mode: keyof typeof VIEW_CAMERA, resetDirection: boolean) => {
+        const dirV = resetDirection
+          ? VIEW_CAMERA[mode].pos.clone().normalize()
+          : camera.position.clone().sub(controls!.target).normalize();
+        if (resetDirection) controls!.target.copy(VIEW_CAMERA[mode].target);
+        camera.position.copy(controls!.target).addScaledVector(dirV, fitDistance(mode));
+        controls!.update();
+      };
+
       const resize = () => {
         const w = Math.max(1, container.clientWidth);
         const h = Math.max(1, container.clientHeight);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         handle.renderer.setSize(w, h, false);
+        labelRenderer.setSize(w, h);
+        const isNarrow = w < 600;
+        if (isNarrow !== narrowRef.current) {
+          narrowRef.current = isNarrow;
+          setNarrow(isNarrow);
+          labelsDirty = true;
+        }
+        if (shownView) applyView(shownView, false);
       };
+      let labelsDirty = true;
       resize();
       ro = new ResizeObserver(resize);
       ro.observe(container);
@@ -232,12 +516,47 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
       let lastUi = performance.now();
       let uiAcc = 0;
       let dsaAcc = 0;
+      let lastFr = frRef.current;
       const c0 = cfgRef.current;
       let pSt = primEngRef.current.stepTci(c0.primaryPk, c0.targetCe, 0);
       let gSt = ghostEngRef.current.stepTci(c0.ghostPk, c0.targetCe, 0);
       let rSt = remiEngRef.current.stepTci(c0.remiPk, c0.remiCeTarget, 0);
       let shownBis = 0;
       let eeg: ReturnType<typeof synthesizeEegSpectrum> | null = null;
+
+      const updateCompLabels = (c: typeof c0) => {
+        const isFr = frRef.current;
+        const short = narrowRef.current;
+        const pk = c.primaryPk;
+        // Which peripheral compartment exchanges faster is read from the model's own rate constants.
+        const v2Fast = pk.k21 >= pk.k31;
+        const speed = (fast: boolean) => (isFr ? (fast ? 'rapide' : 'lent') : fast ? 'fast' : 'slow');
+        const val = (s: string) => (short ? undefined : s);
+        compLabels.v1.setText(
+          short ? 'V1' : isFr ? 'V1 central (plasma)' : 'V1 central (plasma)',
+          val(`Cp ${pSt.cp.toFixed(2)} µg/mL`),
+        );
+        compLabels.v2.setText(
+          short ? 'V2' : isFr ? `V2 périphérique ${speed(v2Fast)}` : `V2 peripheral, ${speed(v2Fast)}`,
+          val(isFr ? `quantité A2 ${pSt.a2.toFixed(0)} mg` : `amount A2 ${pSt.a2.toFixed(0)} mg`),
+        );
+        compLabels.v3.setText(
+          short ? 'V3' : isFr ? `V3 périphérique ${speed(!v2Fast)}` : `V3 peripheral, ${speed(!v2Fast)}`,
+          val(isFr ? `quantité A3 ${pSt.a3.toFixed(0)} mg` : `amount A3 ${pSt.a3.toFixed(0)} mg`),
+        );
+        compLabels.ce.setText(
+          short ? 'Ce' : isFr ? 'Site effet (Ce)' : 'Effect site (Ce)',
+          val(`Ce ${pSt.ce.toFixed(2)} µg/mL`),
+        );
+        synLabel.setText(
+          short ? 'GABA_A' : isFr ? 'Récepteur GABA_A (pentamère, schéma)' : 'GABA_A receptor (pentamer, schematic)',
+          short
+            ? undefined
+            : isFr
+              ? 'points jaunes : ions Cl⁻ traversant le pore'
+              : 'yellow dots: Cl⁻ ions crossing the pore',
+        );
+      };
 
       const loop = () => {
         if (disposed) return;
@@ -277,45 +596,86 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
         // Displayed BIS lags the raw index; smoothing runs in simulated seconds, like the PK.
         if (eeg) shownBis = bisSmootherRef.current.update(eeg.displayedBisLag, pkSteps * pkClock.stepSec);
 
+        // One column per DSA_COL_SEC of EEG time (the remainder carries over, so the time axis is exact).
         if (eeg && eegSteps > 0) dsaAcc += eegSteps * eegClock.stepSec;
-        if (eeg && dsaAcc > 0.12) {
-          dsaAcc = 0;
+        let pushed = 0;
+        while (eeg && dsaAcc >= DSA_COL_SEC && pushed < DSA_COLS) {
+          dsaAcc -= DSA_COL_SEC;
+          pushed++;
           dsaGridRef.current.shift();
           dsaGridRef.current.push(eeg.spectrum30Hz);
+          dsaFilledRef.current = Math.min(DSA_COLS, dsaFilledRef.current + 1);
         }
+        if (dsaAcc >= DSA_COL_SEC) dsaAcc = 0;
         const simTimeSec = eegClock.simTimeSec;
 
-        // Toggle visible 4D lens
+        // Toggle visible view; each view gets its own framing when it is shown.
+        if (shownView !== c.viewMode) {
+          shownView = c.viewMode;
+          applyView(c.viewMode, true);
+          labelsDirty = true;
+        }
         dsaGroup.visible = c.viewMode === 'dsa_3d';
         compGroup.visible = c.viewMode === 'compartments_synapse';
 
         if (dsaGroup.visible) {
-          // Perspective tilt slider flattens 3D topographic mountain (0°) -> 2D top-down DSA heatmap (90°)
+          // Tilt slider: 0° = 3D relief, 90° = flat DSA facing the default camera (like a monitor).
           const flatScale = 1 - c.tiltDeg / 90;
           const posAttr = terrainGeo.attributes.position as THREE.BufferAttribute;
           const colAttr = terrainGeo.attributes.color as THREE.BufferAttribute;
+          const firstFilled = DSA_COLS - dsaFilledRef.current;
+          const heightAt = (r: number, col: number) =>
+            col < firstFilled ? 0 : dsaGridRef.current[col][r] * DSA_H * flatScale;
           for (let r = 0; r < DSA_ROWS; r++) {
             for (let col = 0; col < DSA_COLS; col++) {
-              const idx = r * DSA_COLS + col;
-              const pwr = dsaGridRef.current[col][r];
-              posAttr.setY(idx, pwr * 1.9 * flatScale);
-              // Blue (low power) -> Cyan -> Yellow -> Crimson Red (high power)
-              const red = Math.min(1, Math.max(0, (pwr - 0.35) * 1.7));
-              const grn = Math.min(1, pwr < 0.5 ? pwr * 1.8 : (1 - pwr) * 1.9);
-              const blu = Math.max(0.12, 1 - pwr * 1.25);
-              colAttr.setXYZ(idx, red, grn, blu);
+              const idx = vIdx(r, col);
+              if (col < firstFilled) {
+                // No spectrum yet for this column: flat and grey, not "low power" blue.
+                posAttr.setY(idx, 0);
+                colAttr.setXYZ(idx, noData.r, noData.g, noData.b);
+                continue;
+              }
+              const pwr = Math.min(1, Math.max(0, dsaGridRef.current[col][r]));
+              posAttr.setY(idx, pwr * DSA_H * flatScale);
+              const li = Math.round(pwr * 100) * 3;
+              colAttr.setXYZ(idx, DSA_LUT[li], DSA_LUT[li + 1], DSA_LUT[li + 2]);
             }
           }
           posAttr.needsUpdate = true;
           colAttr.needsUpdate = true;
-          terrainGeo.computeVertexNormals();
-          dsaGroup.rotation.x = THREE.MathUtils.degToRad(c.tiltDeg * 0.92);
+          // Draped grid lines.
+          let g = 0;
+          const put = (x: number, y: number, z: number) => {
+            gridPos[g++] = x;
+            gridPos[g++] = y + 0.012;
+            gridPos[g++] = z;
+          };
+          for (const hz of DSA_FREQ_TICKS) {
+            const r = hz - 1;
+            for (let col = 0; col < DSA_COLS - 1; col++) {
+              put(colX(col), heightAt(r, col), freqZ(hz));
+              put(colX(col + 1), heightAt(r, col + 1), freqZ(hz));
+            }
+          }
+          for (const tc of tickCols) {
+            const c0i = Math.floor(tc);
+            const c1i = Math.min(DSA_COLS - 1, c0i + 1);
+            const f = tc - c0i;
+            for (let r = 0; r < DSA_ROWS - 1; r++) {
+              const y0 = heightAt(r, c0i) * (1 - f) + heightAt(r, c1i) * f;
+              const y1 = heightAt(r + 1, c0i) * (1 - f) + heightAt(r + 1, c1i) * f;
+              put(colX(tc), y0, freqZ(r + 1));
+              put(colX(tc), y1, freqZ(r + 2));
+            }
+          }
+          (gridGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+          const elevation = Math.atan2(VIEW_CAMERA.dsa_3d.pos.y, VIEW_CAMERA.dsa_3d.pos.z);
+          dsaGroup.rotation.x = (c.tiltDeg / 90) * (Math.PI / 2 - elevation);
         } else {
-          // Update 3-compartment fill heights & Cl- influx through GABA_A receptor pore
+          // Fill heights: each compartment on its own display scale (schematic, not comparable between tanks).
           const scaleTank = (mesh: THREE.Mesh, norm: number) => {
-            const s = Math.max(0.08, Math.min(1.4, norm));
-            mesh.scale.y = s;
-            mesh.position.y = -0.8 + s * 0.9;
+            const s = Math.max(0.04, Math.min(1.4, norm));
+            mesh.scale.y = s * COMP_H;
           };
           scaleTank(v1Tank, pSt.cp / 6);
           scaleTank(v2Tank, pSt.a2 / (c.primaryPk.v2 * 4));
@@ -329,9 +689,9 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
             const r = 0.08 + (i % 4) * 0.05;
             const ang = i * 1.3;
             dummy.position.set(
-              Math.cos(ang) * r,
-              -1.15 - phase * 1.25,
-              1.35 + Math.sin(ang) * r
+              SYN_X + Math.cos(ang) * r,
+              SYN_Y + 0.85 - phase * 1.7,
+              Math.sin(ang) * r
             );
             dummy.scale.setScalar(0.5 + poreOpen * 0.8);
             dummy.updateMatrix();
@@ -340,7 +700,18 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
           clMesh.instanceMatrix.needsUpdate = true;
         }
 
+        if (lastFr !== frRef.current) {
+          lastFr = frRef.current;
+          for (const it of i18nTexts) it.t.set(lastFr ? it.fr : it.en);
+          labelsDirty = true;
+        }
+
         uiAcc += dtSec;
+        if ((uiAcc > 0.14 && eeg) || labelsDirty) {
+          labelsDirty = false;
+          for (const b of bandTexts) b.t.set(narrowRef.current ? b.short : frRef.current ? b.fr : b.en);
+          if (compGroup.visible) updateCompLabels(c);
+        }
         if (uiAcc > 0.14 && eeg) {
           uiAcc = 0;
           setSimTimeSec(pkClock.simTimeSec);
@@ -357,6 +728,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
 
         controls?.update();
         handle.renderer.render(scene, camera);
+        labelRenderer.render(scene, camera);
       };
       loop();
     });
@@ -369,6 +741,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
       controls?.dispose();
       disposeSceneResources(scene);
       handleDispose?.();
+      labelRenderer.domElement.remove();
       canvas.remove();
     };
   }, []);
@@ -436,7 +809,59 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
             )}
           </div>
 
-          <div ref={viewportRef} className="w-full h-[330px] sm:h-[370px] touch-none" />
+          <div ref={viewportRef} className="relative w-full h-[330px] sm:h-[370px] touch-none" />
+
+          {/* Legend of the 3D view: what colour, height and fill mean (no numbers beyond what the kernel computes). */}
+          <div className="px-3 py-2 bg-oa-surface2 border-t border-slate-800 text-[11px] text-slate-300 space-y-1.5">
+            {viewMode === 'dsa_3d' ? (
+              <>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-semibold text-slate-100">{L('Puissance relative', 'Relative power')}</span>
+                  <span className="font-mono text-slate-400">0</span>
+                  <span className="inline-block h-2.5 w-32 sm:w-44 rounded-sm border border-slate-700" style={{ background: DSA_GRADIENT_CSS }} />
+                  <span className="font-mono text-slate-400">1</span>
+                  <span className="text-slate-400">
+                    {L('(sans unité, spectre EEG synthétique ; couleur et hauteur du relief = même grandeur)', '(unitless, synthetic EEG spectrum; colour and relief height = same quantity)')}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-slate-400">
+                    <span className="inline-block h-2.5 w-3 rounded-sm" style={{ background: DSA_NO_DATA }} />
+                    {L('pas encore de données', 'no data yet')}
+                  </span>
+                </div>
+                <div className="text-slate-400">
+                  {L(
+                    `Lecture : temps réel en abscisse (${Math.round((DSA_COLS - 1) * DSA_COL_SEC * 10) / 10} s affichées, une colonne par ${String(DSA_COL_SEC).replace('.', ',')} s), fréquence ${DSA_FREQ_TICKS[0]}–${DSA_ROWS} Hz en ordonnée. Éveil : plateau β/EMG uniforme (bloc chaud dans les hautes fréquences). Plan GABAergique : bandes δ (ondes lentes) + α frontal. Profils illustratifs, non calibrés.`,
+                    `Reading: real time on x (${Math.round((DSA_COLS - 1) * DSA_COL_SEC * 10) / 10} s shown, one column per ${DSA_COL_SEC} s), frequency ${DSA_FREQ_TICKS[0]}–${DSA_ROWS} Hz on y. Awake: flat β/EMG plateau (warm block in the high frequencies). GABAergic plane: δ (slow waves) + frontal α bands. Illustrative, uncalibrated profiles.`,
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-slate-400">
+                  <span className="font-semibold text-amber-300">{L('Schéma', 'Schematic')}</span>{' '}
+                  {L(
+                    `— propofol, modèle principal (${primaryModel}). Chaque cylindre se remplit à sa propre échelle : ne pas comparer les hauteurs entre cylindres. Flèches : échanges k12/k21 et k13/k31, élimination k10, équilibration plasma → site effet ke0.`,
+                    `— propofol, primary model (${primaryModel}). Each cylinder fills on its own scale: do not compare heights between cylinders. Arrows: k12/k21 and k13/k31 exchange, k10 elimination, plasma → effect-site equilibration ke0.`,
+                  )}
+                </div>
+                {narrow && primState && (
+                  <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-[10.5px]">
+                    <li><span className="text-sky-300">V1</span> {L('central (plasma)', 'central (plasma)')} · <span className="whitespace-nowrap">Cp {primState.cp.toFixed(2)} µg/mL</span></li>
+                    <li><span className="text-emerald-300">Ce</span> {L('site effet', 'effect site')} · <span className="whitespace-nowrap">{primState.ce.toFixed(2)} µg/mL</span></li>
+                    <li>
+                      <span className="text-indigo-300">V2</span> {L('périph.', 'periph.')} {primaryPk.k21 >= primaryPk.k31 ? L('rapide', 'fast') : L('lent', 'slow')} · <span className="whitespace-nowrap">A2 {primState.a2.toFixed(0)} mg</span>
+                    </li>
+                    <li>
+                      <span className="text-purple-300">V3</span> {L('périph.', 'periph.')} {primaryPk.k21 >= primaryPk.k31 ? L('lent', 'slow') : L('rapide', 'fast')} · <span className="whitespace-nowrap">A3 {primState.a3.toFixed(0)} mg</span>
+                    </li>
+                    <li className="col-span-2">
+                      <span className="text-sky-300">GABA_A</span> {L('récepteur pentamère (schéma) ; points jaunes = ions Cl⁻', 'pentameric receptor (schematic); yellow dots = Cl⁻ ions')}
+                    </li>
+                  </ul>
+                )}
+              </>
+            )}
+          </div>
 
           <div className="px-3 py-2 bg-oa-surface2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-mono text-amber-300">{brainStateText(eegMeta.label)}</span>
