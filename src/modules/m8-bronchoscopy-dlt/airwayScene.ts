@@ -215,8 +215,12 @@ export async function createAirwayScene(container: HTMLElement, scopeContainer: 
       labels.push(createLabel({ anchor, offset: new THREE.Vector3(...off), text, color, dotRadius: 0.0011 }));
     add(v3(map.carina), [-0.005, 0.03, 0.03], fr ? 'Carène' : 'Carina', '#fde68a');
     add(at('left', lm.leftMain * 0.5), [0.035, 0.012, 0.02], fr ? 'Bronche souche gauche' : 'Left main bronchus', '#93c5fd');
-    add(at('right', lm.rul[0] * 0.5), [-0.045, 0.012, 0.02], fr ? 'Bronche souche droite' : 'Right main bronchus', '#93c5fd');
-    add(at('right', (lm.rul[0] + lm.rul[1]) / 2), [-0.04, 0.025, 0.015], fr ? 'Orifice lobaire sup. D' : 'RUL orifice', '#f9a8d4');
+    // Right main bronchus below, right upper-lobe orifice above: the two anchors are a few mm apart and the
+    // labels used to stack on each other in the front view.
+    add(at('right', lm.rul[0] * 0.5), [-0.05, -0.012, 0.02], fr ? 'Bronche souche droite' : 'Right main bronchus', '#93c5fd');
+    add(at('right', (lm.rul[0] + lm.rul[1]) / 2), [-0.04, 0.034, 0.015], fr ? 'Orifice lobaire sup. D' : 'RUL orifice', '#f9a8d4');
+    // The grey arrow is gravity; unlabelled it read as a stray object.
+    add(new THREE.Vector3(-0.09, 0.03, 0.03), [-0.012, 0.016, 0], fr ? 'Pesanteur' : 'Gravity', '#94a3b8');
     add(at('left', lm.leftMain), [0.04, -0.02, 0.02], fr ? 'Éperon lobaire G (LSG / LIG)' : 'Left secondary carina (LUL / LLL)', '#f9a8d4');
     for (const l of labels) labelGroup.add(l.group);
   };

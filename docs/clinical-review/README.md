@@ -1,6 +1,6 @@
 # Clinical review pack
 
-Generated 2026-12-04. One checklist per module; each takes about an hour.
+Generated 2026-12-05. One checklist per module; each takes about an hour.
 
 ## What the statuses mean
 
@@ -18,7 +18,7 @@ Generated 2026-12-04. One checklist per module; each takes about an hour.
 | [M3 — Volatile agents, low flow & climate](M3.md) | 16 | 10 | 1 | 5 |
 | [M4 — Propofol / remifentanil TCI, EEG & BIS](M4.md) | 15 | 7 | 4 | 4 |
 | [M5 — Neuromuscular monitoring & reversal](M5.md) | 15 | 13 | 0 | 2 |
-| [M6 — Ultrasound-guided block, LAST & cardiac loops](M6.md) | 20 | 13 | 0 | 7 |
+| [M6 — Ultrasound-guided block, LAST & cardiac loops](M6.md) | 21 | 14 | 0 | 7 |
 | [M7 — Thoracic & lumbar epidural](M7.md) | 13 | 10 | 0 | 3 |
 | [M8 — Bronchoscopy & double-lumen tube](M8.md) | 17 | 10 | 0 | 7 |
 | [M9 — Crisis management](M9.md) | 43 | 36 | 0 | 7 |

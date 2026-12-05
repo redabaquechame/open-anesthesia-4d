@@ -3,9 +3,12 @@ import { SimClock, bindPageVisibility, makeFrameDriver } from '../../sim/simCloc
 import { SimSpeedControl } from '../../components/SimSpeedControl';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { createLabel, type AnatomyLabel } from '../../engine/labels';
+import { loadAnatomy, bodyCredit, anatomyCredit } from '../../engine/loadAnatomy';
 import { Leaf, RotateCcw, AlertTriangle, FastForward } from 'lucide-react';
 import {
-  createGlassChassisMaterial,
   createTieredRenderer,
   disposeSceneResources,
 } from '../../engine/createTieredRenderer';
@@ -21,6 +24,10 @@ import {
   type VolatileParams,
   type VolatileState,
 } from '../../physics/volatileKineticsKernel';
+
+/** Scene units per metre of the body model (HuBMAP male, 1.83 m tall) and its vertical offset. */
+const BODY_SCALE = 2.35;
+const BODY_Y = 0.05;
 
 const DEFAULT_VOLATILE: VolatileParams = {
   agent: 'sevoflurane',
@@ -105,28 +112,45 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#080d16');
     const camera = new THREE.PerspectiveCamera(40, 16 / 10, 0.1, 80);
-    camera.position.set(0, 1.4, 7.6);
+    // Anterior view: the camera looks from +z, so the patient's right side is on the viewer's left (x < 0).
+    const VIEW_TARGET = new THREE.Vector3(-0.05, 0.08, 0);
+    camera.position.set(VIEW_TARGET.x, VIEW_TARGET.y + 0.25, 7.4);
 
     let disposed = false;
     let rafId: number | null = null;
     let controls: OrbitControls | null = null;
     let handleDispose: (() => void) | null = null;
 
-    // 9-compartment sculptural 3D body meshes
+    // HTML labels (one per compartment) drawn over the WebGL canvas.
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.inset = '0';
+    labelRenderer.domElement.style.pointerEvents = 'none';
+    container.appendChild(labelRenderer.domElement);
+    const labels: { label: AnatomyLabel; fr: [string, string?]; en: [string, string?] }[] = [];
+    let labelsFr = frRef.current;
+
+    // Body: real skin and organ surfaces (HuBMAP CCF, Visible Human); one glowing material per compartment.
     const compMats: Record<string, THREE.MeshStandardMaterial> = {};
-    const makeCompMat = (baseHex: number) =>
-      new THREE.MeshStandardMaterial({
+    const makeCompMat = (baseHex: number, opacity = 0.8) =>
+      new THREE.MeshPhysicalMaterial({
         color: baseHex,
         emissive: 0xfacc15,
         emissiveIntensity: 0.05,
-        roughness: 0.35,
+        roughness: 0.45,
+        clearcoat: 0.5,
+        clearcoatRoughness: 0.3,
         transparent: true,
-        opacity: 0.82,
+        opacity,
       });
 
-    let heartMesh: THREE.Mesh;
-    let lungL: THREE.Mesh;
-    let lungR: THREE.Mesh;
+    const v = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
+    /** Body-model metres → scene units. */
+    const toScene = (x: number, y: number, z: number) => new THREE.Vector3(x * BODY_SCALE, y * BODY_SCALE + BODY_Y, z * BODY_SCALE);
+
+    let heartMesh: THREE.Object3D | null = null;
+    let envTex: THREE.Texture | null = null;
+    const lungs: { mesh: THREE.Object3D; base: THREE.Vector3 }[] = [];
     let ro: ResizeObserver | null = null;
     let unbindVisibility: (() => void) | null = null;
 
@@ -138,78 +162,248 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
       handleDispose = handle.dispose;
       controls = new OrbitControls(camera, canvas);
       controls.enableDamping = true;
-      controls.target.set(0, 0.2, 0);
+      controls.target.copy(VIEW_TARGET);
 
-      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.95));
+      // Image-based light (a neutral room) gives the organ surfaces soft reflections instead of flat shading.
+      const pmrem = new THREE.PMREMGenerator(handle.renderer);
+      envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+      scene.environment = envTex;
+      scene.environmentIntensity = 0.55;
+      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.6));
       const key = new THREE.DirectionalLight(0xffffff, 1.25);
       key.position.set(4, 6, 5);
       scene.add(key);
 
-      // Translucent outer body silhouette (fat / subcutaneous envelope)
-      const bodyGlass = createGlassChassisMaterial(handle.budget, 0.18);
-      const torsoShell = new THREE.Mesh(new THREE.CapsuleGeometry(0.95, 1.8, 10, 20), bodyGlass);
-      torsoShell.position.set(0, 0.1, 0);
-      scene.add(torsoShell);
+      // ── Real body: HuBMAP CCF reference organs (Visible Human male, CC BY 4.0, public/models/body) ──
+      // Model frame: metres, origin mid-body, y up, +z anterior, +x = patient's left. Scaled into the scene.
+      const body = new THREE.Group();
+      body.scale.setScalar(BODY_SCALE);
+      body.position.y = BODY_Y;
+      scene.add(body);
 
-      // Brain (VRG)
-      compMats.brain = makeCompMat(0x64748b);
-      const brain = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), compMats.brain);
-      brain.position.set(0, 2.05, 0);
-      scene.add(brain);
+      const skinMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe2b49a,
+        roughness: 0.5,
+        sheen: 0.6,
+        sheenColor: new THREE.Color(0xffd6c2),
+        transparent: true,
+        opacity: 0.26,
+        depthWrite: false,
+      });
+      compMats.brain = makeCompMat(0xcdb2a8, 0.92);
+      compMats.lungBlood = makeCompMat(0xd9919b, 0.55);
+      compMats.heart = makeCompMat(0x9b2335, 0.95);
+      compMats.liver = makeCompMat(0x7a2e1f, 0.92);
+      compMats.kidney = makeCompMat(0x8b3a3a, 0.95);
+      compMats.muscle = makeCompMat(0xc0504a, 0.32);
+      compMats.muscle.depthWrite = false;
+      compMats.muscle.side = THREE.DoubleSide; // the back wall is seen from inside the trunk
+      compMats.fat = makeCompMat(0xe5bf55, 0.3);
+      compMats.fat.side = THREE.DoubleSide;
+      compMats.fat.depthWrite = false;
 
-      // Lungs & Circuit
-      compMats.lungBlood = makeCompMat(0x475569);
-      lungL = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 14), compMats.lungBlood);
-      lungL.scale.set(0.8, 1.35, 0.8);
-      lungL.position.set(-0.42, 0.78, 0.05);
-      lungR = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 14), compMats.lungBlood);
-      lungR.scale.set(0.8, 1.35, 0.8);
-      lungR.position.set(0.42, 0.78, 0.05);
-      scene.add(lungL, lungR);
+      /** An organ model centred on a pivot (so it can beat or breathe about its own centre). */
+      const placeOrgan = (root: THREE.Object3D, mat: THREE.Material, mirrorX = false) => {
+        root.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.isMesh) {
+            (m.material as THREE.Material).dispose();
+            m.material = mat;
+          }
+        });
+        const pivot = new THREE.Group();
+        root.updateMatrixWorld(true);
+        const c = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
+        root.position.sub(c);
+        pivot.position.copy(c);
+        pivot.add(root);
+        if (mirrorX) {
+          pivot.position.x *= -1;
+          pivot.scale.x = -1;
+        }
+        body.add(pivot);
+        return pivot;
+      };
 
-      compMats.circuit = makeCompMat(0x38bdf8);
-      const circuitLoop = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 10, 28), compMats.circuit);
-      circuitLoop.position.set(-1.95, 1.15, 0);
-      scene.add(circuitLoop);
+      /** Float copy of a (possibly quantised) mesh geometry in the model frame, with smooth normals. */
+      const bakedGeometry = (mesh: THREE.Mesh, root: THREE.Object3D) => {
+        root.updateMatrixWorld(true);
+        const m = mesh.matrixWorld.clone().premultiply(root.matrixWorld.clone().invert());
+        const src = mesh.geometry.getAttribute('position');
+        const pos = new Float32Array(src.count * 3);
+        const v3 = new THREE.Vector3();
+        for (let i = 0; i < src.count; i++) {
+          v3.fromBufferAttribute(src, i).applyMatrix4(m);
+          pos[i * 3] = v3.x;
+          pos[i * 3 + 1] = v3.y;
+          pos[i * 3 + 2] = v3.z;
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const idx = mesh.geometry.getIndex();
+        if (idx) g.setIndex(Array.from(idx.array as ArrayLike<number>));
+        g.computeVertexNormals();
+        return g;
+      };
 
-      // Heart
-      compMats.heart = makeCompMat(0x9f1239);
-      heartMesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 14), compMats.heart);
-      heartMesh.position.set(0.08, 0.72, 0.25);
-      scene.add(heartMesh);
+      /** A shell under the skin (offset inward along the normals), keeping only the triangles `keep` accepts. */
+      const shell = (g: THREE.BufferGeometry, inset: number, keep: (x: number, y: number, z: number) => boolean) => {
+        const pos = g.getAttribute('position');
+        const nor = g.getAttribute('normal');
+        const out = new Float32Array(pos.count * 3);
+        for (let i = 0; i < pos.count; i++) {
+          out[i * 3] = pos.getX(i) - nor.getX(i) * inset;
+          out[i * 3 + 1] = pos.getY(i) - nor.getY(i) * inset;
+          out[i * 3 + 2] = pos.getZ(i) - nor.getZ(i) * inset;
+        }
+        const idx = g.getIndex()!;
+        const kept: number[] = [];
+        for (let t = 0; t < idx.count; t += 3) {
+          const a = idx.getX(t), b = idx.getX(t + 1), c = idx.getX(t + 2);
+          const cx = (out[a * 3] + out[b * 3] + out[c * 3]) / 3;
+          const cy = (out[a * 3 + 1] + out[b * 3 + 1] + out[c * 3 + 1]) / 3;
+          const cz = (out[a * 3 + 2] + out[b * 3 + 2] + out[c * 3 + 2]) / 3;
+          if (keep(cx, cy, cz)) kept.push(a, b, c);
+        }
+        const s2 = new THREE.BufferGeometry();
+        s2.setAttribute('position', new THREE.BufferAttribute(out, 3));
+        s2.setIndex(kept);
+        s2.computeVertexNormals();
+        return s2;
+      };
 
-      // Liver & Kidneys
-      compMats.liver = makeCompMat(0x7c2d12);
-      const liver = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.34, 0.42), compMats.liver);
-      liver.position.set(-0.24, 0.05, 0.1);
-      compMats.kidney = makeCompMat(0x6b21a8);
-      const kidL = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.16, 6, 10), compMats.kidney);
-      kidL.position.set(-0.34, -0.25, -0.22);
-      const kidR = kidL.clone();
-      kidR.position.x = 0.34;
-      scene.add(liver, kidL, kidR);
 
-      // Skeletal Muscle (limbs — source of post-extubation re-anesthetization!)
-      compMats.muscle = makeCompMat(0x991b1b);
-      const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.23, 1.3, 8, 12), compMats.muscle);
-      legL.position.set(-0.42, -1.65, 0);
-      const legR = legL.clone();
-      legR.position.x = 0.42;
-      scene.add(legL, legR);
+      Promise.all([
+        loadAnatomy('skin.glb', 'body'),
+        loadAnatomy('lungs.glb', 'body'),
+        loadAnatomy('heart.glb', 'body'),
+        loadAnatomy('liver.glb', 'body'),
+        loadAnatomy('kidney_left.glb', 'body'),
+        // Brain surface (gyri, cerebellum, brainstem) from BodyParts3D; the reference library's own brain
+        // (Allen atlas) carries noncommercial terms, so it is not used.
+        loadAnatomy('brain.glb'),
+      ])
+        .then(([skinRoot, lungRoot, heartRoot, liverRoot, kidneyRoot, brainRoot]) => {
+          if (disposed) return;
+          const kidneyRightRoot = kidneyRoot.clone(true);
+          // Skin: translucent surface; fat and muscle as shells just under it.
+          let skinMesh: THREE.Mesh | null = null;
+          skinRoot.traverse((o) => {
+            if ((o as THREE.Mesh).isMesh && !skinMesh) skinMesh = o as THREE.Mesh;
+          });
+          placeOrgan(skinRoot, skinMat);
+          if (skinMesh) {
+            const g = bakedGeometry(skinMesh, skinRoot);
+            // Head: centre the brain in the real skull.
+            g.computeBoundingBox();
+            const top = g.boundingBox!.max.y;
+            const pos = g.getAttribute('position');
+            const hb = new THREE.Box3();
+            const t3 = new THREE.Vector3();
+            for (let i = 0; i < pos.count; i++) {
+              t3.fromBufferAttribute(pos, i);
+              if (t3.y > top - 0.12 && Math.abs(t3.x) < 0.12) hb.expandByPoint(t3);
+            }
+            // Brain: a different body (BodyParts3D), so it is centred in this skull and scaled down only if it
+            // would not fit inside it (brain top ~1.2 cm under the scalp, width ≤ 88 % of the head).
+            const bs = new THREE.Box3().setFromObject(brainRoot).getSize(new THREE.Vector3()); // model metres, before placing
+            const brain = placeOrgan(brainRoot, compMats.brain);
+            if (!hb.isEmpty()) {
+              const hc = hb.getCenter(new THREE.Vector3());
+              const hs = hb.getSize(new THREE.Vector3());
+              const k = Math.min(1, (0.88 * hs.x) / bs.x, (0.9 * hs.z) / bs.z);
+              brain.scale.setScalar(k);
+              brain.position.set(hc.x, top - 0.012 - (bs.y * k) / 2, hc.z - 0.004);
+            }
+            // Skeletal muscle, 1.2 cm under the skin: limbs (arms beside the trunk, legs below the groin) and
+            // the back of the trunk (behind the organs, so they stay visible from the front).
+            const muscle = new THREE.Mesh(
+              shell(g, 0.012, (x, y, z) => (Math.abs(x) > 0.2 && y > -0.25) || y < -0.09 || (z < -0.03 && y < 0.62)),
+              compMats.muscle
+            );
+            // Fat: flanks, hips and buttocks, 0.4 cm under the skin.
+            const fat = new THREE.Mesh(
+              shell(g, 0.004, (x, y, z) => y > -0.02 && y < 0.2 && Math.abs(x) > 0.1 && Math.abs(x) < 0.2 && z < 0.06),
+              compMats.fat
+            );
+            muscle.renderOrder = 1;
+            fat.renderOrder = 2;
+            body.add(muscle, fat);
+            g.dispose();
+          }
+          const lungPivot = placeOrgan(lungRoot, compMats.lungBlood);
+          lungs.push({ mesh: lungPivot, base: new THREE.Vector3(1, 1, 1) });
+          heartMesh = placeOrgan(heartRoot, compMats.heart);
+          placeOrgan(liverRoot, compMats.liver);
+          placeOrgan(kidneyRoot, compMats.kidney);
+          // Right kidney: mirror of the left, about 1.5 cm lower (the liver sits above it).
+          placeOrgan(kidneyRightRoot, compMats.kidney, true).position.y -= 0.015;
+        })
+        .catch(() => {
+          /* Offline without the cached models: labels and circuit still explain the compartments. */
+        });
 
-      // Fat Compartment (outer abdominal adipose ring — slow equilibration)
-      compMats.fat = makeCompMat(0xa16207);
-      const fatRing = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.14, 10, 24), compMats.fat);
-      fatRing.rotation.x = Math.PI / 2;
-      fatRing.position.set(0, -0.42, 0);
-      scene.add(fatRing);
+      // ── Breathing circuit: tracheal tube from the trachea out of the mouth to a Y-piece, circle loop with absorber ──
+      compMats.circuit = makeCompMat(0x38bdf8, 0.9);
+      // In model metres: trachea at z ≈ 0.02 from the carina region up to the larynx, out of the mouth.
+      const yPiece = toScene(-0.15, 0.76, 0.24);
+      const ett = new THREE.CatmullRomCurve3([toScene(0, 0.54, 0.02), toScene(0, 0.63, 0.03), toScene(0, 0.71, 0.05), toScene(0, 0.755, 0.09), toScene(-0.04, 0.76, 0.17), yPiece]);
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(ett, 40, 0.022, 8, false), compMats.circuit));
+      const circleLoop = new THREE.CatmullRomCurve3(
+        [yPiece, v(-0.62, 2.06, 0.5), v(-1.05, 2.1, 0.3), v(-1.26, 1.84, 0.18), v(-1.18, 1.5, 0.2), v(-0.84, 1.46, 0.38), v(-0.54, 1.62, 0.52)],
+        true
+      );
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(circleLoop, 80, 0.032, 8, true), compMats.circuit));
+      const absorber = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.26, 16), compMats.circuit);
+      absorber.position.set(-1.24, 1.7, 0.18);
+      scene.add(absorber);
+      const yMesh = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), compMats.circuit);
+      yMesh.position.copy(yPiece);
+      scene.add(yMesh);
+
+      // ── Labels: viewer's left column (patient's right) and right column, no crossing ──
+      const LX = 1.62;
+      const addLabel = (anchor: THREE.Vector3, x: number, y: number, color: string, frT: [string, string?], enT: [string, string?]) => {
+        const t = labelsFr ? frT : enT;
+        const label = createLabel({
+          anchor,
+          offset: v(x - anchor.x, y - anchor.y, 0.3 - anchor.z),
+          text: t[0],
+          sub: t[1],
+          color,
+          dotRadius: 0.028,
+        });
+        scene.add(label.group);
+        labels.push({ label, fr: frT, en: enT });
+      };
+      addLabel(v(-1.05, 2.1, 0.3), -LX, 2.3, '#38bdf8', ['Circuit'], ['Circuit']);
+      addLabel(toScene(-0.09, 0.6, 0.05), -LX, 1.2, '#f9a8d4', ['Poumons', 'alvéoles + sang'], ['Lungs', 'alveoli + blood']);
+      addLabel(toScene(-0.09, 0.37, 0.07), -LX, 0.5, '#c2410c', ['Foie'], ['Liver']);
+      addLabel(toScene(-0.1, -0.35, 0.05), -LX, -0.7, '#f87171', ['Muscles'], ['Muscle']);
+      addLabel(toScene(0.02, 0.86, 0.06), LX, 2.05, '#e7d3cc', ['Cerveau (GRV)'], ['Brain (VRG)']);
+      addLabel(toScene(0.03, 0.47, 0.08), LX, 1.12, '#f43f5e', ['Cœur'], ['Heart']);
+      addLabel(toScene(0.075, 0.3, -0.02), LX, 0.55, '#e879a0', ['Reins'], ['Kidneys']);
+      addLabel(toScene(0.17, 0.08, 0.05), LX, 0.0, '#eab308', ['Graisse'], ['Fat']);
+
+      /** Distance that fits the body plus both label columns (labels are fixed-size HTML, so allow more width on phones). */
+      const fitCamera = (aspect: number) => {
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const needH = 5.4;
+        const needW = aspect < 1.3 ? 5.6 : 5.0;
+        const dist = Math.max(needH / (2 * tanHalf), needW / (2 * tanHalf * aspect));
+        const dir = camera.position.clone().sub(controls?.target ?? VIEW_TARGET).normalize();
+        camera.position.copy(controls?.target ?? VIEW_TARGET).addScaledVector(dir, dist);
+      };
 
       const resize = () => {
         const w = Math.max(1, container.clientWidth);
         const h = Math.max(1, container.clientHeight);
         camera.aspect = w / h;
+        fitCamera(camera.aspect);
         camera.updateProjectionMatrix();
         handle.renderer.setSize(w, h, false);
+        labelRenderer.setSize(w, h);
       };
       resize();
       ro = new ResizeObserver(resize);
@@ -254,14 +448,20 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
 
         // Animate heartbeat & breathing proportional to CO and Ventilation
         const beat = 1 + Math.sin(now * 0.007 * p.cardiacOutputScale) * 0.09;
-        heartMesh.scale.setScalar(beat);
-        const breath = 1 + Math.sin(now * 0.0022 * p.ventilationScale) * 0.08;
-        lungL.scale.set(0.8 * breath, 1.35 * breath, 0.8 * breath);
-        lungR.scale.set(0.8 * breath, 1.35 * breath, 0.8 * breath);
+        heartMesh?.scale.setScalar(1 + (beat - 1) * 0.5);
+        const breath = 1 + Math.sin(now * 0.0022 * p.ventilationScale) * 0.04;
+        for (const l of lungs) l.mesh.scale.copy(l.base).multiplyScalar(breath);
 
         uiTick += dtSec;
         if (uiTick > 0.12) {
           uiTick = 0;
+          if (labelsFr !== frRef.current) {
+            labelsFr = frRef.current;
+            for (const l of labels) {
+              const t = labelsFr ? l.fr : l.en;
+              l.label.setText(t[0], t[1]);
+            }
+          }
           setState(st);
           const hist = historyRef.current;
           hist.push({
@@ -278,6 +478,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
 
         controls?.update();
         handle.renderer.render(scene, camera);
+        labelRenderer.render(scene, camera);
       };
       loop();
     });
@@ -289,6 +490,9 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
       if (rafId !== null) cancelAnimationFrame(rafId);
       controls?.dispose();
       disposeSceneResources(scene);
+      envTex?.dispose();
+      labels.length = 0;
+      labelRenderer.domElement.remove();
       handleDispose?.();
       canvas.remove();
     };
@@ -326,7 +530,14 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
             </div>
           </div>
 
-          <div ref={viewportRef} className="w-full h-[340px] sm:h-[390px] touch-none" />
+          <div ref={viewportRef} className="relative w-full h-[340px] sm:h-[390px] touch-none overflow-hidden" />
+          <div className="px-3 py-1 border-t border-slate-800 text-[10px] text-slate-400">
+            {L(
+              'Peau, poumons, cœur, foie, reins et cerveau : surfaces réelles (Visible Human ; cerveau BodyParts3D, placé dans ce crâne). Muscles et graisse : couches schématiques sous la peau. La lueur suit la pression partielle de l’agent.',
+              'Skin, lungs, heart, liver, kidneys and brain: real surfaces (Visible Human; brain from BodyParts3D, fitted into this skull). Muscle and fat: schematic layers under the skin. The glow follows the agent’s partial pressure.'
+            )}{' '}
+            <span className="text-slate-500">{bodyCredit(fr)} · {anatomyCredit(fr)}</span>
+          </div>
 
           {/* Warnings Ribbon */}
           {state && state.warnings.length > 0 && (

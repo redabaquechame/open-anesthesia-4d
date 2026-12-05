@@ -8,14 +8,14 @@ import { PvLoopLab } from './PvLoopLab';
 const BLOCK_STEPS: Record<'fr' | 'en', string[]> = {
   fr: [
     '1. Réglages : profondeur, gain, compression (la veine s’écrase, l’artère reste ronde et pulsatile)',
-    '2. Repérage : artère subclavière sur la 1re côte, plexus postéro-latéral et superficiel, plèvre en profondeur',
+    '2. Repérage : artère, 1re côte, plèvre et plexus dans la même image. Plexus postéro-latéral et superficiel (nodules hypoéchogènes), côte = ligne brillante avec ombre noire, plèvre = ligne brillante qui glisse avec la respiration',
     '3. Aiguille dans le plan : garder la pointe visible ; une bascule de quelques degrés la fait disparaître',
     '4. Injection fractionnée autour du plexus, sans ponction vasculaire ni pleurale',
     '5. Surveillance et conduite à tenir en cas de LAST (émulsion lipidique 20 %)',
   ],
   en: [
     '1. Settings: depth, gain, compression (the vein collapses; the artery stays round and pulsatile)',
-    '2. Landmarks: subclavian artery on the first rib, plexus posterolateral and superficial, pleura deep',
+    '2. Landmarks: artery, first rib, pleura and plexus in one image. Plexus posterolateral and superficial (hypoechoic nodules); rib = bright line with a black shadow; pleura = bright line that slides with breathing',
     '3. In-plane needle: keep the tip visible; a few degrees of tilt makes it disappear',
     '4. Incremental injection around the plexus, avoiding vessels and pleura',
     '5. Monitoring and LAST rescue (20% lipid emulsion)',

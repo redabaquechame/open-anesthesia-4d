@@ -8,8 +8,19 @@ That licence covers only code written for this project. The items below keep the
 - **BodyParts3D**, © The Database Center for Life Science (DBCLS).
   - The licence page says CC BY 4.0; the original OBJ headers say CC BY-SA 2.1 Japan.
   - To respect both, the derived GLB files are shared under **CC BY-SA 2.1 JP** with attribution.
+  - Parts come from the PART-OF and IS-A trees (release 4.0). The brain (`brain.glb`, used in M3) is simplified
+    to about 12 % of its triangles.
   - Details and changes made: `public/models/anatomy/LICENSE.md`.
   - Reference: Mitsuhashi N et al. Nucleic Acids Res 2009;37:D782-5. doi:10.1093/nar/gkn613.
+
+## 1b. Whole-body and organ models (`public/models/body/`)
+
+- **HuBMAP CCF 3D Reference Object Library**, release v1.2 (skin, heart, lungs, liver, left kidney of the male
+  model), created from the Visible Human male dataset (U.S. National Library of Medicine).
+  - Licence: **CC BY 4.0** ("All CCF 3D reference objects are released under Attribution 4.0 International").
+  - Citation: Browne K, Schlehlein H, Herr II BW, Quardokus E, Bueckle A, Börner K (2022). HuBMAP CCF 3D
+    Reference Object Library. https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html
+  - Details and changes made: `public/models/body/LICENSE.md`. Credit is shown under the M3 scene.
 
 ## 2. Software dependencies shipped in the app
 
