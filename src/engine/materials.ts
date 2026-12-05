@@ -34,7 +34,7 @@ export type MaterialKey =
 type Spec = THREE.MeshPhysicalMaterialParameters;
 
 const SPECS: Record<MaterialKey, Spec> = {
-  bone: { color: 0xe9dfc8, roughness: 0.62, clearcoat: 0.08, sheen: 0.25, sheenColor: 0xfff4e0 },
+  bone: { color: 0xd9ccae, roughness: 0.72, clearcoat: 0.06, sheen: 0.15, sheenColor: 0xf5e6c8 },
   cartilage: { color: 0xc8d8dc, roughness: 0.35, clearcoat: 0.4 },
   disc: { color: 0xb9c9d6, roughness: 0.4, clearcoat: 0.35 },
   ligament: { color: 0xd8c98f, roughness: 0.45, sheen: 0.6, sheenColor: 0xfff1b8 },

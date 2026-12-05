@@ -12,7 +12,11 @@ import * as THREE from 'three';
  * 3. Air (lung) reflects almost everything: a bright pleural line and A-line reverberations below it.
  * 4. Needle: a specular reflector; brightness falls with the angle between the needle and the
  *    transducer face and with its distance from the thin beam (out-of-plane needles vanish).
- * 5. Time-gain compensation, log compression to a 60 dB display range, light point-spread blur.
+ * 5. Speckle by the convolution model: tissue scatterers are random complex amplitudes tied to tissue
+ *    position, convolved with the beam's point-spread function (narrow in depth, wider across the
+ *    footprint, widest away from the focus), then envelope-detected. This gives the grain its real shape
+ *    (elongated across the image, finer at the focus) instead of independent pixel noise.
+ * 6. Time-gain compensation, log compression to a 60 dB display range.
  *
  * Acoustic values are typical textbook figures used to make the mechanisms visible; they are
  * illustrative, not tissue measurements.
@@ -73,6 +77,8 @@ export interface BmodeSettings {
   freqMHz: number;
   gainDb: number;
   time: number;
+  /** Transmit focus depth (m); default half the display depth. */
+  focusM?: number;
 }
 
 /**
@@ -114,11 +120,98 @@ function hash3(x: number, y: number, z: number): number {
   return (h >>> 0) / 4294967296;
 }
 
-/** Rayleigh-distributed speckle tied to tissue position, so texture moves with the anatomy. */
-function speckle(p: THREE.Vector3): number {
-  const s = 1 / 0.00028; // ~0.28 mm speckle cells
-  const v = hash3(Math.floor(p.x * s), Math.floor(p.y * s), Math.floor(p.z * s));
-  return Math.sqrt(-2 * Math.log(1 - v * 0.999));
+/** Smooth value noise in [0,1) from a real-valued 3D position (trilinear, smoothstep). */
+function vnoise3(x: number, y: number, z: number, seed: number): number {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const fx = x - xi, fy = y - yi, fz = z - zi;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), sz = fz * fz * (3 - 2 * fz);
+  const X = xi + seed * 131, Y = yi - seed * 71, Z = zi + seed * 37;
+  const h000 = hash3(X, Y, Z), h100 = hash3(X + 1, Y, Z), h010 = hash3(X, Y + 1, Z), h110 = hash3(X + 1, Y + 1, Z);
+  const h001 = hash3(X, Y, Z + 1), h101 = hash3(X + 1, Y, Z + 1), h011 = hash3(X, Y + 1, Z + 1), h111 = hash3(X + 1, Y + 1, Z + 1);
+  const x00 = h000 + (h100 - h000) * sx;
+  const x10 = h010 + (h110 - h010) * sx;
+  const x01 = h001 + (h101 - h001) * sx;
+  const x11 = h011 + (h111 - h011) * sx;
+  const y0 = x00 + (x10 - x00) * sy;
+  const y1 = x01 + (x11 - x01) * sy;
+  return y0 + (y1 - y0) * sz;
+}
+
+const smooth01 = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Tissue texture ("Simulator model", qualitative sonographic appearance): fat is dark with thin bright
+ * connective septa, muscle shows bright fibro-adipose streaks (perimysium) on a darker background,
+ * deeper soft tissue varies slowly in brightness. Returns a multiplier of the scatter strength.
+ * Positions are world metres (texture moves with the anatomy) and in-image metres (u across, d down).
+ */
+function textureGain(t: Tissue, w: THREE.Vector3, u: number, d: number): number {
+  if (t === 'fat') {
+    const n = vnoise3(w.x / 0.0014, w.y / 0.0014, w.z / 0.0014, 1);
+    const ridge = 1 - Math.abs(2 * n - 1);
+    return 0.55 + 9 * smooth01(0.86, 0.97, ridge);
+  }
+  if (t === 'muscle') {
+    // Streaks stretched across the image (fibres cut obliquely), slightly wavy.
+    const n = vnoise3(u / 0.0035, d / 0.00045, w.z / 0.004, 2);
+    const ridge = 1 - Math.abs(2 * n - 1);
+    return 0.6 + 4 * smooth01(0.8, 0.96, ridge);
+  }
+  if (t === 'soft') {
+    return 0.4 + 1.2 * vnoise3(w.x / 0.0032, w.y / 0.0032, w.z / 0.0032, 3);
+  }
+  return 1;
+}
+
+/** Scatterer lattice: ~0.15 mm cells, finer than the resolution cell, tied to tissue position. */
+const SCATTER_CELL_M = 0.00015;
+
+/**
+ * Two independent standard normal values (Box–Muller) from integer lattice coordinates: the real and
+ * imaginary parts of a scatterer's echo amplitude.
+ */
+function gaussPair(x: number, y: number, z: number, out: [number, number]): [number, number] {
+  const u1 = hash3(x, y, z);
+  const u2 = hash3(x + 7919, y - 104729, z + 1299709);
+  const r = Math.sqrt(-2 * Math.log(1 - u1 * 0.999));
+  out[0] = r * Math.cos(2 * Math.PI * u2);
+  out[1] = r * Math.sin(2 * Math.PI * u2);
+  return out;
+}
+
+/**
+ * 1D Gaussian kernel. `energy` normalises Σh² = 1 (incoherent speckle keeps its mean intensity);
+ * otherwise Σh = 1 (a coherent echo keeps its total brightness).
+ */
+function gaussKernel(sigmaPx: number, energy: boolean): Float32Array {
+  const rad = Math.max(1, Math.ceil(3 * sigmaPx));
+  const k = new Float32Array(2 * rad + 1);
+  let sum = 0;
+  for (let j = -rad; j <= rad; j++) {
+    const v = Math.exp(-(j * j) / (2 * Math.max(1e-3, sigmaPx) ** 2));
+    k[j + rad] = v;
+    sum += energy ? v * v : v;
+  }
+  const norm = energy ? 1 / Math.sqrt(sum) : 1 / sum;
+  for (let j = 0; j < k.length; j++) k[j] *= norm;
+  return k;
+}
+
+/**
+ * Point-spread function of a linear probe ("Simulator model", typical textbook behaviour):
+ * axial size set by the pulse length (~2 cycles), lateral size ≈ λ·F-number at the focus, widening
+ * away from it like a focused Gaussian beam. Values in metres (standard deviations).
+ */
+export function psfSigmas(freqMHz: number, depthM: number, focusM: number): { axial: number; lateral: number } {
+  const lambda = 1540 / (freqMHz * 1e6);
+  const axialFwhm = lambda * 1.0; // ~2-cycle pulse, round trip
+  const lateralFwhm0 = lambda * 3.5; // F-number ≈ 3.5 at the focus
+  const zR = 0.009; // depth of field scale, illustrative
+  const lateralFwhm = lateralFwhm0 * Math.sqrt(1 + ((depthM - focusM) / zR) ** 2);
+  return { axial: axialFwhm / 2.355, lateral: lateralFwhm / 2.355 };
 }
 
 export class UltrasoundSimulator {
@@ -127,7 +220,25 @@ export class UltrasoundSimulator {
   labels: Uint8Array;
   private labelKey: Int16Array;
   private echo: Float32Array;
+  /** Incoherent (speckle) echo, real and imaginary parts, before the point-spread function. */
+  private scI: Float32Array;
+  private scQ: Float32Array;
+  private tmpI: Float32Array;
+  private tmpQ: Float32Array;
+  private gp: [number, number] = [0, 0];
+  /**
+   * Scatterer field cache: the random amplitude (× √texture) of each pixel depends only on where the
+   * pixel lies in the tissue, so it is recomputed only when the probe moves or the tissue there changes.
+   */
+  private nI: Float32Array;
+  private nQ: Float32Array;
+  private nT: Uint8Array;
+  private nKey = '';
+  private latKey = '';
+  private latK: Float32Array[] = [];
+  private latRatio = new Float32Array(0);
   private beamAtten: Float32Array;
+  private beamAttenScratch: Float32Array | null = null;
   private image: ImageData;
   private tmpA = new THREE.Vector3();
   private tmpB = new THREE.Vector3();
@@ -140,6 +251,13 @@ export class UltrasoundSimulator {
     this.labels = new Uint8Array(cols * rows);
     this.labelKey = new Int16Array(cols * rows);
     this.echo = new Float32Array(cols * rows);
+    this.scI = new Float32Array(cols * rows);
+    this.scQ = new Float32Array(cols * rows);
+    this.tmpI = new Float32Array(cols * rows);
+    this.tmpQ = new Float32Array(cols * rows);
+    this.nI = new Float32Array(cols * rows);
+    this.nQ = new Float32Array(cols * rows);
+    this.nT = new Uint8Array(cols * rows).fill(255);
     this.beamAtten = new Float32Array(cols * rows);
     this.image = new ImageData(cols, rows);
   }
@@ -211,13 +329,21 @@ export class UltrasoundSimulator {
     const prio = new Int8Array(cols * rows).fill(-1);
     labels.fill(TID.soft);
     labelKey.fill(-1);
-    // Superficial layers: skin 1.6 mm, subcutaneous fat to 4.5 mm.
-    for (let r = 0; r < rows; r++) {
-      const depth = (r + 0.5) * dz;
-      const t = depth < 0.0016 ? TID.skin : depth < 0.0045 ? TID.fat : depth < 0.009 ? TID.muscle : TID.soft;
-      for (let c = 0; c < cols; c++) labels[r * cols + c] = t;
+    // Superficial layers: skin ~1.6 mm, subcutaneous fat to ~4.5 mm, a superficial muscle layer to ~9 mm.
+    // Their boundaries undulate gently along the image (real fascial planes are not ruler-straight).
+    for (let c = 0; c < cols; c++) {
+      const u = ((c + 0.5) / cols) * s.widthM;
+      const wob = (seed: number, scale: number) => 2 * vnoise3(u / scale, seed * 3.1, 0.5, seed) - 1;
+      const skinEnd = 0.0016 + 0.00015 * wob(4, 0.006);
+      const fatEnd = 0.0045 + 0.0007 * wob(5, 0.009) + 0.0003 * wob(6, 0.003);
+      const muscleEnd = 0.009 + 0.0012 * wob(7, 0.012) + 0.0004 * wob(8, 0.004);
+      for (let r = 0; r < rows; r++) {
+        const depth = (r + 0.5) * dz;
+        labels[r * cols + c] = depth < skinEnd ? TID.skin : depth < fatEnd ? TID.fat : depth < muscleEnd ? TID.muscle : TID.soft;
+      }
     }
 
+    const vesselKeys: number[] = [];
     meshes.forEach((mt, k) => {
       const cross = this.sliceMesh(mt.mesh, frame, s);
       for (let c = 0; c < cols; c++) {
@@ -235,7 +361,12 @@ export class UltrasoundSimulator {
           }
         }
       }
+      if (mt.tissue === 'artery' || mt.tissue === 'vein') vesselKeys.push(k);
     });
+    // Vessel outlines: the reduced anatomy meshes are faceted (an artery cut across looks like an
+    // octagon). Real vessel walls are smooth, so each vessel's cross-section is rounded by blurring its
+    // mask (Gaussian, ~0.8 mm) and re-thresholding at one half. Area and position are kept.
+    for (const k of vesselKeys) this.roundRegion(k, meshes[k], prio, 3.5);
 
     if (analytic.length) {
       for (let r = 0; r < rows; r++) {
@@ -258,7 +389,24 @@ export class UltrasoundSimulator {
     const tgcPerRow = Math.pow(10, (2 * ACOUSTIC.soft.att * f * (dz * 100)) / 10);
     const gain = Math.pow(10, s.gainDb / 10);
     echo.fill(0);
+    const scI = this.scI;
+    const scQ = this.scQ;
+    scI.fill(0);
+    scQ.fill(0);
+    const gp = this.gp;
+    const cell = 1 / SCATTER_CELL_M;
+    const fk = (v: THREE.Vector3) => `${v.x.toFixed(6)},${v.y.toFixed(6)},${v.z.toFixed(6)}`;
+    const key = `${fk(frame.origin)}|${fk(frame.u)}|${fk(frame.d)}|${s.widthM}|${s.depthM}`;
+    if (key !== this.nKey) {
+      this.nKey = key;
+      this.nT.fill(255);
+    }
+    const { nI, nQ, nT } = this;
+    // Mean of the old Rayleigh-amplitude multiplier, so overall tissue brightness is unchanged.
+    const SPECKLE_MEAN = 1.25;
     const pleuraRows: number[] = new Array(cols).fill(-1);
+    // One-way-per-row attenuation factor of each tissue (round trip, dB/cm/MHz).
+    const attStep = TISSUES.map((tt) => Math.pow(10, -(2 * ACOUSTIC[tt].att * f * (dz * 100)) / 10));
     for (let c = 0; c < cols; c++) {
       let intensity = 1;
       let tgc = 1;
@@ -274,10 +422,17 @@ export class UltrasoundSimulator {
           // Specular boundary echo (bright interface), spread over two rows.
           // Vessel walls and nerve sheaths are fibrous layers: add a wall echo on top of the impedance step.
           const wall = TISSUES[t] === 'artery' || TISSUES[prev] === 'artery' ? 0.22 : TISSUES[t] === 'vein' || TISSUES[prev] === 'vein' ? 0.12 : TISSUES[t] === 'nerve' || TISSUES[prev] === 'nerve' ? 0.3 : 0;
-          let spec = intensity * Math.min(1, R * 60 + 0.002 + wall);
+          // Specular echoes return to the probe only when the interface faces the beam: the top and
+          // bottom of a vessel or nerve are bright, its sides fade (the beam grazes them).
+          const facing = this.interfaceFacing(c, r, prev, t, dz, s.widthM / cols);
+          const layer = labelKey[i] < 0 && labelKey[i - cols] < 0;
+          // Fascial planes are not perfectly continuous: their brightness varies along the image.
+          const continuity = layer ? 0.03 + 1.5 * vnoise3((((c + 0.5) / cols) * s.widthM) / 0.0022, r * 0.37, 0.5, 9) ** 3 : 1;
+          let spec = intensity * Math.min(1, R * 60 + 0.002 + wall) * continuity;
           // Strong reflectors (bone cortex, pleura/air): near-total reflection plus the finite pulse
           // length make a thick, saturated line.
           const strong = R > 0.2;
+          spec *= strong ? 0.4 + 0.6 * facing : 0.06 + 0.94 * facing;
           if (strong) spec *= 6;
           echo[i] += spec * tgc;
           if (r + 1 < rows) echo[i + cols] += spec * (strong ? 0.8 : 0.5) * tgc;
@@ -286,10 +441,22 @@ export class UltrasoundSimulator {
           if (TISSUES[t] === 'air' && pleuraRows[c] < 0) pleuraRows[c] = r;
           prev = t;
         }
-        this.pixelWorld(frame, c, r, s, this.world);
         this.beamAtten[i] = intensity;
-        echo[i] += intensity * ac.scatter * 0.02 * speckle(this.world) * tgc;
-        intensity *= Math.pow(10, -(2 * ac.att * f * (dz * 100)) / 10);
+        if (ac.scatter > 0) {
+          if (nT[i] !== t) {
+            const w = this.pixelWorld(frame, c, r, s, this.world);
+            gaussPair(Math.floor(w.x * cell), Math.floor(w.y * cell), Math.floor(w.z * cell), gp);
+            const st = Math.sqrt(textureGain(TISSUES[t], w, ((c + 0.5) / cols) * s.widthM, (r + 0.5) * dz));
+            nI[i] = gp[0] * st;
+            nQ[i] = gp[1] * st;
+            nT[i] = t;
+          }
+          const amp = Math.sqrt((intensity * ac.scatter * 0.02 * SPECKLE_MEAN * tgc) / 2);
+          scI[i] += amp * nI[i];
+          scQ[i] += amp * nQ[i];
+        }
+        intensity *= attStep[t];
+        if (intensity < 1e-30) intensity = 0; // avoid slow denormal arithmetic deep in a bone shadow
         tgc *= tgcPerRow;
       }
     }
@@ -310,9 +477,10 @@ export class UltrasoundSimulator {
       if (incident * tgcAtPleura < 0.05) continue;
       const decayRows = Math.max(6, rows * 0.22);
       for (let r = pr + 2; r < rows; r++) {
-        const h = hash3(c + slide, r, 7);
-        const grain = Math.sqrt(-2 * Math.log(1 - h * 0.999));
-        echo[r * cols + c] += incident * softEcho * 0.55 * grain * Math.exp(-(r - pr) / decayRows) * tgcAtPleura;
+        gaussPair(c + slide, r, 7, gp);
+        const amp = Math.sqrt((incident * softEcho * 0.55 * SPECKLE_MEAN * Math.exp(-(r - pr) / decayRows) * tgcAtPleura) / 2);
+        scI[r * cols + c] += amp * gp[0];
+        scQ[r * cols + c] += amp * gp[1];
       }
     }
     // A-lines: reverberations of the pleural line at multiples of its depth, with lung "shimmer".
@@ -371,17 +539,93 @@ export class UltrasoundSimulator {
       needleVisibility = vis;
     }
 
-    // ── 4. Display: log compression, light lateral blur ───────────────────
+    // ── 4. Point-spread function and envelope ────────────────────────────
+    // Speckle: complex scatterer field ⊗ PSF (Σh² = 1), then |·|². Coherent echoes (interfaces,
+    // needle, A-lines) are spread by the same PSF with Σh = 1. Lateral width depends on depth.
+    const pxAx = s.depthM / rows;
+    const pxLat = s.widthM / cols;
+    const focusM = s.focusM ?? s.depthM * 0.5;
+    const axSigmaPx = psfSigmas(f, focusM, focusM).axial / pxAx;
+    const axE = gaussKernel(axSigmaPx, true);
+    const axC = gaussKernel(Math.max(0.35, axSigmaPx), false);
+    const tI = this.tmpI;
+    const tQ = this.tmpQ;
+    const tE = this.beamAttenScratch ?? (this.beamAttenScratch = new Float32Array(cols * rows));
+    // Axial pass (down each column). At this pixel size a ~2-cycle pulse is under one pixel tall:
+    // the pass is skipped (identity) unless the axial spread reaches half a pixel.
+    if (axSigmaPx < 0.5) {
+      tI.set(scI);
+      tQ.set(scQ);
+      tE.set(echo);
+    } else {
+      const ra = (axE.length - 1) / 2;
+      const rc = (axC.length - 1) / 2;
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          let si = 0, sq = 0, se = 0;
+          for (let j = -ra; j <= ra; j++) {
+            const rr = r + j;
+            if (rr < 0 || rr >= rows) continue;
+            const w = axE[j + ra];
+            si += w * scI[rr * cols + c];
+            sq += w * scQ[rr * cols + c];
+          }
+          for (let j = -rc; j <= rc; j++) {
+            const rr = r + j;
+            if (rr < 0 || rr >= rows) continue;
+            se += axC[j + rc] * echo[rr * cols + c];
+          }
+          const i = r * cols + c;
+          tI[i] = si;
+          tQ[i] = sq;
+          tE[i] = se;
+        }
+      }
+    }
+    // Lateral pass (along each row, kernel width set by depth). Kernels depend only on the probe settings,
+    // so they are built once. The Σh = 1 kernel is the Σh² = 1 kernel times a constant (ratio).
+    const latKey = `${f}|${focusM}|${pxAx}|${pxLat}`;
+    if (latKey !== this.latKey) {
+      this.latKey = latKey;
+      this.latK = [];
+      this.latRatio = new Float32Array(rows);
+      for (let r = 0; r < rows; r++) {
+        const sig = psfSigmas(f, (r + 0.5) * pxAx, focusM).lateral / pxLat;
+        const kE = gaussKernel(sig, true);
+        let sum = 0;
+        for (let j = 0; j < kE.length; j++) sum += kE[j];
+        this.latK.push(kE);
+        this.latRatio[r] = 1 / sum;
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      const kE = this.latK[r];
+      const ratio = this.latRatio[r];
+      const rad = (kE.length - 1) / 2;
+      const base = r * cols;
+      for (let c = 0; c < cols; c++) {
+        let si = 0, sq = 0, se = 0;
+        const j0 = c - rad < 0 ? rad - c : 0;
+        const j1 = c + rad >= cols ? rad + (cols - 1 - c) : 2 * rad;
+        for (let j = j0; j <= j1; j++) {
+          const i2 = base + c - rad + j;
+          const w = kE[j];
+          si += w * tI[i2];
+          sq += w * tQ[i2];
+          se += w * tE[i2];
+        }
+        echo[base + c] = si * si + sq * sq + se * ratio;
+      }
+    }
+
+    // ── 5. Display: log compression ──────────────────────────────────────
     const out = this.image.data;
     const dr = 60;
     const centroids: BmodeOutput['centroids'] = {};
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const i = r * cols + c;
-        const e0 = echo[i];
-        const el = c > 0 ? echo[i - 1] : e0;
-        const er = c < cols - 1 ? echo[i + 1] : e0;
-        const v = (0.25 * el + 0.5 * e0 + 0.25 * er) * gain;
+        const v = echo[i] * gain;
         const db = 10 * Math.log10(v + 1e-12);
         let g = (db + dr - 12) / dr;
         g = g < 0 ? 0 : g > 1 ? 1 : g;
@@ -412,7 +656,7 @@ export class UltrasoundSimulator {
       cc.y /= cc.n;
     }
 
-    // ── 5. Colour Doppler overlay ─────────────────────────────────────────
+    // ── 6. Colour Doppler overlay ─────────────────────────────────────────
     let dopplerPeak = 0;
     let dopplerVesselPixels = 0;
     if (doppler) {
@@ -472,6 +716,97 @@ export class UltrasoundSimulator {
       }
     }
     return { image: this.image, cols, rows, centroids, needleVisibility, dopplerPeak, dopplerVesselPixels };
+  }
+
+  /**
+   * How squarely an interface faces the beam (1 = perpendicular to the scanline, 0 = parallel), from the
+   * depth of the same transition in neighbouring columns. Specular reflection falls steeply with angle.
+   */
+  private interfaceFacing(c: number, r: number, above: number, below: number, dz: number, dx: number): number {
+    const { cols, rows, labels } = this;
+    const find = (cc: number): number | null => {
+      if (cc < 0 || cc >= cols) return null;
+      for (let q = 0; q <= 10; q++) {
+        for (let side = 0; side < (q === 0 ? 1 : 2); side++) {
+          const rr = side === 0 ? r - q : r + q;
+          if (rr < 1 || rr >= rows) continue;
+          if (labels[rr * cols + cc] === below && labels[(rr - 1) * cols + cc] === above) return rr;
+        }
+      }
+      return null;
+    };
+    const L = find(c - 2);
+    const Rr = find(c + 2);
+    let slope: number;
+    if (L !== null && Rr !== null) slope = ((Rr - L) * dz) / (4 * dx);
+    else if (L !== null) slope = ((r - L) * dz) / (2 * dx);
+    else if (Rr !== null) slope = ((Rr - r) * dz) / (2 * dx);
+    else slope = 4; // no neighbour within reach: a near-vertical wall
+    const cos = 1 / Math.sqrt(1 + slope * slope);
+    return cos ** 4;
+  }
+
+  /** Round the outline of one labelled region (see the vessel note in render). */
+  private roundRegion(k: number, mt: MeshTissue, prio: Int8Array, sigmaPx: number) {
+    const { cols, rows, labels, labelKey } = this;
+    let c0 = cols, c1 = -1, r0 = rows, r1 = -1;
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        if (labelKey[r * cols + c] === k) {
+          if (c < c0) c0 = c;
+          if (c > c1) c1 = c;
+          if (r < r0) r0 = r;
+          if (r > r1) r1 = r;
+        }
+    if (c1 < 0) return;
+    const m = Math.ceil(3 * sigmaPx);
+    c0 = Math.max(0, c0 - m); c1 = Math.min(cols - 1, c1 + m);
+    r0 = Math.max(0, r0 - m); r1 = Math.min(rows - 1, r1 + m);
+    const W = c1 - c0 + 1, H = r1 - r0 + 1;
+    const ker = gaussKernel(sigmaPx, false);
+    const rad = (ker.length - 1) / 2;
+    const a = new Float32Array(W * H);
+    const b = new Float32Array(W * H);
+    for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) a[r * W + c] = labelKey[(r + r0) * cols + c + c0] === k ? 1 : 0;
+    // Edges of the image: extend the mask outward (clamp) so a vessel cut by the border keeps its size.
+    const clampC = (c: number) => (c < 0 ? 0 : c >= W ? W - 1 : c);
+    const clampR = (r: number) => (r < 0 ? 0 : r >= H ? H - 1 : r);
+    for (let r = 0; r < H; r++)
+      for (let c = 0; c < W; c++) {
+        let v = 0;
+        for (let j = -rad; j <= rad; j++) v += ker[j + rad] * a[r * W + clampC(c + j)];
+        b[r * W + c] = v;
+      }
+    for (let r = 0; r < H; r++)
+      for (let c = 0; c < W; c++) {
+        let v = 0;
+        for (let j = -rad; j <= rad; j++) v += ker[j + rad] * b[clampR(r + j) * W + c];
+        a[r * W + c] = v;
+      }
+    const tid = TID[mt.tissue];
+    for (let r = 0; r < H; r++)
+      for (let c = 0; c < W; c++) {
+        const i = (r + r0) * cols + c + c0;
+        const inside = a[r * W + c] >= 0.5;
+        if (inside && labelKey[i] !== k && mt.priority >= prio[i]) {
+          labels[i] = tid;
+          labelKey[i] = k;
+          prio[i] = mt.priority;
+        } else if (!inside && labelKey[i] === k) {
+          // Give the pixel back to the surrounding tissue: copy the nearest non-vessel pixel above or below.
+          let src = -1;
+          for (let q = 1; q < rows && src < 0; q++) {
+            const up = i - q * cols, dn = i + q * cols;
+            if (up >= 0 && labelKey[up] !== k) src = up;
+            else if (dn < cols * rows && labelKey[dn] !== k) src = dn;
+          }
+          if (src >= 0) {
+            labels[i] = labels[src];
+            labelKey[i] = labelKey[src];
+            prio[i] = prio[src];
+          }
+        }
+      }
   }
 
   private pixelWorld(frame: ProbeFrame, c: number, r: number, s: BmodeSettings, out: THREE.Vector3) {

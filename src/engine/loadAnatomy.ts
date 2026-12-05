@@ -21,13 +21,16 @@ function getLoader(): GLTFLoader {
   return loader;
 }
 
-export function anatomyUrl(file: string): string {
-  return `${import.meta.env.BASE_URL}models/anatomy/${file}`;
+export function anatomyUrl(file: string, folder = 'anatomy'): string {
+  return `${import.meta.env.BASE_URL}models/${folder}/${file}`;
 }
 
-/** Returns a fresh clone of the model's scene. Geometries are shared with the cache; materials are not. */
-export async function loadAnatomy(file: string): Promise<THREE.Group> {
-  const url = anatomyUrl(file);
+/**
+ * Returns a fresh clone of the model's scene. Geometries are shared with the cache; materials are not.
+ * `folder` is a sub-folder of public/models/ ('anatomy' = BodyParts3D, 'body' = HuBMAP CCF organs).
+ */
+export async function loadAnatomy(file: string, folder = 'anatomy'): Promise<THREE.Group> {
+  const url = anatomyUrl(file, folder);
   let p = cache.get(url);
   if (!p) {
     p = getLoader().loadAsync(url);
@@ -50,3 +53,7 @@ export async function loadAnatomy(file: string): Promise<THREE.Group> {
 export const ANATOMY_CREDIT = 'Anatomy: BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 JP / CC BY 4.0)';
 export const ANATOMY_CREDIT_FR = 'Anatomie : BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 JP / CC BY 4.0)';
 export const anatomyCredit = (fr: boolean) => (fr ? ANATOMY_CREDIT_FR : ANATOMY_CREDIT);
+
+export const BODY_CREDIT = 'Body and organs: HuBMAP CCF 3D Reference Object Library v1.2, Visible Human data (CC BY 4.0)';
+export const BODY_CREDIT_FR = 'Corps et organes : HuBMAP CCF 3D Reference Object Library v1.2, données Visible Human (CC BY 4.0)';
+export const bodyCredit = (fr: boolean) => (fr ? BODY_CREDIT_FR : BODY_CREDIT);

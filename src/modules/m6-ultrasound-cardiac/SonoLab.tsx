@@ -146,7 +146,8 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
       },
       controls: { minDistance: 0.04, maxDistance: 0.6 },
       shadows: true,
-      bloom: { strength: 0.25, radius: 0.4, threshold: 0.9 },
+      // Bone is pale but not luminous: keep bloom for the screen-like image only.
+      bloom: { strength: 0.12, radius: 0.4, threshold: 0.97 },
     }).then(async (s) => {
       if (cancelled) {
         s.dispose();
@@ -273,7 +274,24 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
       };
 
       // ── Skin patch, probe, beam plane with the live image, needle, local anaesthetic ──
-      const skin = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12, 1, 1), M.get('skin'));
+      // Skin under the probe: a round patch that fades out at its edge (no hard square), with a faint sheen.
+      const skinFade = document.createElement('canvas');
+      skinFade.width = skinFade.height = 128;
+      {
+        const g2 = skinFade.getContext('2d');
+        if (g2) {
+          const grad = g2.createRadialGradient(64, 64, 8, 64, 64, 64);
+          grad.addColorStop(0, '#fff');
+          grad.addColorStop(0.55, '#bbb');
+          grad.addColorStop(1, '#000');
+          g2.fillStyle = grad;
+          g2.fillRect(0, 0, 128, 128);
+        }
+      }
+      const skinMat = M.clone('skin');
+      skinMat.alphaMap = new THREE.CanvasTexture(skinFade);
+      skinMat.opacity = 0.42;
+      const skin = new THREE.Mesh(new THREE.CircleGeometry(0.055, 64), skinMat);
       s.scene.add(skin);
 
       const probe = new THREE.Group();

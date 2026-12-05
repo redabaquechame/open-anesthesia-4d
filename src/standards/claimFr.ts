@@ -289,7 +289,7 @@ export const CLAIM_FR: Record<string, ClaimFr> = {
   },
   'm6-us-physics': {
     claim: 'L’image en mode B est calculée : réflexion R = ((Z2 − Z1)/(Z2 + Z1))² à chaque interface, atténuation en dB/cm/MHz, speckle, compensation gain-temps, compression logarithmique. Le cône d’ombre osseux, la ligne pleurale, les lignes A et le renforcement postérieur derrière les vaisseaux découlent de ces règles.',
-    note: 'Modèle du simulateur. Les valeurs d’impédance, d’atténuation et de diffusion sont des chiffres typiques de manuels saisis de mémoire ; les règles des lignes A, des réflecteurs forts et du glissement pleural sont des simplifications. Diffusion nerveuse basse avec écho de gaine brillant, pour des troncs hypoéchogènes (2026-12-05).',
+    note: 'Modèle du simulateur. Les valeurs d’impédance, d’atténuation et de diffusion sont des chiffres typiques de manuels saisis de mémoire ; les règles des lignes A, des réflecteurs forts et du glissement pleural sont des simplifications. Diffusion nerveuse basse avec écho de gaine brillant, pour des troncs hypoéchogènes (2026-12-05). Speckle par modèle de convolution (diffuseurs aléatoires ⊗ réponse impulsionnelle de la sonde, puis enveloppe), démarche décrite par Gao 2009 (doi:10.1109/TUFFC.2009.1051, résumé lu) ; largeurs de faisceau, texture de la graisse et du muscle, écho spéculaire selon l’angle de l’interface et arrondi des contours de vaisseaux (maillages anatomiques facettés) sont des choix du simulateur (2026-12-05).',
   },
   'm6-doppler-angle': {
     claim: 'Le Doppler ne mesure que la composante de la vitesse le long du faisceau (Δf = 2·f0·v·cos θ / c) : maximale à 0°, nulle à 90° ; un vaisseau coupé exactement en petit axe n’affiche aucune couleur.',
