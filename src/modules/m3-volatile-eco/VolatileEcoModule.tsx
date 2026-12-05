@@ -6,7 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { createLabel, type AnatomyLabel } from '../../engine/labels';
-import { loadAnatomy, bodyCredit } from '../../engine/loadAnatomy';
+import { loadAnatomy, bodyCredit, anatomyCredit } from '../../engine/loadAnatomy';
 import { Leaf, RotateCcw, AlertTriangle, FastForward } from 'lucide-react';
 import {
   createTieredRenderer,
@@ -28,24 +28,6 @@ import {
 /** Scene units per metre of the body model (HuBMAP male, 1.83 m tall) and its vertical offset. */
 const BODY_SCALE = 2.35;
 const BODY_Y = 0.05;
-
-/** Smooth 3D value noise in [0, 1) (used to fold the schematic brain surface). */
-function valueNoise3(x: number, y: number, z: number): number {
-  const h = (a: number, b: number, c: number) => {
-    let n = (a * 374761393 + b * 668265263 + c * 1274126177) | 0;
-    n = Math.imul(n ^ (n >>> 13), 1274126177);
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-  };
-  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-  const fx = x - xi, fy = y - yi, fz = z - zi;
-  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), sz = fz * fz * (3 - 2 * fz);
-  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-  const c00 = lerp(h(xi, yi, zi), h(xi + 1, yi, zi), sx);
-  const c10 = lerp(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), sx);
-  const c01 = lerp(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), sx);
-  const c11 = lerp(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), sx);
-  return lerp(lerp(c00, c10, sy), lerp(c01, c11, sy), sz);
-}
 
 const DEFAULT_VOLATILE: VolatileParams = {
   agent: 'sevoflurane',
@@ -291,25 +273,6 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
         return s2;
       };
 
-      // Brain: the reference library's brain is a separate (Allen) model; here a folded ellipsoid in the skull.
-      const brainGeo = new THREE.SphereGeometry(1, 96, 64);
-      {
-        const p = brainGeo.getAttribute('position');
-        const q = new THREE.Vector3();
-        for (let i = 0; i < p.count; i++) {
-          q.fromBufferAttribute(p, i);
-          const n = valueNoise3(q.x * 6, q.y * 6, q.z * 6);
-          const gyri = 1 - Math.abs(2 * n - 1); // ridges = gyri, creases = sulci
-          const fissure = 1 - 0.09 * Math.exp(-((q.x / 0.07) ** 2)) * Math.max(0, q.y + 0.2);
-          q.multiplyScalar((0.96 + 0.06 * gyri) * fissure);
-          p.setXYZ(i, q.x, q.y, q.z);
-        }
-        brainGeo.computeVertexNormals();
-      }
-      const brain = new THREE.Mesh(brainGeo, compMats.brain);
-      brain.scale.set(0.066, 0.058, 0.082);
-      brain.position.set(0, 0.838, -0.008);
-      body.add(brain);
 
       Promise.all([
         loadAnatomy('skin.glb', 'body'),
@@ -317,8 +280,11 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
         loadAnatomy('heart.glb', 'body'),
         loadAnatomy('liver.glb', 'body'),
         loadAnatomy('kidney_left.glb', 'body'),
+        // Brain surface (gyri, cerebellum, brainstem) from BodyParts3D; the reference library's own brain
+        // (Allen atlas) carries noncommercial terms, so it is not used.
+        loadAnatomy('brain.glb'),
       ])
-        .then(([skinRoot, lungRoot, heartRoot, liverRoot, kidneyRoot]) => {
+        .then(([skinRoot, lungRoot, heartRoot, liverRoot, kidneyRoot, brainRoot]) => {
           if (disposed) return;
           const kidneyRightRoot = kidneyRoot.clone(true);
           // Skin: translucent surface; fat and muscle as shells just under it.
@@ -339,9 +305,16 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
               t3.fromBufferAttribute(pos, i);
               if (t3.y > top - 0.12 && Math.abs(t3.x) < 0.12) hb.expandByPoint(t3);
             }
+            // Brain: a different body (BodyParts3D), so it is centred in this skull and scaled down only if it
+            // would not fit inside it (brain top ~1.2 cm under the scalp, width ≤ 88 % of the head).
+            const bs = new THREE.Box3().setFromObject(brainRoot).getSize(new THREE.Vector3()); // model metres, before placing
+            const brain = placeOrgan(brainRoot, compMats.brain);
             if (!hb.isEmpty()) {
               const hc = hb.getCenter(new THREE.Vector3());
-              brain.position.set(hc.x, top - 0.072, hc.z - 0.006);
+              const hs = hb.getSize(new THREE.Vector3());
+              const k = Math.min(1, (0.88 * hs.x) / bs.x, (0.9 * hs.z) / bs.z);
+              brain.scale.setScalar(k);
+              brain.position.set(hc.x, top - 0.012 - (bs.y * k) / 2, hc.z - 0.004);
             }
             // Skeletal muscle, 1.2 cm under the skin: limbs (arms beside the trunk, legs below the groin) and
             // the back of the trunk (behind the organs, so they stay visible from the front).
@@ -560,10 +533,10 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
           <div ref={viewportRef} className="relative w-full h-[340px] sm:h-[390px] touch-none overflow-hidden" />
           <div className="px-3 py-1 border-t border-slate-800 text-[10px] text-slate-400">
             {L(
-              'Peau, poumons, cœur, foie et reins : surfaces réelles (Visible Human). Cerveau, muscles et graisse : schéma. La lueur suit la pression partielle de l’agent.',
-              'Skin, lungs, heart, liver and kidneys: real surfaces (Visible Human). Brain, muscle and fat: schematic. The glow follows the agent’s partial pressure.'
+              'Peau, poumons, cœur, foie, reins et cerveau : surfaces réelles (Visible Human ; cerveau BodyParts3D, placé dans ce crâne). Muscles et graisse : couches schématiques sous la peau. La lueur suit la pression partielle de l’agent.',
+              'Skin, lungs, heart, liver, kidneys and brain: real surfaces (Visible Human; brain from BodyParts3D, fitted into this skull). Muscle and fat: schematic layers under the skin. The glow follows the agent’s partial pressure.'
             )}{' '}
-            <span className="text-slate-500">{bodyCredit(fr)}</span>
+            <span className="text-slate-500">{bodyCredit(fr)} · {anatomyCredit(fr)}</span>
           </div>
 
           {/* Warnings Ribbon */}

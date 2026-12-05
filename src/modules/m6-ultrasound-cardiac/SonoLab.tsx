@@ -53,6 +53,12 @@ const MESH_SPEC: Record<string, { mat: MaterialKey; tissue?: Tissue; priority?: 
   internalJugularVein: { mat: 'vein', tissue: 'vein', priority: 8 },
   commonCarotid: { mat: 'artery', tissue: 'artery', priority: 8 },
   brachiocephalicArtery: { mat: 'artery', tissue: 'artery', priority: 8 },
+  // Neck muscles (BodyParts3D IS-A tree): scalenes frame the plexus; drawn translucent in 3D.
+  anteriorScalene: { mat: 'muscle', tissue: 'muscle', priority: 5, label: ['Anterior scalene', 'Scalène antérieur'] },
+  middleScalene: { mat: 'muscle', tissue: 'muscle', priority: 5, label: ['Middle scalene', 'Scalène moyen'] },
+  posteriorScalene: { mat: 'muscle', tissue: 'muscle', priority: 5 },
+  sternocleidomastoid: { mat: 'muscle', tissue: 'muscle', priority: 5, label: ['Sternocleidomastoid', 'Sterno-cléido-mastoïdien'] },
+  omohyoid: { mat: 'muscle', tissue: 'muscle', priority: 5, label: ['Omohyoid', 'Omo-hyoïdien'] },
 };
 
 /**
@@ -176,6 +182,11 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
       }
       s.scene.add(model);
 
+      // Muscles are see-through so the vessels, plexus and rib under them stay visible.
+      const muscleMat = M.clone('muscle');
+      muscleMat.transparent = true;
+      muscleMat.opacity = 0.38;
+      muscleMat.depthWrite = false;
       const meshes: Record<string, THREE.Mesh> = {};
       model.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -184,7 +195,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
         const spec = MESH_SPEC[key] ?? MESH_SPEC[m.name];
         const matKey = spec?.mat ?? 'bone';
         (m.material as THREE.Material).dispose();
-        m.material = M.get(matKey);
+        m.material = matKey === 'muscle' ? muscleMat : M.get(matKey);
         m.castShadow = true;
         m.receiveShadow = true;
         meshes[spec ? key : m.name] = m;
@@ -846,15 +857,31 @@ function drawDisplay(
 
   if (labels) {
     ctx.font = '600 10px Inter, system-ui, sans-serif';
-    const colors: Record<string, string> = {};
-    for (const [name, cc] of Object.entries(centroids)) {
-      if (!cc || cc.n < 25) continue;
-      const tw0 = ctx.measureText(name).width;
-      // Keep the whole label inside the image (a vessel at the edge must not have its name cut off).
-      const x = Math.min(ox + iw - tw0 / 2 - 4, Math.max(ox + tw0 / 2 + 4, ox + (cc.x / cols) * iw));
-      const y = oy + (cc.y / rows) * ih;
-      const col = colors[name] ?? (/(artery|artère)/i.test(name) ? '#f87171' : /(vein|veine)/i.test(name) ? '#60a5fa' : /plexus/i.test(name) ? '#fde047' : /(pleura|plèvre)/i.test(name) ? '#f472b6' : /(anaesthetic|anesthésique)/i.test(name) ? '#22d3ee' : '#e2e8f0');
+    // Key structures are placed first; a label that would overlap one already drawn is moved up or down a
+    // line, and a muscle label that still has no room is left out (the 3D view names it).
+    const rank = (n: string) =>
+      /plexus/i.test(n) ? 0 : /(artery|artère)/i.test(n) ? 1 : /(anaesthetic|anesthésique)/i.test(n) ? 2 : /(vein|veine)/i.test(n) ? 3 : /(pleura|plèvre)/i.test(n) ? 4 : /(rib|côte)/i.test(n) ? 5 : 6;
+    const entries = Object.entries(centroids)
+      .filter((e): e is [string, { x: number; y: number; n: number }] => !!e[1] && e[1].n >= 25)
+      .sort((a, b) => rank(a[0]) - rank(b[0]));
+    const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    const hits = (r: { x0: number; y0: number; x1: number; y1: number }) => placed.some((q) => r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0);
+    for (const [name, cc] of entries) {
       const tw = ctx.measureText(name).width;
+      // Keep the whole label inside the image (a vessel at the edge must not have its name cut off).
+      const x = Math.min(ox + iw - tw / 2 - 4, Math.max(ox + tw / 2 + 4, ox + (cc.x / cols) * iw));
+      const y0 = oy + (cc.y / rows) * ih;
+      let y: number | null = null;
+      for (const dy of [0, -14, 14, -28, 28, -42, 42]) {
+        const yy = Math.min(oy + ih - 20, Math.max(oy + 20, y0 + dy));
+        if (!hits({ x0: x - tw / 2 - 3, y0: yy - 18, x1: x + tw / 2 + 3, y1: yy - 5 })) {
+          y = yy;
+          break;
+        }
+      }
+      if (y === null) continue;
+      placed.push({ x0: x - tw / 2 - 3, y0: y - 18, x1: x + tw / 2 + 3, y1: y - 5 });
+      const col = /(artery|artère)/i.test(name) ? '#f87171' : /(vein|veine)/i.test(name) ? '#60a5fa' : /plexus/i.test(name) ? '#fde047' : /(pleura|plèvre)/i.test(name) ? '#f472b6' : /(anaesthetic|anesthésique)/i.test(name) ? '#22d3ee' : /(scal|sterno|omo)/i.test(name) ? '#fca5a5' : '#e2e8f0';
       ctx.fillStyle = 'rgba(2,6,23,0.7)';
       ctx.fillRect(x - tw / 2 - 3, y - 18, tw + 6, 13);
       ctx.fillStyle = col;

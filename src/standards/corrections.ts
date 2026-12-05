@@ -15,6 +15,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 export const CORRECTIONS: Correction[] = [
   {
     date: '2026-12-05',
+    modules: ['M3', 'M6', 'HOME'],
+    what: 'Réalisme (suite). Halogénés (M3) : le cerveau dessiné en forme simple est remplacé par les gyrus, le cervelet et le tronc cérébral réels de BodyParts3D, ajustés à l’intérieur du crâne. Échographie (M6) : les muscles du cou (scalènes antérieur et moyen, sterno-cléido-mastoïdien, omo-hyoïdien) sont ajoutés en 3D et dans l’image ; le plexus apparaît entre les scalènes antérieur et moyen. Un muscle épais projetait une bande sombre jusqu’à la plèvre, absente des vraies images une fois le gain réglé : son atténuation est ramenée près de celle des tissus mous. Les étiquettes de l’image ne se chevauchent plus. Accueil : l’image de la salle des gestes est refaite.',
+  },
+  {
+    date: '2026-12-05',
     modules: ['M3', 'M6'],
     what: 'Réalisme. Halogénés (M3) : le corps dessiné en formes simples est remplacé par la peau, les poumons, le cœur, le foie et les reins réels du modèle de référence HuBMAP (données Visible Human, CC BY 4.0) ; cerveau, muscles et graisse restent schématiques et le disent. Échographie (M6) : le grain était un bruit pixel par pixel ; il suit maintenant la réponse de la sonde (grain allongé en travers, plus fin au foyer). Les vaisseaux n’ont plus de contour à facettes ; leurs parois sont brillantes en haut et en bas et s’effacent sur les côtés, comme sur une vraie image ; la graisse a des cloisons, le muscle des stries, les plans des fascias ondulent. Vue 3D : os moins éblouissants, peau en disque estompé au lieu d’un carré.',
   },

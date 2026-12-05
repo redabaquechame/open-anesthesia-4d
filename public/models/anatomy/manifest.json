@@ -51,6 +51,31 @@
         "fileId": "FJ3417",
         "fma": "FMA3932",
         "name": "Brachiocephalic artery"
+      },
+      "anteriorScalene": {
+        "fileId": "FJ1592",
+        "fma": "FMA13392",
+        "name": "Right scalenus anterior"
+      },
+      "middleScalene": {
+        "fileId": "FJ1593",
+        "fma": "FMA13390",
+        "name": "Right scalenus medius"
+      },
+      "posteriorScalene": {
+        "fileId": "FJ1594",
+        "fma": "FMA13388",
+        "name": "Right scalenus posterior"
+      },
+      "sternocleidomastoid": {
+        "fileId": "FJ1595",
+        "fma": "FMA13408",
+        "name": "Right sternocleidomastoid"
+      },
+      "omohyoid": {
+        "fileId": "FJ1586",
+        "fma": "FMA13348",
+        "name": "Right omohyoid"
       }
     }
   },
@@ -696,6 +721,176 @@
         "fileId": "FJ3216",
         "fma": "FMA16036",
         "name": "Intervertebral disk of fourth lumbar vertebra"
+      }
+    }
+  },
+  "brain.glb": {
+    "title": "Brain surface (cortex, cerebellum, brainstem)",
+    "parts": {
+      "brain_0": {
+        "fileId": "FJ1837",
+        "fma": "FMA72801",
+        "name": "Anterior part of left superior temporal gyrus"
+      },
+      "brain_1": {
+        "fileId": "FJ1838",
+        "fma": "FMA72800",
+        "name": "Anterior part of right superior temporal gyrus"
+      },
+      "brain_2": {
+        "fileId": "FJ1781",
+        "fma": "FMA67944",
+        "name": "Cerebellum"
+      },
+      "brain_3": {
+        "fileId": "FJ1732",
+        "fma": "FMA72670",
+        "name": "Left angular gyrus"
+      },
+      "brain_4": {
+        "fileId": "FJ1783",
+        "fma": "FMA72690",
+        "name": "Left fusiform gyrus"
+      },
+      "brain_5": {
+        "fileId": "FJ1744",
+        "fma": "FMA72658",
+        "name": "Left inferior frontal gyrus"
+      },
+      "brain_6": {
+        "fileId": "FJ1746",
+        "fma": "FMA72688",
+        "name": "Left inferior temporal gyrus"
+      },
+      "brain_7": {
+        "fileId": "FJ1787",
+        "fma": "FMA72656",
+        "name": "Left middle frontal gyrus"
+      },
+      "brain_8": {
+        "fileId": "FJ1789",
+        "fma": "FMA72686",
+        "name": "Left middle temporal gyrus"
+      },
+      "brain_9": {
+        "fileId": "FJ1791",
+        "fma": "FMA72976",
+        "name": "Left occipital lobe"
+      },
+      "brain_10": {
+        "fileId": "FJ1797",
+        "fma": "FMA72666",
+        "name": "Left postcentral gyrus"
+      },
+      "brain_11": {
+        "fileId": "FJ1800",
+        "fma": "FMA72662",
+        "name": "Left precentral gyrus"
+      },
+      "brain_12": {
+        "fileId": "FJ1833",
+        "fma": "FMA72654",
+        "name": "Left superior frontal gyrus"
+      },
+      "brain_13": {
+        "fileId": "FJ1835",
+        "fma": "FMA72672",
+        "name": "Left superior parietal lobule"
+      },
+      "brain_14": {
+        "fileId": "FJ1841",
+        "fma": "FMA72668",
+        "name": "Left supramarginal gyrus"
+      },
+      "brain_15": {
+        "fileId": "FJ1769",
+        "fma": "FMA62004",
+        "name": "Medulla oblongata"
+      },
+      "brain_16": {
+        "fileId": "FJ1770",
+        "fma": "FMA61993",
+        "name": "Midbrain"
+      },
+      "brain_17": {
+        "fileId": "FJ1793",
+        "fma": "FMA256194",
+        "name": "Orbital gyrus"
+      },
+      "brain_18": {
+        "fileId": "FJ1775",
+        "fma": "FMA67943",
+        "name": "Pons"
+      },
+      "brain_19": {
+        "fileId": "FJ1839",
+        "fma": "FMA72805",
+        "name": "Posterior part of left superior temporal gyrus"
+      },
+      "brain_20": {
+        "fileId": "FJ1840",
+        "fma": "FMA72804",
+        "name": "Posterior part of right superior temporal gyrus"
+      },
+      "brain_21": {
+        "fileId": "FJ1733",
+        "fma": "FMA72669",
+        "name": "Right angular gyrus"
+      },
+      "brain_22": {
+        "fileId": "FJ1784",
+        "fma": "FMA72689",
+        "name": "Right fusiform gyrus"
+      },
+      "brain_23": {
+        "fileId": "FJ1745",
+        "fma": "FMA72657",
+        "name": "Right inferior frontal gyrus"
+      },
+      "brain_24": {
+        "fileId": "FJ1747",
+        "fma": "FMA72687",
+        "name": "Right inferior temporal gyrus"
+      },
+      "brain_25": {
+        "fileId": "FJ1788",
+        "fma": "FMA72655",
+        "name": "Right middle frontal gyrus"
+      },
+      "brain_26": {
+        "fileId": "FJ1790",
+        "fma": "FMA72685",
+        "name": "Right middle temporal gyrus"
+      },
+      "brain_27": {
+        "fileId": "FJ1792",
+        "fma": "FMA72975",
+        "name": "Right occipital lobe"
+      },
+      "brain_28": {
+        "fileId": "FJ1798",
+        "fma": "FMA72665",
+        "name": "Right postcentral gyrus"
+      },
+      "brain_29": {
+        "fileId": "FJ1801",
+        "fma": "FMA72661",
+        "name": "Right precentral gyrus"
+      },
+      "brain_30": {
+        "fileId": "FJ1834",
+        "fma": "FMA72653",
+        "name": "Right superior frontal gyrus"
+      },
+      "brain_31": {
+        "fileId": "FJ1836",
+        "fma": "FMA72671",
+        "name": "Right superior parietal lobule"
+      },
+      "brain_32": {
+        "fileId": "FJ1842",
+        "fma": "FMA72667",
+        "name": "Right supramarginal gyrus"
       }
     }
   }

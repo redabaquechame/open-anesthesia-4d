@@ -28,7 +28,9 @@ export const ACOUSTIC: Record<Tissue, { z: number; att: number; scatter: number 
   soft: { z: 1.63, att: 0.6, scatter: 0.3 },
   skin: { z: 1.7, att: 0.9, scatter: 0.75 },
   fat: { z: 1.38, att: 0.5, scatter: 0.12 },
-  muscle: { z: 1.7, att: 1.0, scatter: 0.32 },
+  // Muscle attenuation kept close to soft tissue: a thicker value made a thick muscle (scalene) throw a dark
+  // column down to the pleura, which real images do not show once TGC is set.
+  muscle: { z: 1.7, att: 0.7, scatter: 0.32 },
   artery: { z: 1.61, att: 0.15, scatter: 0.004 },
   vein: { z: 1.61, att: 0.15, scatter: 0.006 },
   // Supraclavicular trunks/divisions look like a cluster of hypoechoic nodules (Yang 1998, AJR 171:1631):

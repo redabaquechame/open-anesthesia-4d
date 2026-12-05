@@ -2,7 +2,9 @@
  * Builds the meshopt-compressed anatomy GLBs in public/models/anatomy/ from the BodyParts3D
  * PART-OF OBJ archive (partof_BP3D_4.0_obj_99.zip, https://dbarchive.biosciencedbc.jp/en/bodyparts3d/).
  *
- * Usage: npm run anatomy:build -- <folder with FJxxxx.obj files>
+ * Usage: npm run anatomy:build -- <PART-OF folder> [<IS-A folder>]
+ *   Folders hold FJxxxx.obj files. A part is taken from the first folder that has it; the IS-A archive
+ *   (isa_BP3D_4.0_obj_99.zip) supplies the neck muscles and the cerebral gyri the PART-OF tree lacks.
  *
  * - Units: BodyParts3D is in millimetres, Z up. Output is in metres, Y up (x, y, z) → (x, z, −y),
  *   re-centred on a per-model anchor so modules can place it easily.
@@ -14,8 +16,8 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Document, NodeIO, type Node as GNode } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
-import { weld, reorder, quantize, dedup, prune } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { weld, reorder, quantize, dedup, prune, simplify } from '@gltf-transform/functions';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 type Part = { key: string; file: string };
 type ModelSet = { out: string; title: string; anchorKey: string; parts: Part[] };
@@ -57,6 +59,9 @@ const BY_NAME: Record<string, { set: string; names: Record<string, string> }> = 
       brachiocephalicArtery: 'brachiocephalic artery',
       anteriorScalene: 'right scalenus anterior',
       middleScalene: 'right scalenus medius',
+      posteriorScalene: 'right scalenus posterior',
+      sternocleidomastoid: 'right sternocleidomastoid',
+      omohyoid: 'right omohyoid',
     },
   },
   // Segmental bronchial trees, keyed <lobe>_<segment> (lobe from standard bronchopulmonary nomenclature),
@@ -120,6 +125,15 @@ const BY_NAME: Record<string, { set: string; names: Record<string, string> }> = 
   },
 };
 
+/**
+ * Brain surface for the whole-body scene: the cortical gyri/lobules seen from outside (the medial cingulate
+ * and parahippocampal gyri and the buried insula are left out) plus cerebellum and brainstem,
+ * matched by English name (one node each, keyed brain_<n>).
+ */
+const BRAIN_SET = 'brain.glb';
+const BRAIN_INCLUDE = /(gyrus|lobule|cuneus|insula|occipital|temporal pole|cerebellum|pons|medulla oblongata|midbrain|gyrus rectus)/i;
+const BRAIN_EXCLUDE = /(cingulate|parahippocampal|insula|artery|arteries|branch|vein|sulcus|white matter|choroid|nucleus|nerve|vermis of|peduncle|tegmentum|tectum|aqueduct|ventricle|bone)/i;
+
 interface Obj {
   fileId: string;
   name: string;
@@ -182,21 +196,31 @@ function center(o: Obj): [number, number, number] {
 }
 
 async function main() {
-  const src = process.argv[2];
-  if (!src) throw new Error('Pass the folder containing FJxxxx.obj files');
+  const srcs = process.argv.slice(2);
+  if (!srcs.length) throw new Error('Pass the folder(s) containing FJxxxx.obj files');
+  /** Folder holding a file id (first folder wins). */
+  const dirOf = new Map<string, string>();
+  for (const d of srcs) for (const f of readdirSync(d)) if (f.endsWith('.obj') && !dirOf.has(f.replace('.obj', ''))) dirOf.set(f.replace('.obj', ''), d);
+  const pathOf = (id: string) => join(dirOf.get(id) ?? srcs[0], `${id}.obj`);
   // Run from the project root (npm run anatomy:build).
   const outDir = pathToFileURL(resolve(process.cwd(), 'public/models/anatomy') + '/');
   mkdirSync(outDir, { recursive: true });
 
   // Index headers once (English name → file ids).
+  // A name found in an earlier folder is not looked up again in later ones (no duplicates across trees).
   const byName = new Map<string, string[]>();
-  for (const f of readdirSync(src)) {
-    if (!f.endsWith('.obj')) continue;
-    const head = readFileSync(join(src, f), 'utf8').slice(0, 1200);
-    const m = head.match(/# English name : (.+)/);
-    if (!m) continue;
-    const key = m[1].trim().toLowerCase();
-    byName.set(key, [...(byName.get(key) ?? []), f.replace('.obj', '')]);
+  for (const d of srcs) {
+    const local = new Map<string, string[]>();
+    for (const f of readdirSync(d)) {
+      if (!f.endsWith('.obj')) continue;
+      const head = readFileSync(join(d, f), 'utf8').slice(0, 1200);
+      const m = head.match(/# English name : (.+)/);
+      if (!m) continue;
+      const key = m[1].trim().toLowerCase();
+      if (byName.has(key)) continue;
+      local.set(key, [...(local.get(key) ?? []), f.replace('.obj', '')]);
+    }
+    for (const [k, v] of local) byName.set(k, v);
   }
 
   // Merge name-based parts into the sets.
@@ -216,12 +240,22 @@ async function main() {
     }
   }
 
+  // Brain set (from names).
+  const brainParts: Part[] = [];
+  for (const [name, ids] of [...byName.entries()].sort()) {
+    if (!BRAIN_INCLUDE.test(name) || BRAIN_EXCLUDE.test(name)) continue;
+    // Some names have two files (left/right halves of a midline structure share a name in the archive
+    // only when they are the same structure); one is enough for a surface.
+    brainParts.push({ key: `brain_${brainParts.length}`, file: ids[0] });
+  }
+  if (brainParts.length) SETS.push({ out: BRAIN_SET, title: 'Brain surface (cortex, cerebellum, brainstem)', anchorKey: '', parts: brainParts });
+
   await MeshoptEncoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
   const manifest: Record<string, { title: string; parts: Record<string, { fileId: string; fma: string; name: string }> }> = {};
 
   for (const set of SETS) {
-    const objs = set.parts.map((p) => ({ key: p.key, obj: parseObj(join(src, `${p.file}.obj`), p.file) }));
+    const objs = set.parts.map((p) => ({ key: p.key, obj: parseObj(pathOf(p.file), p.file) }));
     const anchor = objs.find((o) => o.key === set.anchorKey)?.obj;
     const [ax, ay, az] = anchor ? center(anchor) : [0, 0, 0];
 
@@ -250,6 +284,11 @@ async function main() {
     doc.getRoot().getAsset().copyright = 'BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 JP in file headers; CC BY 4.0 on the licence page)';
     doc.getRoot().getAsset().extras = { anchorMetres: [ax, ay, az], anchorKey: set.anchorKey };
 
+    if (set.out === BRAIN_SET) {
+      // Whole-body view only: about an eighth of the triangles is enough (error bound 3 mm).
+      await MeshoptSimplifier.ready;
+      await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: 0.12, error: 0.003 }));
+    }
     await doc.transform(dedup(), weld(), reorder({ encoder: MeshoptEncoder }), quantize(), prune());
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     const glb = await io.writeBinary(doc);
@@ -263,7 +302,7 @@ async function main() {
     new URL('LICENSE.md', outDir),
     `# Anatomy models
 
-These GLB files are derived from **BodyParts3D** (PART-OF tree, version 4.0, 99 % reduced OBJ):
+These GLB files are derived from **BodyParts3D** (PART-OF and IS-A trees, version 4.0, 99 % reduced OBJ):
 
 > BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 > — https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html (licence page updated 2025-02-27)
@@ -277,7 +316,8 @@ both statements, these derived files are shared under **CC BY-SA 2.1 JP** with t
 This licence applies to the files in this folder only; the application code is licensed separately.
 
 Changes made: converted from millimetres (Z up) to metres (Y up), re-centred, welded, quantised and
-compressed with EXT_meshopt_compression. Geometry was not reshaped. \`manifest.json\` lists each node with
+compressed with EXT_meshopt_compression. Geometry was not reshaped, except \`brain.glb\` (simplified to about
+an eighth of its triangles, error ≤ 3 mm, for the whole-body view). \`manifest.json\` lists each node with
 its BodyParts3D file id, FMA concept id and English name.
 `
   );
