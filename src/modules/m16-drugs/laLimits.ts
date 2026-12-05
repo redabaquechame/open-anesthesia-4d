@@ -24,6 +24,8 @@ export interface LabelLimit {
 
 export interface PerKg {
   mgPerKg: number;
+  /** Absolute ceiling the same source gives next to the per-kg figure (« en général pas plus de… », « (200 mg) »). */
+  maxMg: number;
   claim: string;
   source: string;
 }
@@ -40,7 +42,7 @@ export const LA_LIMITS: Record<
       bloc: { mg: 400, claim: 'rx-lidocaine-maxDose-2', kind: 'dose maximale du RCP français' },
       peridurale: { mg: 400, claim: 'rx-lidocaine-maxDose-2', kind: 'dose maximale du RCP français' },
     },
-    perKg: { mgPerKg: 4.5, claim: 'cr-la-label-lidocaine-limits', source: 'notice américaine, adulte sain ; la revue de 2018 donne 5 mg/kg' },
+    perKg: { mgPerKg: 4.5, maxMg: 300, claim: 'cr-la-label-lidocaine-limits', source: 'notice américaine, adulte sain, en général pas plus de 300 mg ; la revue de 2018 donne 5 mg/kg et 350 mg' },
     elderlyClaim: 'la-label-lidocaine-elderly',
   },
   bupivacaine: {
@@ -51,7 +53,7 @@ export const LA_LIMITS: Record<
       bloc: { mg: 150, claim: 'rx-bupivacaine-maxDose-1', kind: 'première injection, au plus, RCP français' },
       peridurale: { mg: 150, claim: 'rx-bupivacaine-maxDose-1', kind: 'première injection, au plus, RCP français' },
     },
-    perKg: { mgPerKg: 2, claim: 'la-review-max-per-kg', source: 'revue de 2018, tableau 1' },
+    perKg: { mgPerKg: 2, maxMg: 175, claim: 'la-review-max-per-kg', source: 'revue de 2018, tableau 1, au plus 175 mg' },
     elderlyClaim: 'la-label-bupivacaine-elderly',
   },
   ropivacaine: {
@@ -62,7 +64,7 @@ export const LA_LIMITS: Record<
       bloc: { mg: 300, claim: 'rx-ropivacaine-dose-2', kind: 'dose unique bien tolérée en bloc du plexus brachial selon le RCP français, pas un maximum' },
       peridurale: { mg: 250, claim: 'rx-ropivacaine-dose-1', kind: 'dose unique bien tolérée selon le RCP français, pas un maximum' },
     },
-    perKg: { mgPerKg: 3, claim: 'la-review-max-per-kg', source: 'revue de 2018, tableau 1' },
+    perKg: { mgPerKg: 3, maxMg: 200, claim: 'la-review-max-per-kg', source: 'revue de 2018, tableau 1, au plus 200 mg' },
     elderlyClaim: 'la-review-elderly',
   },
 };
@@ -85,6 +87,10 @@ export interface AppliedLimit {
   by: 'label' | 'weight';
   label?: LabelLimit & { halved: boolean };
   weightMg: number;
+  /** Per-kg × weight before the source's absolute ceiling. */
+  rawWeightMg: number;
+  /** True when the absolute ceiling, not the per-kg product, set weightMg (audit 2026-12-04: ropivacaine 300 mg at 100 kg). */
+  weightCapped: boolean;
 }
 
 /** The limit that applies to one agent for this technique and patient: the lower of label and weight. */
@@ -94,9 +100,11 @@ export function appliedLimit(id: AgentId, technique: Technique, p: Patient): App
   // French label: « En obstétrique, pour l’anesthésie péridurale il est recommandé de diminuer la dose de moitié. »
   const halved = !!base && p.pregnant && id === 'lidocaine' && technique === 'peridurale';
   const label = base ? { ...base, mg: halved ? base.mg / 2 : base.mg, claim: halved ? 'rx-lidocaine-dose-2' : base.claim, halved } : undefined;
-  const weightMg = Math.max(0, a.perKg.mgPerKg * (Number.isFinite(p.weightKg) ? p.weightKg : 0));
-  if (label && label.mg <= weightMg) return { mg: label.mg, by: 'label', label, weightMg };
-  return { mg: weightMg, by: 'weight', label, weightMg };
+  const rawWeightMg = Math.max(0, a.perKg.mgPerKg * (Number.isFinite(p.weightKg) ? p.weightKg : 0));
+  const weightCapped = rawWeightMg > a.perKg.maxMg;
+  const weightMg = weightCapped ? a.perKg.maxMg : rawWeightMg;
+  if (label && label.mg <= weightMg) return { mg: label.mg, by: 'label', label, weightMg, rawWeightMg, weightCapped };
+  return { mg: weightMg, by: 'weight', label, weightMg, rawWeightMg, weightCapped };
 }
 
 /** mg of each agent and its fraction of the limit that applies; the fractions are added (rx-la-calc-method). */

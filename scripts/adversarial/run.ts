@@ -18,6 +18,10 @@ import { ALL_CLAIMS as CLAIMS } from '../../src/standards/allClaims';
 import { CLAIM_FR } from '../../src/standards/claimFr';
 import { ARREST } from '../../src/modules/m9-crisis/protocols/arrest';
 import { MH } from '../../src/modules/m9-crisis/protocols/mh';
+import { CRISES } from '../../src/modules/m9-crisis/crisisProtocols';
+import { formatDose } from '../../src/modules/m9-crisis/crisisEngine';
+import { DRUG_CARDS } from '../../src/modules/m16-drugs/drugCards';
+import { appliedLimit } from '../../src/modules/m16-drugs/laLimits';
 import { startRun, doAction, stepRun, buildDebrief } from '../../src/modules/m9-crisis/crisisEngine';
 import { SCORES, CASES, FASTING } from '../../src/modules/m10-preop/preopScores';
 import { scoreTotal, bandForPicks, itemCorrect } from '../../src/modules/m10-preop/preopMath';
@@ -328,6 +332,61 @@ const CASES_LIST: Case[] = [
       for (let i = 0; i < 400; i++) r = stepRun(MH, r, 0.5, 70);
       const v = r.vitals as unknown as { hr: number; rhythm?: string };
       return { ok: v.hr < 20, detail: `late treatment after arrest, 200 s later: HR ${v.hr?.toFixed?.(0)} ${v.rhythm ?? ''}` };
+    },
+  },
+  {
+    id: 'arrest-is-final-last-bleeding-pph', finding: 'Antigravity audit 2026-12-04 C2', status: 'fixed',
+    run: () => {
+      // Let each scenario reach its arrest with nothing done, then give every treatment: the heart must not restart
+      // (these scenarios have no CPR or defibrillation).
+      const out: string[] = [];
+      let ok = true;
+      for (const id of ['last', 'bleeding', 'pph']) {
+        const p = CRISES.find((c) => c.id === id)!;
+        let r = startRun(p);
+        while (r.tSec < 380 && !r.ended) r = stepRun(p, r, 0.5, 70);
+        const arrested = ['VF', 'PEA', 'asystole'].includes(String((r.vitals as unknown as { rhythm: string }).rhythm));
+        for (const a of p.actions) r = doAction(p, r, a.id);
+        const end = Math.min(r.tSec + 150, p.durationSec - 1);
+        while (r.tSec < end && !r.ended) r = stepRun(p, r, 0.5, 70);
+        const v = r.vitals as unknown as { hr: number; rhythm: string };
+        const still = v.hr < 20;
+        ok = ok && arrested && still;
+        out.push(`${id}: ${arrested ? 'arrest' : 'NO ARREST'} → ${v.rhythm} HR ${v.hr.toFixed(0)}`);
+      }
+      return { ok, detail: out.join('; ') };
+    },
+  },
+  {
+    id: 'adrenaline-dilution-has-unit', finding: 'Antigravity audit 2026-12-04 C3', status: 'fixed',
+    run: () => {
+      const t = DRUG_CARDS.find((d) => d.id === 'adrenaline')?.compare?.text ?? '';
+      const bare = /soit 0,1 mg(?!\/mL)/.test(t);
+      return { ok: !bare && t.includes('0,1 mg/mL'), detail: bare ? 'concentration written without /mL' : 'dilution written as 0,1 mg/mL' };
+    },
+  },
+  {
+    id: 'lipid-infusion-rate-unit', finding: 'Antigravity audit 2026-12-04 C4', status: 'fixed',
+    run: () => {
+      const a = CRISES.find((c) => c.id === 'last')!.actions.find((x) => x.id === 'lipidInfusion')!;
+      const light = formatDose(a.dose, 60, (x) => x.fr) ?? '';
+      const heavy = formatDose(a.dose, 80, (x) => x.fr) ?? '';
+      return { ok: light.startsWith('15 mL/min') && heavy.startsWith('250 mL '), detail: `60 kg « ${light.slice(0, 20)}… », 80 kg « ${heavy.slice(0, 20)}… »` };
+    },
+  },
+  {
+    id: 'la-weight-limit-under-source-ceiling', finding: 'Claude audit 2026-12-04 M2', status: 'fixed',
+    run: () => {
+      const r = appliedLimit('ropivacaine', 'bloc', { weightKg: 120, pregnant: false });
+      return { ok: r.mg <= 200, detail: `ropivacaine block at 120 kg: ${r.mg} mg (review ceiling 200 mg)` };
+    },
+  },
+  {
+    id: 'no-clinical-review-claim', finding: 'Claude audit 2026-12-04 M8', status: 'fixed',
+    run: () => {
+      const src = readFileSync('src/components/ReviewPanel.tsx', 'utf8');
+      const bad = /relecture clinique en cours|révision clinique en cours|clinical review in progress/.test(src);
+      return { ok: !bad, detail: bad ? 'banner says a clinical review is under way' : 'banner states no clinician review yet' };
     },
   },
   {

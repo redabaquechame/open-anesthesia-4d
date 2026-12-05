@@ -185,7 +185,7 @@ export const DRUG_CARDS: DrugCard[] = [
     ma: [{ resource: AMMPS, startsWith: 'Vasopresseurs et antiarythmique' }, { resource: FES, startsWith: 'Choc anaphylactique (p. 19)' }, { resource: FES, startsWith: 'Bradycardie au bloc' }],
     practice: { module: 'M9', label: 'Crises du bloc' },
     compare: {
-      text: 'Plusieurs concentrations coexistent selon l’indication : ampoule pure à 1 mg/mL (1 mL) pour l’arrêt cardiaque, solution diluée (1 mg dans 9 mL de NaCl 0,9 %, soit 0,1 mg) pour le choc anaphylactique, et seringue très diluée (10 µg/ml) pour la bradycardie sur la fiche de Fès. Attention au risque d’erreur d’un facteur dix ou cent entre seringues : vérifiez toujours l’étiquette et la dilution avant injection.',
+      text: 'Plusieurs concentrations coexistent selon l’indication : ampoule pure à 1 mg/mL (1 mL) pour l’arrêt cardiaque, solution diluée (1 mg dans 9 mL de NaCl 0,9 %, soit 0,1 mg/mL = 100 µg/mL) pour le choc anaphylactique, et seringue très diluée (10 µg/ml) pour la bradycardie sur la fiche de Fès. Attention au risque d’erreur d’un facteur dix ou cent entre seringues : vérifiez toujours l’étiquette et la dilution avant injection.',
     },
   },
   {
@@ -200,6 +200,8 @@ export const DRUG_CARDS: DrugCard[] = [
   {
     id: 'protamine', name: 'Protamine',
     ma: [{ resource: AMMPS, startsWith: 'Antagonistes et anticholinergique' }, { resource: FES, startsWith: 'Protamine' }, { resource: 'ma-smaar-anticoag-2019', startsWith: 'Héparines' }],
+    // Audit 2026-12-04 (Antigravity): the SMAAR line contradicts itself; say so instead of copying it silently.
+    compare: { text: 'Protamine : deux textes marocains, une contradiction. Le texte SMAAR sur les anticoagulants écrit « 50 mg au plus par dose », injectés « en 10 min », puis « sans dépasser 30 mg/h » : ces deux phrases ne vont pas ensemble, puisque 50 mg en 10 min dépasse déjà 30 mg en une heure. La fiche de Fès demande une injection lente en 10 min environ, 80 % de la dose d’héparine (1 mg neutralise 100 U), sans dépasser 5000 UAH ni un rapport protamine/héparine de 1,2:1, et rappelle le risque d’hypotension, d’HTAP et de choc anaphylactique. Ne retenez pas le chiffre de 30 mg/h sans l’avoir vérifié : lisez la notice de l’ampoule et suivez le protocole de votre service.' },
   },
 ];
 

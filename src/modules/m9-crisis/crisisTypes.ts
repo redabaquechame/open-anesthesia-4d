@@ -22,6 +22,8 @@ export interface Vitals {
   rhythm: Rhythm;
 }
 
+export type DoseUnit = 'mg' | 'µg' | 'mL' | 'mL/min' | 'g' | 'J' | 'mmol' | 'IU';
+
 /** A weight-based dose. Values must match the cited source exactly. */
 export interface DoseRule {
   /** Per-kg amount in `unit` per kg. */
@@ -33,8 +35,8 @@ export interface DoseRule {
   /** Cap in `unit` (from the source; omit if the source gives none). */
   max?: number;
   /** Above this weight the source gives a fixed amount instead of the per-kg dose (e.g. ASRA lipid > 70 kg). */
-  fixedAboveKg?: { kg: number; amount: number };
-  unit: 'mg' | 'µg' | 'mL' | 'g' | 'J' | 'mmol' | 'IU';
+  fixedAboveKg?: { kg: number; amount: number; /** When the fixed amount is not in `unit` (lipid: mL total vs mL/min rate). */ unit?: DoseUnit };
+  unit: DoseUnit;
   route: string | Txt;
 }
 

@@ -165,13 +165,13 @@ export const PATHOLOGIES_COURSE: Course = {
       pretest: ['q-pa-ie-amox', 'q-pa-tb-filter'],
       levels: {
         essentiel: [
-          { text: 'ESC 2023, haut risque d’endocardite : antécédent d’endocardite, prothèse valvulaire chirurgicale ou percutanée, cardiopathie congénitale cyanogène non opérée, assistance ventriculaire implantée à titre définitif.', claimIds: ['pa-esc-ie-high-risk'] },
+          { text: 'ESC 2023, haut risque d’endocardite : antécédent d’endocardite ; prothèse valvulaire chirurgicale ou percutanée, ou matériel de réparation valvulaire ; cardiopathie congénitale cyanogène non opérée, ou opérée avec du matériel prothétique (conduits valvés, shunts systémico-pulmonaires) ; assistance ventriculaire implantée à titre définitif.', claimIds: ['pa-esc-ie-high-risk'] },
           { text: 'Gestes dentaires à risque : extractions, chirurgie buccale, gestes qui manipulent la gencive ou la région périapicale (ESC 2023).', claimIds: ['pa-esc-ie-dental'] },
-          { text: 'ESC 2023, dose unique 30 à 60 min avant le geste : amoxicilline 2 g per os chez l’adulte, 50 mg/kg sans dépasser 2 g chez l’enfant. Par voie IM ou IV : ampicilline 2 g, ou céfazoline ou ceftriaxone 1 g.', claimIds: ['pa-esc-ie-regimen'] },
+          { text: 'ESC 2023, dose unique 30 à 60 min avant le geste : amoxicilline 2 g per os chez l’adulte, 50 mg/kg chez l’enfant. Par voie IM ou IV : ampicilline 2 g, ou céfazoline ou ceftriaxone 1 g.', claimIds: ['pa-esc-ie-regimen'] },
           { text: 'Tuberculose contagieuse (CDC 2005) : la chirurgie non urgente est reportée jusqu’à ce que le patient ne soit plus contagieux. Sinon : en dernier du programme, le moins de personnes présentes, réveil en chambre d’isolement aérien.', claimIds: ['pa-cdc-tb-schedule'] },
         ],
         clinique: [
-          { text: 'Allergie à la pénicilline (ESC 2023) : céfalexine 2 g, azithromycine ou clarithromycine 500 mg, ou doxycycline 100 mg per os. Pas de céphalosporine après une anaphylaxie. La clindamycine n’est plus recommandée.', claimIds: ['pa-esc-ie-regimen'] },
+          { text: 'Allergie à la pénicilline (ESC 2023) : céfalexine 2 g per os ou céfazoline ou ceftriaxone 1 g IM ou IV, azithromycine ou clarithromycine 500 mg, ou doxycycline 100 mg per os. Pas de céphalosporine après une anaphylaxie, un angio-œdème ou une urticaire à la pénicilline ou à l’ampicilline. La clindamycine n’est plus recommandée.', claimIds: ['pa-esc-ie-regimen'] },
           { text: 'Au bloc, pour un tuberculeux (CDC 2005) : filtre antibactérien sur la sonde ou sur la branche expiratoire du circuit, efficace sur les particules de 0,3 µm à au moins 95 %. L’équipe porte au minimum un N95 sans valve : une valve ne protège pas le champ stérile.', claimIds: ['pa-cdc-tb-filter-mask'] },
           { text: 'Ritonavir (RCP européen) : le midazolam oral est contre-indiqué, par risque de sédation extrême et de dépression respiratoire. Le midazolam IV est possible avec précaution : en réanimation ou structure équivalente, surveillance étroite, dose adaptée si plus d’une dose. Avec d’autres inhibiteurs de protéase, ses taux ont été multipliés par 3 à 4.', claimIds: ['pa-ema-ritonavir-midazolam'] },
         ],
@@ -191,7 +191,7 @@ export const PATHOLOGIES_COURSE: Course = {
         claimIds: ['pa-esc-ie-high-risk', 'pa-esc-ie-dental', 'pa-esc-ie-regimen', 'pa-ema-ritonavir-midazolam'],
       },
       exercises: ['paAmoxChild'],
-      task: { module: 'M16', text: 'Dans la salle des médicaments, retrouvez le midazolam : notez ce que change un traitement par ritonavir pour la voie orale et pour la voie IV.' },
+      task: { module: 'M16', text: 'Dans la salle des médicaments, ouvrez la carte du midazolam et notez les concentrations disponibles au Maroc. La carte ne traite pas du ritonavir : avec cette leçon, dites ce que ce traitement change pour la voie orale et pour la voie IV.' },
       mastery: ['q-pa-ie-amox', 'q-pa-ie-allergy', 'q-pa-ie-highrisk', 'q-pa-tb-filter', 'q-pa-tb-mask', 'q-pa-ritonavir'],
       reflect: ['Dans votre bloc, où sont les filtres et les N95 sans valve, et qui pense à les sortir ?', 'Comment repérez-vous un traitement antirétroviral à la consultation ?'],
     },

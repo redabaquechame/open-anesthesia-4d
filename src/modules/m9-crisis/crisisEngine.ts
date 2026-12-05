@@ -5,7 +5,7 @@
  * target with its own time constant. The targets encode "untreated → worse, treated → better";
  * they are teaching shapes, not measured time courses.
  */
-import type { CrisisProtocol, DoseRule, LogEntry, TimingIssue, Txt, Vitals } from './crisisTypes';
+import type { CrisisProtocol, DoseRule, DoseUnit, LogEntry, TimingIssue, Txt, Vitals } from './crisisTypes';
 
 const TAU_SEC: Record<keyof Omit<Vitals, 'rhythm'>, number> = {
   hr: 20,
@@ -72,17 +72,17 @@ export function doAction(p: CrisisProtocol, run: CrisisRun, id: string): CrisisR
 export function computeDose(
   rule: DoseRule | undefined,
   weightKg: number
-): { amount: number; amountHigh?: number; capped: boolean } | null {
+): { amount: number; amountHigh?: number; capped: boolean; unit: DoseUnit } | null {
   if (!rule) return null;
-  if (rule.fixedAboveKg && weightKg > rule.fixedAboveKg.kg) return { amount: rule.fixedAboveKg.amount, capped: false };
+  if (rule.fixedAboveKg && weightKg > rule.fixedAboveKg.kg) return { amount: rule.fixedAboveKg.amount, capped: false, unit: rule.fixedAboveKg.unit ?? rule.unit };
   if (rule.perKg !== undefined) {
     const cap = (x: number) => (rule.max !== undefined && x > rule.max ? rule.max : x);
     const raw = rule.perKg * weightKg;
     const rawHigh = rule.perKgHigh !== undefined ? rule.perKgHigh * weightKg : undefined;
     const capped = rule.max !== undefined && (raw > rule.max || (rawHigh ?? 0) > rule.max);
-    return { amount: cap(raw), amountHigh: rawHigh !== undefined ? cap(rawHigh) : undefined, capped };
+    return { amount: cap(raw), amountHigh: rawHigh !== undefined ? cap(rawHigh) : undefined, capped, unit: rule.unit };
   }
-  if (rule.fixed !== undefined) return { amount: rule.fixed, capped: false };
+  if (rule.fixed !== undefined) return { amount: rule.fixed, capped: false, unit: rule.unit };
   return null;
 }
 
@@ -93,7 +93,9 @@ export function formatDose(rule: DoseRule | undefined, weightKg: number, pick: (
   if (!d || !rule) return null;
   const route = typeof rule.route === 'string' ? rule.route : pick(rule.route);
   const n = d.amountHigh !== undefined && d.amountHigh !== d.amount ? `${roundDose(d.amount)}–${roundDose(d.amountHigh)}` : `${roundDose(d.amount)}`;
-  return `${n} ${rule.unit} ${route}${d.capped ? ' (max)' : ''}`;
+  // French screens write « UI », not « IU » (audit 2026-12-04).
+  const unit = d.unit === 'IU' ? pick({ fr: 'UI', en: 'IU' }) : d.unit;
+  return `${n} ${unit} ${route}${d.capped ? ' (max)' : ''}`;
 }
 
 export interface Debrief {

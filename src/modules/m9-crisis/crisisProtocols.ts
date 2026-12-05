@@ -71,7 +71,8 @@ const LAST: CrisisProtocol = {
       },
       critical: true,
       phase: 2,
-      dose: { perKg: 0.25, fixedAboveKg: { kg: 70, amount: 250 }, unit: 'mL', route: { fr: 'IV (> 70 kg : 250 mL au total sur 15–20 min ; ≤ 70 kg : débit en mL/min soit 0,25 mL/kg/min)', en: 'IV (> 70 kg: 250 mL total over 15–20 min; ≤ 70 kg: rate in mL/min i.e. 0.25 mL/kg/min)' } },
+      // Audit 2026-12-04: the ≤ 70 kg dose is a rate, shown in mL/min; above 70 kg a total volume in mL.
+      dose: { perKg: 0.25, fixedAboveKg: { kg: 70, amount: 250, unit: 'mL' }, unit: 'mL/min', route: { fr: 'IV (> 70 kg : 250 mL au total sur 15–20 min ; ≤ 70 kg : débit de 0,25 mL/kg/min)', en: 'IV (> 70 kg: 250 mL total over 15–20 min; ≤ 70 kg: rate of 0.25 mL/kg/min)' } },
       claimId: 'm9-fr-last-ac',
     },
     {
@@ -106,11 +107,13 @@ const LAST: CrisisProtocol = {
   ],
   initial: { hr: 118, sbp: 158, dbp: 92, spo2: 96, etco2: 42, tempC: 36.8, rhythm: 'sinusTachy' },
   target: (t, done) => {
-    const lipid = after(done, 'lipidBolus', t, 45);
+    const lipidAt = done.get('lipidBolus');
     const o2 = done.has('airway');
     const seizureCtrl = done.has('benzo');
-    if (lipid) return { hr: 88, sbp: 112, dbp: 66, spo2: o2 ? 99 : 92, etco2: 38, rhythm: 'sinus' };
-    if (t > 300) return { hr: 0, sbp: 0, dbp: 0, spo2: 60, etco2: 8, rhythm: 'VF' };
+    // The heart stops at 5 min unless the lipid bolus has acted by then (45 s after it). Checked first: once in VF
+    // the patient stays there, whatever is given afterwards; this scenario has no CPR or shock (audit 2026-12-04).
+    if (t > 300 && (lipidAt === undefined || lipidAt + 45 > 300)) return { hr: 0, sbp: 0, dbp: 0, spo2: 60, etco2: 8, rhythm: 'VF' };
+    if (after(done, 'lipidBolus', t, 45)) return { hr: 88, sbp: 112, dbp: 66, spo2: o2 ? 99 : 92, etco2: 38, rhythm: 'sinus' };
     if (t > 90) return { hr: 42, sbp: 68, dbp: 38, spo2: o2 ? 96 : 80, etco2: o2 ? 40 : 55, rhythm: 'sinus' };
     return { hr: 125, sbp: 150, dbp: 90, spo2: o2 ? 98 : seizureCtrl ? 90 : 84, etco2: o2 ? 42 : 52, rhythm: 'sinusTachy' };
   },

@@ -216,7 +216,7 @@ export const TERRAIN_COURSE: Course = {
         claimIds: ['te-ces-sbp-target', 'te-ces-treat-80', 'te-ces-prophylaxis', 'te-ces-doses', 'te-ces-no-ephedrine'],
       },
       exercises: ['teCesRate'],
-      task: { module: 'M7', text: 'Dans la salle rachis, réalisez une rachianesthésie pour césarienne : notez la PAS de base, calculez la cible de 90 % et le seuil de 80 %, et dites quel vasoconstricteur vous préparez.' },
+      task: { module: 'M7', text: 'Dans la salle rachis, suivez les couches que traverse l’aiguille jusqu’à l’espace péridural (la salle simule une aiguille de Tuohy, pas une rachianesthésie) ; pour une rachianesthésie, l’aiguille va plus loin et traverse la dure-mère. Puis, pour une PAS de base de 130 mmHg, calculez la cible de 90 % et le seuil de 80 %, et dites quel vasoconstricteur vous préparez.' },
       mastery: ['q-te-ces-80', 'q-te-ces-prophylaxis', 'q-te-ces-antacid', 'q-te-ces-target', 'q-te-ces-ephedrine', 'q-te-ces-phenyl', 'q-te-ces-tartrate', 'q-te-ces-position', 'q-te-ces-induction'],
       reflect: ['Comment est étiquetée la noradrénaline de votre maternité : en base ou en tartrate ?'],
     },

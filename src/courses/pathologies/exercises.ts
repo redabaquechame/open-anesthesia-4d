@@ -92,15 +92,14 @@ export const PATHOLOGIES_EXERCISES: Record<string, Exercise> = {
   paAmoxChild: {
     id: 'paAmoxChild', title: 'Endocardite : amoxicilline de l’enfant', claimIds: ['pa-esc-ie-regimen'],
     draw: (r) => {
-      const w = int(r, 8, 56, 2);
-      const mg = Math.min(50 * w, 2000);
+      // Weights kept ≤ 40 kg: Table 6 of the published ESC 2023 PDF gives 50 mg/kg with no paediatric maximum (checked 2026-12-04).
+      const w = int(r, 8, 40, 2);
+      const mg = 50 * w;
       return {
-        question: `ESC 2023 : amoxicilline 50 mg/kg per os sans dépasser 2 g, dose unique 30 à 60 min avant le geste. Enfant à haut risque, ${w} kg, extraction dentaire. Dose, en mg ?`,
+        question: `ESC 2023 : amoxicilline 50 mg/kg per os chez l’enfant, dose unique 30 à 60 min avant le geste. Enfant à haut risque, ${w} kg, extraction dentaire. Dose, en mg ?`,
         answer: mg, unit: 'mg', tolerance: 1,
-        formula: 'Dose = min(50 × poids ; 2000) mg',
-        solution: 50 * w > 2000
-          ? `50 × ${w} = ${50 * w} mg, supérieur au maximum : on donne 2000 mg (2 g).`
-          : `50 × ${w} = ${mg} mg, sous le maximum de 2 g.`,
+        formula: 'Dose = 50 × poids (mg)',
+        solution: `50 × ${w} = ${mg} mg. Le tableau 6 de l’ESC 2023 ne donne pas de maximum chez l’enfant ; la dose de l’adulte est de 2 g.`,
       };
     },
   },
