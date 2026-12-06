@@ -4,7 +4,8 @@
  * IAR: the teaching modules of the ISPITS Agadir nurse-anaesthetist programme (2017 renewal file, copy
  * hosted by a third party; whether it is the current national programme is not verified). Placements
  * (stages) are left out: they are practice, not a course. Titles are paraphrased from the file
- * (audit/2026-11-30-morocco/agadir-2017.csv).
+ * (audit/2026-11-30-morocco/agadir-2017.csv), except IAR24 and IAR27, which carry the full titles of their
+ * module sheets (checked 2026-12-06).
  * Residents: the 20 SMAAR / MBACC milestones of 2023 (src/standards/programmes/ma.ts).
  * Every mapping from a course or question to a module or milestone is the application's proposal.
  */
@@ -31,8 +32,8 @@ export const ISPITS_MODULES = [
   { id: 'iar21', semester: 'S4', title: 'Appareil et matériel d’anesthésie et de réanimation' },
   { id: 'iar22', semester: 'S4', title: 'Adaptation au terrain du patient' },
   { id: 'iar23', semester: 'S4', title: 'Adaptation à la chirurgie' },
-  { id: 'iar24', semester: 'S4', title: 'Réanimation médicale' },
-  { id: 'iar27', semester: 'S5', title: 'Réanimation chirurgicale' },
+  { id: 'iar24', semester: 'S4', title: 'Réanimation médicale et soins intensifs' },
+  { id: 'iar27', semester: 'S5', title: 'Réanimation chirurgicale et soins intensifs' },
   { id: 'iar28', semester: 'S5', title: 'Évaluation et prise en charge de la douleur' },
   { id: 'iar29', semester: 'S5', title: 'Épidémiologie appliquée' },
   { id: 'iar30', semester: 'S5', title: 'Méthodes de recherche et biostatistique' },
