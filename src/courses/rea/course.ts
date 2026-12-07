@@ -1,11 +1,14 @@
 /**
- * Course « Réanimation : gaz du sang, choc, sepsis, SDRA » (6 lessons, in French).
+ * Course « Réanimation : gaz du sang, choc, sepsis, SDRA, intoxications » (9 lessons, in French).
  *
  * Every block cites claims with status « sourced » (src/standards/courseClaims/rea.ts). Moroccan and French
  * texts come first where they exist (SMAAR 2025 sepsis expert opinion, CNR/SMAAR 2024 nutrition, AMAREN 2018
- * hyperglycaemia; SRLF/SFMU 2019 metabolic acidosis, SRLF 2019 ARDS, HAS 2025 sepsis, HAS 2014 transfusion),
+ * hyperglycaemia, CAPM posters for scorpion, snake and carbon monoxide, Moroccan ICU series for PPD,
+ * aluminium phosphide and methanol; SRLF/SFMU 2019 metabolic acidosis, SRLF 2019 ARDS, HAS 2025 sepsis,
+ * HAS 2014 transfusion, SRLF-SFMU 2020 poisoning),
  * then the European and international texts (ESICM, Surviving Sepsis Campaign 2026, Sepsis-3, global ARDS
- * definition 2024, ARDSNet, European hyponatraemia guideline, UK Kidney Association for hyperkalaemia, for
+ * definition 2024, ARDSNet, European hyponatraemia guideline, Eddleston 2008 for organophosphates, EXTRIP
+ * 2015 for methanol, UK Kidney Association for hyperkalaemia, for
  * want of an opened French text). Where they disagree, the lesson says which is the French or Moroccan one.
  * Not yet reviewed by clinicians: the screen says so.
  */
@@ -13,8 +16,8 @@ import type { Course } from '../types';
 
 export const REA_COURSE: Course = {
   id: 'rea',
-  title: 'Réanimation : gaz du sang, choc, sepsis, SDRA',
-  summary: 'Lire un gaz du sang, reconnaître et classer un état de choc, traiter un sepsis dans l’heure, ventiler un SDRA sans nuire, corriger kaliémie et natrémie sans danger, transfuser et nourrir au bon seuil : à partir des textes marocains (SMAAR, AMAREN, CNR) et français (SRLF, SFMU, HAS), comparés à la Surviving Sepsis Campaign 2026 et aux recommandations européennes.',
+  title: 'Réanimation : gaz du sang, choc, sepsis, SDRA, intoxications',
+  summary: 'Lire un gaz du sang, reconnaître et classer un état de choc, traiter un sepsis dans l’heure, ventiler un SDRA sans nuire, corriger kaliémie et natrémie sans danger, transfuser et nourrir au bon seuil, prendre en charge les intoxications et les envenimations : à partir des textes marocains (SMAAR, AMAREN, CNR, centre antipoison CAPM) et français (SRLF, SFMU, HAS), comparés à la Surviving Sepsis Campaign 2026 et aux recommandations européennes.',
   tracks: ['IAR', 'MAR'],
   ispits: ['iar24', 'iar27'],
   lessons: [
@@ -292,6 +295,143 @@ export const REA_COURSE: Course = {
       task: { module: 'M15', text: 'Ouvrez les fiches « Épargne sanguine » et « Transfusion massive » : notez les cibles de chacune et comparez-les aux seuils de la HAS 2014 pour le patient de réanimation qui ne saigne pas.' },
       mastery: ['q-rea-cgr-icu', 'q-rea-cgr-sca', 'q-rea-cgr-urgency', 'q-rea-platelets', 'q-rea-ssc-transfusion', 'q-rea-en-timing', 'q-rea-en-contra', 'q-rea-kcal', 'q-rea-srlf-nutri', 'q-rea-grv'],
       reflect: ['Quelle est la procédure d’urgence vitale de votre banque de sang, et combien de CGR O sont disponibles ?', 'Qui prescrit la nutrition entérale dans votre service, et à quel jour est-elle débutée en pratique ?'],
+    },
+    // ── 7 ───────────────────────────────────────────────────────────────
+    {
+      id: 'rea-intox',
+      title: 'Intoxications aiguës : gravité, décontamination, antidotes',
+      objectives: [
+        'Poser l’indication d’admission en réanimation et d’intubation d’un intoxiqué (SRLF-SFMU 2020)',
+        'Citer les indications et les contre-indications du lavage gastrique et du charbon activé',
+        'Titrer la naloxone et le flumazénil ; décider de la N-acétylcystéine dans l’intoxication au paracétamol',
+        'Traiter un effet stabilisant de membrane et connaître les toxiques qui relèvent de l’épuration extrarénale',
+      ],
+      jalons: [2],
+      pretest: ['q-tox-lavage', 'q-tox-naloxone'],
+      levels: {
+        essentiel: [
+          { text: 'SRLF-SFMU 2020 : admission en réanimation en cas de défaillance d’organe documentée (clinique, biologique ou ECG) ; d’exposition à un cardiotoxique avec un signe objectif anormal ; ou d’exposition à un toxique capable d’entraîner une défaillance d’organe, même pauci- ou asymptomatique, dans les 6 h qui suivent (plus pour les formes à libération prolongée). Dans les cas graves ou complexes, prendre l’avis du centre antipoison : au Maroc, le CAPM répond au 0 801 000 180, 24 h/24 et 7 j/7.', claimIds: ['rea-tox-icu', 'rea-ma-scorpion-classes'] },
+          { text: 'Ni le lavage gastrique ni le charbon activé ne sont systématiques (Grade 2−). Le lavage se discute dans l’heure pour une dose toxique d’un produit non adsorbé par le charbon et très lésionnel (alcools, potassium, lithium, fer). Il est contre-indiqué en cas de trouble de conscience sans intubation, de caustique, d’hydrocarbure ou de produit moussant, de risque hémorragique digestif, d’hémodynamique instable ou de détresse respiratoire. Charbon en dose unique dans l’heure : 25 à 100 g chez l’adulte, 1 g/kg chez l’enfant.', claimIds: ['rea-tox-decontamination'] },
+          { text: 'Antidotes (SRLF-SFMU 2020) : jamais systématiques. Naloxone dans le coma avec suspicion d’opioïdes, pour éviter l’intubation (Grade 1+) : 0,04 mg (0,01 mg/kg chez l’enfant) toutes les 60 s jusqu’au réveil. Flumazénil pour les benzodiazépines (Grade 2+) : 0,1 mg toutes les 30 s ; contre-indiqué avec un proconvulsivant ou une épilepsie connue.', claimIds: ['rea-tox-antidotes'] },
+        ],
+        clinique: [
+          { text: 'Intubation en séquence rapide si la défaillance hémodynamique, neurologique ou respiratoire ne cède pas à un antidote. Le seuil « Glasgow < 8 » vient du traumatisme crânien : aucune étude publiée ne le soutient chez l’intoxiqué.', claimIds: ['rea-tox-icu'] },
+          { text: 'La naloxone agit 20 à 30 min : pour la méthadone ou un opioïde à libération prolongée, perfusion continue à une dose horaire égale à la moitié de la dose de titration. Après le flumazénil, perfusion horaire égale à la dose de titration, sous surveillance continue. Dosages obligatoires : paracétamol, aspirine, acide valproïque, digoxine, lithium (Grade 1+).', claimIds: ['rea-tox-antidotes'] },
+          { text: 'Paracétamol : dose déclarée ≥ 8 g (150 mg/kg après 6 ans, 250 mg/kg avant) ; N-acétylcystéine si la paracétamolémie après la 4e heure est au-dessus de la ligne de Rumack et Matthew (150 mg/L à H4) (Grade 1+), et sans attendre le nomogramme si l’heure est inconnue, avec facteurs de risque, après H24 avec ALAT élevées ou après des prises répétées. Schéma de Prescott : 150 mg/kg en 1 h, 50 mg/kg en 4 h, 100 mg/kg en 16 h.', claimIds: ['rea-tox-paracetamol'] },
+          { text: 'Cardiotoxiques : remplissage d’abord, puis catécholamine (Grade 1+) ; adrénaline si la fréquence est basse ou s’il y a des troubles de conduction, noradrénaline si elle est rapide. QRS ≥ 120 ms : bicarbonate de sodium à 8,4 %, 1 à 2 mL/kg, en surveillant la kaliémie. Émulsion lipidique à 20 % (1,5 mL/kg puis 0,25 mL/kg/min, 10 mL/kg au plus) pour les anesthésiques locaux, et après échec des mesures habituelles pour un cardiotoxique liposoluble, avant l’ECMO veino-artérielle.', claimIds: ['rea-tox-cardiotoxic'] },
+        ],
+        preuves: [
+          { text: 'Épuration extrarénale (hémodialyse intermittente de préférence) dans les intoxications graves au lithium, à la metformine, aux salicylés, au phénobarbital, à l’acide valproïque ou à la théophylline, après avis d’un centre expert ou antipoison. Un toxique est dialysable s’il pèse idéalement moins de 500 Da, avec un volume de distribution < 1 L/kg, une liaison protéique < 60 % et une clairance endogène < 4 mL/min/kg. Salicylés symptomatiques : diurèse alcaline, pH urinaire > 7,5.', claimIds: ['rea-tox-elimination'] },
+          { text: 'Force des recommandations SRLF-SFMU 2020 : lavage et charbon « probablement pas systématiques » (Grade 2−) ; naloxone, N-acétylcystéine et dosages obligatoires en Grade 1+ ; flumazénil et émulsion lipidique en Grade 2+ ; admission en réanimation, centre expert et ECMO en avis d’experts. Le texte exclut l’éthanol et les produits chimiques : les intoxications fréquentes au Maroc sont dans la leçon suivante.', claimIds: ['rea-tox-decontamination', 'rea-tox-antidotes', 'rea-tox-cardiotoxic', 'rea-tox-icu'] },
+        ],
+      },
+      worked: {
+        title: 'Paracétamol : faut-il la N-acétylcystéine ?',
+        steps: [
+          'Femme de 60 kg, 10 g de paracétamol avalés à une heure connue, arrivée à H4. La dose dépasse 8 g : on dose la paracétamolémie (dosage obligatoire, Grade 1+).',
+          'Arrivée après la première heure : ni lavage ni charbon en dose unique, qui se discutent dans l’heure (SRLF-SFMU 2020).',
+          'Paracétamolémie à H4 : 200 mg/L, au-dessus de la ligne (150 mg/L à H4) : N-acétylcystéine (R6.2.1, Grade 1+).',
+          'Schéma de Prescott pour 60 kg : 150 mg/kg = 9 000 mg en 1 h, puis 50 mg/kg = 3 000 mg en 4 h, puis 100 mg/kg = 6 000 mg en 16 h, soit 18 g sur 21 h.',
+        ],
+        claimIds: ['rea-tox-paracetamol', 'rea-tox-antidotes', 'rea-tox-decontamination'],
+      },
+      exercises: ['reaNac'],
+      task: { module: 'M9', text: 'Dans le simulateur de crises, ouvrez « Intoxication aux anesthésiques locaux » : comparez la dose d’émulsion lipidique du scénario avec celle de la SRLF-SFMU 2020 (1,5 mL/kg puis 0,25 mL/kg/min, 10 mL/kg au plus).' },
+      mastery: ['q-tox-icu', 'q-tox-glasgow', 'q-tox-lavage', 'q-tox-charcoal', 'q-tox-naloxone', 'q-tox-nac', 'q-tox-bicar'],
+      reflect: ['Qui appelle le centre antipoison dans votre service, et à quel moment ?', 'Le charbon activé et la N-acétylcystéine IV sont-ils disponibles aux urgences de votre hôpital ?'],
+    },
+    // ── 8 ───────────────────────────────────────────────────────────────
+    {
+      id: 'rea-intox-maroc',
+      title: 'Intoxications fréquentes au Maroc : PPD, phosphure d’aluminium, organophosphorés, méthanol, CO',
+      objectives: [
+        'Reconnaître l’œdème cervico-facial de la paraphénylène-diamine et libérer les voies aériennes à temps',
+        'Connaître le pronostic et la prise en charge symptomatique du phosphure d’aluminium',
+        'Titrer l’atropine et dépister le syndrome intermédiaire dans l’intoxication aux organophosphorés',
+        'Traiter le méthanol sans fomépizole et poser l’indication d’hémodialyse (EXTRIP 2015)',
+        'Conduire l’oxygénothérapie du CO et poser l’indication d’oxygénothérapie hyperbare (CAPM)',
+      ],
+      jalons: [2],
+      pretest: ['q-tox-ppd', 'q-tox-op-atropine'],
+      levels: {
+        essentiel: [
+          { text: 'Paraphénylène-diamine (PPD, « takaout »), Fès : 26 % des intoxications admises en réanimation. Après un intervalle libre d’environ 2 h, œdème cervico-facial (56,5 %) avec détresse respiratoire. Pas d’antidote, PPD non dialysable : libérer les voies aériennes (intubation ; trachéotomie de sauvetage si l’œdème empêche l’intubation).', claimIds: ['rea-ma-ppd'] },
+          { text: 'Organophosphorés (Eddleston 2008) : atropine 1 à 3 mg IV ; à 5 min, sans amélioration, doubler la dose, et doubler toutes les 5 min jusqu’à FC > 80/min, PAS > 80 mmHg et poumons libres. Les pupilles ne sont pas un critère. Puis perfusion de 10 à 20 % par heure de la dose totale qui a stabilisé le patient.', claimIds: ['rea-op-atropine'] },
+          { text: 'Monoxyde de carbone (CAPM) : O2 normobare quelle que soit la gravité, humidifié, au masque à réservoir étanche, 8 à 12 L/min pendant 3 à 6 h ; prélever la carboxyhémoglobine (5 mL sur anticoagulant, tube à ras, + 4 °C, dosage dans l’heure).', claimIds: ['rea-ma-co'] },
+          { text: 'Méthanol au Maroc : le fomépizole n’est pas disponible, l’antidote est l’éthanol (Fès 2023 : 0,6 g/kg en dose de charge puis 100 mg/kg/h), avec l’acide folique et l’hémodialyse.', claimIds: ['rea-ma-methanol'] },
+        ],
+        clinique: [
+          { text: 'PPD : rhabdomyolyse (60,8 %) et urines « porto » chez tous, insuffisance rénale, anomalies ECG et myocardite. Remplissage précoce et massif, diurèse alcaline pour un pH urinaire > 7 ; hémodialyse si oligoanurie persistante ou hyperkaliémie menaçante.', claimIds: ['rea-ma-ppd'] },
+          { text: 'Phosphure d’aluminium (Phostoxin) : la phosphine libérée donne une hypotension profonde et réfractaire et des troubles du rythme. Pas d’antidote spécifique connu : remplissage et vasoactifs sous monitorage invasif ; décontamination seulement avec des voies aériennes protégées, dans les 1 à 2 h. Rabat : choc 79 %, anomalies ECG 72 %, mortalité 61 %.', claimIds: ['rea-ma-phosphide'] },
+          { text: 'Organophosphorés : pralidoxime 2 g IV en 20 à 30 min puis 0,5 à 1 g/h, jusqu’à 12 à 24 h sans atropine et l’extubation. Intuber si Vt < 5 mL/kg, CV < 15 mL/kg, apnées ou PaO2 < 60 mmHg sous FiO2 > 60 %. Tester régulièrement les fléchisseurs de la nuque (syndrome intermédiaire). Pas d’ipéca ; décontamination après stabilisation. Trop d’atropine : agitation, fièvre, abolition des bruits intestinaux, rétention d’urine.', claimIds: ['rea-op-atropine'] },
+          { text: 'Méthanol, EXTRIP 2015 (grade 1D) : épuration si coma, convulsions, troubles visuels nouveaux, pH ≤ 7,15, acidose persistante ou trou anionique > 24 mmol/L, ou méthanolémie > 600 mg/L sous éthanol (> 500 sans inhibiteur), ou insuffisance rénale. Hémodialyse intermittente ; poursuivre éthanol et acide folique pendant la séance ; arrêt sous 200 mg/L avec amélioration clinique.', claimIds: ['rea-methanol-extrip'] },
+          { text: 'CO : formes graves (syncope, confusion, convulsions, coma, troubles du rythme, OAP, choc) en réanimation et oxygénothérapie hyperbare à 2 à 3 atmosphères. OHB aussi après une perte de connaissance même brève, des céphalées ou une hyperréflexie qui persistent après 2 à 4 h d’O2, une pathologie cardio-pulmonaire, un ECG altéré, une grossesse, chez tout enfant même asymptomatique.', claimIds: ['rea-ma-co'] },
+        ],
+        preuves: [
+          { text: 'PPD, Fès 2003-2010 : ventilation mécanique 40 %, létalité 47,8 %. Le charbon activé adsorbe la PPD, mais il n’était pas disponible dans les hôpitaux marocains en 2011.', claimIds: ['rea-ma-ppd'] },
+          { text: 'Méthanol, ville du Nord-Ouest 2025 : 202 patients, mortalité globale 5 % ; 22 hémodialysés sous éthanol oral, aucun décès, mais 3 cécités définitives. À Fès en 2023, le trou osmolaire ne pouvait pas être mesuré.', claimIds: ['rea-ma-methanol'] },
+          { text: 'Oximes : l’OMS les conseille chez tout patient symptomatique qui reçoit de l’atropine ; la revue Cochrane ne trouve ni bénéfice ni nocivité nets. Létalité de 15 à 30 % dans les hôpitaux ruraux ; les carbamates donnent le même tableau.', claimIds: ['rea-op-atropine'] },
+          { text: 'Phosphure : mortalité de 30 à 100 % selon les séries, dose létale 150 à 500 mg chez l’adulte ; le sulfate de magnésium reste discuté. CO : syndrome neurologique post-intervallaire souvent 2 à 3 semaines après ; consultation à 3 semaines, suivi à 3 et 6 mois.', claimIds: ['rea-ma-phosphide', 'rea-ma-co'] },
+        ],
+      },
+      worked: {
+        title: 'Méthanol : un homme de 70 kg, pH 7,10, vision floue',
+        steps: [
+          'pH ≤ 7,15 et troubles visuels nouveaux : indication d’hémodialyse intermittente (EXTRIP 2015, grade 1D), même sans méthanolémie disponible.',
+          'Pas de fomépizole au Maroc : éthanol, dose de charge 0,6 g/kg = 42 g, puis entretien 100 mg/kg/h = 7 g/h (Fès 2023), poursuivi pendant la dialyse.',
+          'Acide folique 50 mg IV toutes les 4 h pendant 24 h (Fès 2023).',
+          'Arrêter l’épuration quand la méthanolémie passe sous 200 mg/L avec une amélioration clinique (EXTRIP 2015).',
+        ],
+        claimIds: ['rea-methanol-extrip', 'rea-ma-methanol'],
+      },
+      exercises: ['reaAtropine', 'reaEthanolLoad'],
+      mastery: ['q-tox-ppd', 'q-tox-ppd-urine', 'q-tox-op-atropine', 'q-tox-op-is', 'q-tox-phosphide', 'q-tox-methanol', 'q-tox-co', 'q-tox-co-ohb'],
+      reflect: ['Quel éthanol médical votre pharmacie peut-elle fournir pour une intoxication au méthanol, et sous quelle forme ?', 'Où se trouve le caisson hyperbare le plus proche de votre service, et comment y transférer un patient ?'],
+    },
+    // ── 9 ───────────────────────────────────────────────────────────────
+    {
+      id: 'rea-envenimations',
+      title: 'Envenimations : piqûre de scorpion et morsure de serpent (CAPM)',
+      objectives: [
+        'Classer une piqûre de scorpion (classes I à III) et repérer les signes de gravité du CAPM',
+        'Conduire la réanimation d’une classe III : dobutamine, remplissage prudent, ventilation',
+        'Grader une morsure de vipère, faire le test sur tube sec et poser l’indication d’antivenin',
+        'Reconnaître et traiter le syndrome cobraïque',
+      ],
+      jalons: [2],
+      pretest: ['q-tox-scorp-class', 'q-tox-snake-dont'],
+      levels: {
+        essentiel: [
+          { text: 'Scorpion (CAPM 2013) : classe I, signes locaux (douleur, rougeur, œdème, fourmillement) : traiter, éduquer, surveiller jusqu’à 4 h après la piqûre, puis sortie. Classe II, signes généraux (constantes modifiées, hypersudation, douleur abdominale) : rechercher les signes de gravité, âge ≤ 15 ans, fièvre > 39 °C, hypersudation, vomissements, priapisme ; un seul suffit pour la mise en condition et le transfert en réanimation. Classe III, détresse vitale : réanimation.', claimIds: ['rea-ma-scorpion-classes'] },
+          { text: 'Serpent (CAPM 2012) : rassurer, décubitus dorsal, immobiliser le membre, retirer bagues et chaussures, désinfecter, voie veineuse, transférer. À ne pas faire : garrot, incision, succion, cautérisation, produits chimiques ou plantes, injections IM, corticoïdes, antihistaminiques, héparine.', claimIds: ['rea-ma-snake'] },
+          { text: 'Sans laboratoire, test de coagulation sur tube sec : 5 mL de sang veineux laissés 20 à 30 min sans agiter ; un caillot fragmenté ou absent signe un syndrome hémorragique.', claimIds: ['rea-ma-snake'] },
+        ],
+        clinique: [
+          { text: 'Classe III en réanimation (CAPM) : dobutamine 7 µg/kg/min à la seringue autopulseuse, + 2 µg toutes les 15 min jusqu’à 20 µg/kg/min selon PA, FC et diurèse ; remplissage prudent au sérum salé, 5 mL/kg chez l’enfant, 250 mL chez l’adulte, en 30 min ; ventilation (CPAP, VNI ou intubation) en cas de détresse. Convulsions : diazépam 0,5 mg/kg en intrarectal (10 mg au plus). HTA menaçante : nicardipine 1 à 2 mg IV. Surveiller SpO2, Glasgow et diurèse horaire (> 0,5 mL/kg/h).', claimIds: ['rea-ma-scorpion-icu'] },
+          { text: 'Vipère : grade 0 traces de crochets ; 1 œdème ne dépassant pas le coude ou le genou ; 2 œdème au-delà, phlyctènes, nécrose, saignement modéré, hématurie, gingivorragies ; 3 œdème au-delà de la racine du membre, nécrose étendue, épistaxis, hémoptysies, saignement digestif. Grades 0-1 : 24 h d’hospitalisation ; grades 2-3 : réanimation.', claimIds: ['rea-ma-snake'] },
+          { text: 'Antivenin pour les grades 2 et 3, et le grade 1 en cas de grossesse, de lésion potentiellement hémorragique, de morsure du visage ou du cou ou de poids < 25 kg : 1 à 2 ampoules dans 250 mL en 1 h (même dose chez l’enfant, liquide 5 à 10 mL/kg sans dépasser 250 mL), adrénaline prête ; réévaluer à la 2e heure puis toutes les 4 h pendant 24 h.', claimIds: ['rea-ma-snake'] },
+          { text: 'Syndrome cobraïque : peu de signes locaux, ptosis bilatéral, atteinte des paires crâniennes, troubles de la déglutition et de la phonation, paralysie ascendante jusqu’à l’arrêt respiratoire. Réanimation, 2 ampoules d’antivenin en injection directe lente sur 5 min, néostigmine 40 µg/kg avec atropine titrée par bolus de 5 µg/kg.', claimIds: ['rea-ma-snake'] },
+        ],
+        preuves: [
+          { text: 'Les piqûres de scorpion représentent 30 à 50 % des cas déclarés au centre antipoison marocain (Soulaymani Bencheikh 2008).', claimIds: ['rea-ma-scorpion-classes'] },
+          { text: 'Réanimation pédiatrique de Marrakech, 606 enfants (2010-2015) : âge moyen 6,3 ans, 74 % ruraux, 78,4 % de piqûres nocturnes, plus de 2 h avant l’évaluation dans 83 % des cas. Facteurs indépendants de décès : diarrhée, marbrures, détresse respiratoire, Glasgow de 3 à 9.', claimIds: ['rea-ma-scorpion-children'] },
+          { text: 'L’affiche du CAPM donne deux doses de départ de dobutamine : 7 µg/kg/min à la seringue en réanimation, 5 µg/kg/min au goutte-à-goutte (250 mg dans 250 mL) dans sa note pour le transfert. Suivez le protocole de votre service.', claimIds: ['rea-ma-scorpion-icu'] },
+        ],
+      },
+      worked: {
+        title: 'Enfant de 20 kg, piqûre de scorpion classe III avec œdème pulmonaire',
+        steps: [
+          'Détresse vitale (OAP : polypnée > 30/min, sueurs, crépitants, SaO2 < 90 %) : classe III, réanimation (CAPM). Oxygène, ventilation si la détresse persiste.',
+          'Dobutamine 7 µg/kg/min = 140 µg/min = 8,4 mg/h ; à 1 mg/mL (250 mg dans 250 mL), la seringue démarre à 8,4 mL/h.',
+          'Paliers de 2 µg/kg/min toutes les 15 min selon PA, FC et diurèse, jusqu’à 20 µg/kg/min = 400 µg/min, soit 24 mL/h au plus.',
+          'Remplissage prudent : 5 mL/kg = 100 mL de sérum salé en 30 min. Convulsions : diazépam 0,5 mg/kg = 10 mg en intrarectal (le maximum par injection).',
+          'Objectif de diurèse > 0,5 mL/kg/h, soit plus de 10 mL/h ; Glasgow répété : un score de 3 à 9 est un facteur de décès à Marrakech.',
+        ],
+        claimIds: ['rea-ma-scorpion-icu', 'rea-ma-scorpion-children'],
+      },
+      exercises: ['reaScorpDobu'],
+      mastery: ['q-tox-scorp-class', 'q-tox-scorp-grav', 'q-tox-scorp-dobu', 'q-tox-scorp-child', 'q-tox-snake-dont', 'q-tox-snake-av', 'q-tox-tcts'],
+      reflect: ['Votre hôpital dispose-t-il d’antivenin, où est-il stocké et qui le délivre la nuit ?', 'Combien de temps faut-il pour transférer un enfant piqué de votre province vers la réanimation pédiatrique la plus proche ?'],
     },
   ],
 };

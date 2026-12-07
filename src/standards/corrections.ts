@@ -14,6 +14,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 
 export const CORRECTIONS: Correction[] = [
   {
+    date: '2026-12-07',
+    modules: ['M14'],
+    what: 'Cours « Réanimation » : trois leçons ajoutées. Intoxications aiguës d’après la SRLF-SFMU 2020 (admission en réanimation, intubation, lavage gastrique et charbon activé, naloxone, flumazénil, N-acétylcystéine, cardiotoxiques, épuration). Intoxications fréquentes au Maroc : paraphénylène-diamine (série de Fès), phosphure d’aluminium (série de Rabat), organophosphorés (Eddleston 2008), méthanol sans fomépizole (Fès 2023, EXTRIP 2015), monoxyde de carbone (affiche du CAPM). Envenimations : scorpion et serpent d’après les affiches du CAPM et la série pédiatrique de Marrakech. L’affiche du CAPM sur le scorpion donne deux doses de départ de dobutamine (7 et 5 µg/kg/min) : la leçon le dit. 22 questions et 4 exercices de calcul ajoutés.',
+  },
+  {
     date: '2026-12-06',
     modules: ['M14'],
     what: 'Cours « Réanimation ». États de choc : la leçon s’appuyait sur la conférence de consensus ESICM de 2014, remplacée par les recommandations ESICM 2025 ; diagnostic (l’hypotension n’est pas exigée, temps de recoloration cutanée, échographie en première intention), cibles de pression (traumatisé, traumatisme crânien, choc cardiogénique) et remplissage (épreuve de 200 à 500 mL en 5 à 10 min, lever de jambes passif, la PVC n’est pas une cible) sont passés à 2025 ; la définition et les quatre mécanismes restent attribués à 2014. Les questions sont mises à jour, la question sur l’inotrope est remplacée par une question sur le lever de jambes passif. Nutrition : les recommandations françaises SRLF-GFRUP 2025 (6 à 8 kcal/kg/j et protéines basses la première semaine chez le ventilé, pas de parentérale complémentaire avant J7, pas de mesure du volume gastrique en routine) sont ajoutées après le texte marocain 2024, et leurs désaccords sont expliqués. Modules ISPITS IAR24 et IAR27 : titres complets de leurs fiches.',
