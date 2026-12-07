@@ -1,7 +1,8 @@
 /**
  * Calculation exercises of the « Réanimation » course. They are arithmetic on the formulas and thresholds of
  * the cited texts (SRLF/SFMU 2019, AMAREN 2018, SSC 2026, global ARDS definition 2024, ARDSNet, ERBP 2014,
- * CNR/SMAAR 2024); the numbers are drawn at random and are never a prescription.
+ * CNR/SMAAR 2024, SRLF-SFMU 2020, Eddleston 2008, CAPM scorpion poster 2013, Allata 2023); the numbers are
+ * drawn at random and are never a prescription.
  */
 import { fmt, int, pick } from '../helpers';
 import type { Exercise } from '../types';
@@ -192,6 +193,60 @@ export const REA_EXERCISES: Record<string, Exercise> = {
         answer: kcal, unit: 'kcal/j', tolerance: 10,
         formula: acute ? 'Phase aiguë : 10 à 15 kcal/kg/j' : 'Après stabilisation : 25 à 30 kcal/kg/j',
         solution: `${acute ? 15 : 25} × ${w} = ${kcal} kcal/j.`,
+      };
+    },
+  },
+  reaNac: {
+    id: 'reaNac', title: 'N-acétylcystéine : schéma de Prescott', claimIds: ['rea-tox-paracetamol'],
+    draw: (r) => {
+      const w = int(r, 40, 100, 5);
+      const total = 300 * w;
+      return {
+        question: `Intoxication au paracétamol au-dessus de la ligne du nomogramme, adulte de ${w} kg. Dose totale de N-acétylcystéine du schéma de Prescott (SRLF-SFMU 2020), en mg ?`,
+        answer: total, unit: 'mg', tolerance: 10,
+        formula: '150 mg/kg en 1 h + 50 mg/kg en 4 h + 100 mg/kg en 16 h = 300 mg/kg en 21 h',
+        solution: `150 × ${w} = ${150 * w} mg en 1 h, puis 50 × ${w} = ${50 * w} mg en 4 h, puis 100 × ${w} = ${100 * w} mg en 16 h : ${total} mg (${fmt(total / 1000, 1)} g) en 21 h.`,
+      };
+    },
+  },
+  reaAtropine: {
+    id: 'reaAtropine', title: 'Atropine en doublant les doses (organophosphorés)', claimIds: ['rea-op-atropine'],
+    draw: (r) => {
+      const d0 = pick(r, [1, 2, 3]);
+      const n = int(r, 2, 4);
+      const doses = Array.from({ length: n + 1 }, (_, i) => d0 * 2 ** i);
+      const total = doses.reduce((a, b) => a + b, 0);
+      return {
+        question: `Intoxication aux organophosphorés. Premier bolus d’atropine ${d0} mg, puis ${n} doublements à 5 min d’intervalle avant d’atteindre FC > 80/min, PAS > 80 mmHg et poumons libres (Eddleston 2008). Dose totale de stabilisation, en mg ?`,
+        answer: total, unit: 'mg', tolerance: 0.1,
+        formula: 'Total = d₀ + 2d₀ + 4d₀ + … ; perfusion ensuite : 10 à 20 % du total par heure',
+        solution: `${doses.join(' + ')} = ${total} mg. Perfusion d’entretien : ${fmt(total * 0.1, 1)} à ${fmt(total * 0.2, 1)} mg/h, à ajuster sur les signes de sous- ou de surdosage.`,
+      };
+    },
+  },
+  reaScorpDobu: {
+    id: 'reaScorpDobu', title: 'Dobutamine dans la piqûre de scorpion de classe III', claimIds: ['rea-ma-scorpion-icu'],
+    draw: (r) => {
+      const w = int(r, 8, 40, 2);
+      const mlh = (7 * w * 60) / 1000;
+      return {
+        question: `Enfant de ${w} kg, piqûre de scorpion de classe III. Dobutamine à 7 µg/kg/min (CAPM), préparée à 1 mg/mL (250 mg dans 250 mL, dilution de l’affiche). Débit en mL/h ?`,
+        answer: mlh, unit: 'mL/h', tolerance: 0.1,
+        formula: 'mL/h = dose (µg/kg/min) × poids × 60 ÷ concentration (µg/mL)',
+        solution: `7 × ${w} = ${7 * w} µg/min, × 60 = ${7 * w * 60} µg/h, ÷ 1 000 µg/mL = ${fmt(mlh, 2)} mL/h. Paliers de 2 µg/kg/min toutes les 15 min jusqu’à 20 µg/kg/min (${fmt((20 * w * 60) / 1000, 1)} mL/h) selon la TA, la FC et la diurèse.`,
+      };
+    },
+  },
+  reaEthanolLoad: {
+    id: 'reaEthanolLoad', title: 'Éthanol antidote du méthanol (Maroc)', claimIds: ['rea-ma-methanol'],
+    draw: (r) => {
+      const w = int(r, 50, 100, 5);
+      const g = 0.6 * w;
+      return {
+        question: `Intoxication au méthanol, adulte de ${w} kg, pas de fomépizole au Maroc. Dose de charge d’éthanol du protocole de Fès (Allata 2023), en g ?`,
+        answer: g, unit: 'g', tolerance: 0.5,
+        formula: 'Charge = 0,6 g/kg ; entretien = 100 mg/kg/h',
+        solution: `0,6 × ${w} = ${fmt(g, 1)} g d’éthanol, puis 0,1 × ${w} = ${fmt(0.1 * w, 1)} g/h, avec hémodialyse et acide folique.`,
       };
     },
   },
