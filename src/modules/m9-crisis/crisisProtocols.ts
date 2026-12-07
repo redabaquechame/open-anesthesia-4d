@@ -14,6 +14,7 @@ import { ARREST } from './protocols/arrest';
 import { BLEEDING } from './protocols/bleeding';
 import { PPH } from './protocols/pph';
 import { ECLAMPSIA } from './protocols/eclampsia';
+import { SCORPION } from './protocols/scorpion';
 import { SHORTAGES } from './shortages';
 
 // ─────────────────────────────────────────── LAST (SFAR aide cognitive 2016, révision 2026; ASRA 2020 for the traps)
@@ -125,4 +126,4 @@ const LAST: CrisisProtocol = {
   ],
 };
 
-export const CRISES: CrisisProtocol[] = [LAST, MH, ANAPHYLAXIS, CICO, ARREST, BLEEDING, PPH, ECLAMPSIA].map((c) => ({ ...c, shortages: SHORTAGES[c.id] }));
+export const CRISES: CrisisProtocol[] = [LAST, MH, ANAPHYLAXIS, CICO, ARREST, BLEEDING, PPH, ECLAMPSIA, SCORPION].map((c) => ({ ...c, shortages: SHORTAGES[c.id] }));

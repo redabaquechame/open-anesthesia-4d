@@ -15,6 +15,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 export const CORRECTIONS: Correction[] = [
   {
     date: '2026-12-07',
+    modules: ['M9', 'M15', 'M14'],
+    what: 'Salle de crise : 9e scénario, « Piqûre de scorpion grave de l’enfant (classe III) », d’après l’affiche du centre antipoison marocain (CAPM) et la série pédiatrique de Marrakech : classer, ventiler, dobutamine au poids, remplissage prudent ; trois pièges (remplissage rapide, nicardipine, sortie à 4 h). La fiche correspondante apparaît dans les protocoles, avec « si la seringue autopulseuse manque » d’après la même affiche. Le poids n’est plus limité à l’adulte dans ce scénario (10 à 50 kg). La leçon « Envenimations » renvoie au scénario.',
+  },
+  {
+    date: '2026-12-07',
     modules: ['M14'],
     what: 'Cours « Réanimation » : trois leçons ajoutées. Intoxications aiguës d’après la SRLF-SFMU 2020 (admission en réanimation, intubation, lavage gastrique et charbon activé, naloxone, flumazénil, N-acétylcystéine, cardiotoxiques, épuration). Intoxications fréquentes au Maroc : paraphénylène-diamine (série de Fès), phosphure d’aluminium (série de Rabat), organophosphorés (Eddleston 2008), méthanol sans fomépizole (Fès 2023, EXTRIP 2015), monoxyde de carbone (affiche du CAPM). Envenimations : scorpion et serpent d’après les affiches du CAPM et la série pédiatrique de Marrakech. L’affiche du CAPM sur le scorpion donne deux doses de départ de dobutamine (7 et 5 µg/kg/min) : la leçon le dit. 22 questions et 4 exercices de calcul ajoutés.',
   },

@@ -180,14 +180,14 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
           <div className="flex items-center gap-1.5">
             <span className="text-slate-400">{L('Poids', 'Weight')}</span>
-            <button onClick={() => setWeightKg((w) => Math.max(40, w - 5))} className="w-7 h-7 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center justify-center cursor-pointer" aria-label={L('Moins 5 kg', 'Minus 5 kg')}>
+            <button onClick={() => setWeightKg((w) => Math.max(protocol.weightRange?.min ?? 40, w - 5))} className="w-7 h-7 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center justify-center cursor-pointer" aria-label={L('Moins 5 kg', 'Minus 5 kg')}>
               <Minus className="w-3.5 h-3.5" />
             </button>
             <span className="oa-num w-16 text-center text-sm text-white">{weightKg} kg</span>
-            <button onClick={() => setWeightKg((w) => Math.min(150, w + 5))} className="w-7 h-7 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center justify-center cursor-pointer" aria-label={L('Plus 5 kg', 'Plus 5 kg')}>
+            <button onClick={() => setWeightKg((w) => Math.min(protocol.weightRange?.max ?? 150, w + 5))} className="w-7 h-7 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center justify-center cursor-pointer" aria-label={L('Plus 5 kg', 'Plus 5 kg')}>
               <Plus className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[10px] text-slate-500 ms-1">{L('Adulte uniquement', 'Adults only')}</span>
+            <span className="text-[10px] text-slate-500 ms-1">{protocol.weightRange ? L(protocol.weightRange.label.fr, protocol.weightRange.label.en) : L('Adulte uniquement', 'Adults only')}</span>
           </div>
           <div className="flex items-center gap-1" role="group" aria-label={L('Vitesse', 'Speed')}>
             <span className="text-slate-400 me-1">{L('Vitesse', 'Speed')}</span>
