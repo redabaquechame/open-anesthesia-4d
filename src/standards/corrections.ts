@@ -14,6 +14,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 
 export const CORRECTIONS: Correction[] = [
   {
+    date: '2026-12-06',
+    modules: ['M14'],
+    what: 'Cours « Réanimation ». États de choc : la leçon s’appuyait sur la conférence de consensus ESICM de 2014, remplacée par les recommandations ESICM 2025 ; diagnostic (l’hypotension n’est pas exigée, temps de recoloration cutanée, échographie en première intention), cibles de pression (traumatisé, traumatisme crânien, choc cardiogénique) et remplissage (épreuve de 200 à 500 mL en 5 à 10 min, lever de jambes passif, la PVC n’est pas une cible) sont passés à 2025 ; la définition et les quatre mécanismes restent attribués à 2014. Les questions sont mises à jour, la question sur l’inotrope est remplacée par une question sur le lever de jambes passif. Nutrition : les recommandations françaises SRLF-GFRUP 2025 (6 à 8 kcal/kg/j et protéines basses la première semaine chez le ventilé, pas de parentérale complémentaire avant J7, pas de mesure du volume gastrique en routine) sont ajoutées après le texte marocain 2024, et leurs désaccords sont expliqués. Modules ISPITS IAR24 et IAR27 : titres complets de leurs fiches.',
+  },
+  {
     date: '2026-12-05',
     modules: ['M3', 'M6', 'HOME'],
     what: 'Réalisme (suite). Halogénés (M3) : le cerveau dessiné en forme simple est remplacé par les gyrus, le cervelet et le tronc cérébral réels de BodyParts3D, ajustés à l’intérieur du crâne. Échographie (M6) : les muscles du cou (scalènes antérieur et moyen, sterno-cléido-mastoïdien, omo-hyoïdien) sont ajoutés en 3D et dans l’image ; le plexus apparaît entre les scalènes antérieur et moyen. Un muscle épais projetait une bande sombre jusqu’à la plèvre, absente des vraies images une fois le gain réglé : son atténuation est ramenée près de celle des tissus mous. Les étiquettes de l’image ne se chevauchent plus. Accueil : l’image de la salle des gestes est refaite.',

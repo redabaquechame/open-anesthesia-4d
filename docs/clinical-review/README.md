@@ -1,6 +1,6 @@
 # Clinical review pack
 
-Generated 2026-12-05. One checklist per module; each takes about an hour.
+Generated 2026-12-06. One checklist per module; each takes about an hour.
 
 ## What the statuses mean
 
@@ -32,7 +32,7 @@ Generated 2026-12-05. One checklist per module; each takes about an hour.
 | [Cours — Fiches médicaments (RCP)](cours-medicaments.md) | 301 | 300 | 0 | 1 |
 | [Cours — Dose maximale d’anesthésiques locaux (poids et terrain)](cours-medicaments-al.md) | 7 | 7 | 0 | 0 |
 | [Cours — Études marocaines utilisées dans l’enseignement](cours-etudes-maroc.md) | 8 | 8 | 0 | 0 |
-| [Cours — Réanimation : gaz du sang, choc, sepsis, SDRA](cours-rea.md) | 55 | 55 | 0 | 0 |
+| [Cours — Réanimation : gaz du sang, choc, sepsis, SDRA](cours-rea.md) | 57 | 57 | 0 | 0 |
 | [Cours — Anesthésie selon le terrain et chez l’enfant](cours-terrain.md) | 52 | 52 | 0 | 0 |
 | [Cours — Évaluer et traiter la douleur](cours-douleur.md) | 61 | 61 | 0 | 0 |
 | [Cours — Pathologies médicales, infectieuses et chirurgicales](cours-pathologies.md) | 49 | 49 | 0 | 0 |
