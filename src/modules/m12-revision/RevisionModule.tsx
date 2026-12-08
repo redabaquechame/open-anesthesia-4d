@@ -1,6 +1,6 @@
 import { ISPITS_MODULES, ispitsModule, type IspitsId, type Semester } from '../../courses/curriculum';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, Clock, GraduationCap, RotateCcw, Timer, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardList, Clock, GraduationCap, RotateCcw, Timer, XCircle } from 'lucide-react';
 import type { LocaleCode } from '../../standards/clinicalStandards';
 import { AUDIENCE_LABEL, QUESTIONS, TOPIC_LABEL, type Audience, type Question, type Topic } from '../../revision/questionBank';
 import {
@@ -19,6 +19,7 @@ import {
   type LogEntry,
 } from '../../revision/scheduler';
 import { BTN, BTN_OFF, BTN_ON, JALON_TITLE, PANE, QuestionCard } from '../../revision/QuestionCard';
+import { Epreuves } from '../../revision/formats/Epreuves';
 
 const CONCOURS_LENGTH = 20;
 const CONCOURS_SECONDS = 90;
@@ -27,6 +28,7 @@ const NEW_PER_DAY = 10;
 type AudienceFilter = Audience | 'all';
 type Screen =
   | { kind: 'home' }
+  | { kind: 'epreuves' }
   | { kind: 'session'; mode: LogEntry['mode']; title: string; queue: Question[]; index: number; results: boolean[] }
   | { kind: 'concours'; title: string; pool: Question[]; st: ConcoursState; current: Question | null; answers: { q: Question; ok: boolean; picked: string | null }[] }
   | { kind: 'done'; mode: LogEntry['mode']; title?: string; results: boolean[]; review?: { q: Question; ok: boolean; picked: string | null }[]; level?: number };
@@ -273,6 +275,18 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
               </div>
             </div>
 
+            <div className={`${PANE} p-4 flex flex-wrap items-center justify-between gap-3`}>
+              <div className="space-y-1 min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-white inline-flex items-center gap-1.5"><ClipboardList className="w-4 h-4" /> Formats d’examen</h3>
+                <p className="text-xs text-slate-400">
+                  QRM, QROC, dossiers progressifs, vrai/faux de l’EDAIC, remise en ordre et rédaction du résidanat, notés selon les textes officiels.
+                </p>
+              </div>
+              <button type="button" onClick={() => setScreen({ kind: 'epreuves' })} className={`${BTN} ${BTN_ON}`}>
+                S’entraîner
+              </button>
+            </div>
+
             <div className="text-xs text-slate-500 space-y-1">
               <p>
                 Statut : aucune question n’a encore été relue par deux anesthésistes nommés (« non relue »). Le concours blanc
@@ -284,6 +298,8 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
             </div>
           </>
         )}
+
+        {screen.kind === 'epreuves' && <Epreuves onExit={() => setScreen({ kind: 'home' })} />}
 
         {screen.kind === 'session' && (
           <>
