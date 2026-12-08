@@ -24,6 +24,7 @@ every push to `main`.
 - `src/standards/` — gas colour standards, agents, checklists, UI glossary (`fr-FR`, `fr-CA`, `en-INT`, `ar-MA`), `claimRegistry.ts`, `claimFr.ts`, `allClaims.ts`, `courseClaims/`.
 - `src/evidence/evidenceRegistry.ts` — sources shown in the Evidence drawer.
 - `src/benchmarks/suite.ts` — benchmark harness comparing M1/M3/M4/M5/M8 against published literature and reference models.
+- `src/revision/formats/` — exam formats (QRM, QROC, EDAIC true/false, ordering, progressive cases, FMPC résidanat essay) with official scoring (`sources.ts` cites each rule). `src/revision/flaws.ts` + `flawBaseline.ts`: item-writing flaw scan; the baseline may only shrink.
 - `src/utils/lmsAndDebrief.ts` — printable debrief card (Blob URL with CSP) and offline xAPI queue in IndexedDB.
 
 ## Clinical content & licensing rules
