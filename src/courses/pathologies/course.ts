@@ -176,7 +176,7 @@ export const PATHOLOGIES_COURSE: Course = {
           { text: 'Ritonavir (RCP européen) : le midazolam oral est contre-indiqué, par risque de sédation extrême et de dépression respiratoire. Le midazolam IV est possible avec précaution : en réanimation ou structure équivalente, surveillance étroite, dose adaptée si plus d’une dose. Avec d’autres inhibiteurs de protéase, ses taux ont été multipliés par 3 à 4.', claimIds: ['pa-ema-ritonavir-midazolam'] },
         ],
         preuves: [
-          { text: 'Gestes non dentaires (ESC 2023) : aucune preuve convaincante ne relie la bactériémie de ces gestes à l’endocardite. Le groupe de travail ne formule plus de recommandation de classe III (contre) ; l’asepsie du geste doit être assurée.', claimIds: ['pa-esc-ie-dental'] },
+          { text: 'Gestes non dentaires (ESC 2023) : aucune preuve convaincante ne relie la bactériémie de ces gestes à l’endocardite. Le groupe de travail ne formule plus de recommandation de classe III (contre) ; l’asepsie du geste doit être assurée. Chez le patient à haut risque seulement, une antibioprophylaxie systémique peut être envisagée avant un geste invasif respiratoire, digestif, génito-urinaire, cutané ou musculo-squelettique (classe IIb, niveau C).', claimIds: ['pa-esc-ie-dental'] },
           { text: 'Ces repères sont européens (ESC) et américains (CDC) ; aucun texte marocain ou français équivalent n’a été ouvert pour ce cours. Le protocole d’hygiène du service et la qualité de l’air du bloc restent à vérifier sur place.', claimIds: ['pa-esc-ie-regimen', 'pa-cdc-tb-filter-mask'], derived: true },
         ],
       },

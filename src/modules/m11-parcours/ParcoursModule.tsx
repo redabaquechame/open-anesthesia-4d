@@ -432,7 +432,7 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
               <Search className="w-3.5 h-3.5 text-slate-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher (titre, société, dose, mot-clé)…" className="bg-transparent outline-none flex-1 text-slate-200" />
             </label>
-            <select value={libRegion} onChange={(e) => setLibRegion(e.target.value)} className="bg-slate-900 border border-slate-700 rounded px-1.5 py-1">
+            <select aria-label="Région" value={libRegion} onChange={(e) => setLibRegion(e.target.value)} className="bg-slate-900 border border-slate-700 rounded px-1.5 py-1">
               <option value="all">Toutes les régions</option>
               <option value="ma">Maroc</option>
               <option value="fr">France</option>
@@ -443,7 +443,7 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
               <option value="us">États-Unis</option>
               <option value="sn">Sénégal</option>
             </select>
-            <select value={kind} onChange={(e) => setKind(e.target.value as ResourceKind | 'all')} className="bg-slate-900 border border-slate-700 rounded px-1.5 py-1">
+            <select aria-label="Type de document" value={kind} onChange={(e) => setKind(e.target.value as ResourceKind | 'all')} className="bg-slate-900 border border-slate-700 rounded px-1.5 py-1">
               <option value="all">Tous les types</option>
               {(['programme', 'texte officiel', 'recommandation', 'protocole', 'examen', 'norme', 'jeu de données', 'logiciel libre'] as ResourceKind[]).map((k) => (
                 <option key={k} value={k}>
@@ -451,7 +451,7 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
                 </option>
               ))}
             </select>
-            <select value={domain} onChange={(e) => setDomain(e.target.value)} className="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 max-w-[220px]">
+            <select aria-label="Domaine" value={domain} onChange={(e) => setDomain(e.target.value)} className="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 max-w-[220px]">
               <option value="all">Tous les domaines</option>
               {DOMAINS.map((d) => (
                 <option key={d.id} value={d.id}>

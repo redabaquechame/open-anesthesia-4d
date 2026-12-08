@@ -14,9 +14,36 @@ const CHECK_EVERY_MS = 60 * 60 * 1000;
 const MIN_RESUME_GAP_MS = 60 * 1000;
 /** « Plus tard » only snoozes: a correction may fix a dose, so the toast comes back until it is installed. */
 const SNOOZE_MS = 30 * 60 * 1000;
+/**
+ * A version found within this window after opening the app is installed at once: nothing has been
+ * typed or simulated yet, so nobody keeps reading an old copy just because they did not tap the toast.
+ */
+const AUTO_APPLY_WINDOW_MS = 15 * 1000;
+/** If the page has not reloaded this long after « Actualiser », reload it ourselves. */
+const RELOAD_FALLBACK_MS = 4 * 1000;
+
+/**
+ * workbox-window reloads only on a `controlling` event flagged `isUpdate`; a version that was already
+ * waiting from an earlier visit takes control without that flag, and the old screen stayed. Reload on
+ * any controller change once an update was asked for, and as a last resort after a short delay.
+ */
+let reloading = false;
+function reloadOnce() {
+  if (reloading) return;
+  reloading = true;
+  window.location.reload();
+}
+function applyUpdate(update: (reload?: boolean) => Promise<void>) {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', reloadOnce, { once: true });
+  }
+  void update(true);
+  window.setTimeout(reloadOnce, RELOAD_FALLBACK_MS);
+}
 
 export function UpdateToast({ fr }: { fr: boolean }) {
   const [snoozed, setSnoozed] = useState(false);
+  const [mountedAt] = useState(() => Date.now());
   const regRef = useRef<ServiceWorkerRegistration | null>(null);
   const lastCheckRef = useRef(0);
 
@@ -57,6 +84,10 @@ export function UpdateToast({ fr }: { fr: boolean }) {
     },
   });
 
+  useEffect(() => {
+    if (needRefresh && Date.now() - mountedAt < AUTO_APPLY_WINDOW_MS) applyUpdate(updateServiceWorker);
+  }, [needRefresh, mountedAt, updateServiceWorker]);
+
   if (!needRefresh || snoozed) return null;
   return (
     <div
@@ -68,7 +99,7 @@ export function UpdateToast({ fr }: { fr: boolean }) {
       <span className="flex-1">{fr ? 'Nouvelle version prête : elle peut corriger une dose ou un texte' : 'New version ready: it may correct a dose or a text'}</span>
       <button
         type="button"
-        onClick={() => void updateServiceWorker(true)}
+        onClick={() => applyUpdate(updateServiceWorker)}
         className="h-8 px-3 rounded bg-slate-100 text-oa-canvas font-semibold hover:bg-white cursor-pointer"
       >
         {fr ? 'Actualiser' : 'Reload'}
