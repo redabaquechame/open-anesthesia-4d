@@ -496,12 +496,11 @@ export default function App() {
           <button
             onClick={() => { setShowSearch(true); setShowModMenu(false); setShowSettings(false); }}
             className="shrink-0 h-8 px-2.5 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
-            aria-label="Chercher (Ctrl + K)"
             title="Chercher (Ctrl + K)"
           >
             <Search className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Chercher</span>
-            <kbd className="hidden lg:inline text-xs text-slate-500 font-mono">Ctrl K</kbd>
+            <kbd aria-hidden="true" className="hidden lg:inline text-xs text-slate-500 font-mono">Ctrl K</kbd>
           </button>
 
           <button
@@ -843,6 +842,7 @@ export default function App() {
                 <div>
                   <label className="text-xs text-slate-400 block mb-1">{L('Source d’O₂', 'O₂ supply')}</label>
                   <select
+                    aria-label={L('Source d’O₂', 'O₂ supply')}
                     value={params.o2Source}
                     onChange={(e) => setParams((p) => ({ ...p, o2Source: e.target.value as 'pipeline' | 'concentrator' }))}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs"
@@ -854,6 +854,7 @@ export default function App() {
                 <div>
                   <label className="text-xs text-slate-400 block mb-1">{L('Évaporateur (ISO 5360)', 'Vaporizer (ISO 5360)')}</label>
                   <select
+                    aria-label={L('Évaporateur (ISO 5360)', 'Vaporizer (ISO 5360)')}
                     value={agent}
                     onChange={(e) => {
                       const next = e.target.value as VolatileAgentId;

@@ -928,6 +928,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
           </div>
 
           <select
+            aria-label={L('Patient virtuel', 'Virtual patient')}
             value={avatarIdx}
             onChange={(e) => {
               setAvatarIdx(Number(e.target.value));

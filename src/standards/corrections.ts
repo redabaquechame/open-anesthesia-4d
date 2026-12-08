@@ -15,6 +15,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 export const CORRECTIONS: Correction[] = [
   {
     date: '2026-12-08',
+    modules: ['M14', 'M12'],
+    what: 'Relecture à l’aveugle de 30 affirmations tirées au hasard : 28 exactes, une incomplète. Endocardite (ESC 2023) : il manquait la recommandation de classe IIb, niveau C : chez le patient à haut risque, une antibioprophylaxie systémique peut être envisagée avant un geste invasif respiratoire, digestif, génito-urinaire, cutané ou musculo-squelettique ; elle est ajoutée au cours et à la source, relue sur le PDF publié. Transfusion en réanimation (ESICM 2020) : la force de chaque recommandation est maintenant écrite ; seuls 7 g/dL en réanimation générale, 7,5 g/dL après chirurgie cardiaque et l’absence de plaquettes au-dessus de 100 × 10⁹/L sont des recommandations fortes ; le sepsis, le sevrage, le syndrome coronarien aigu, les plaquettes sous 10 × 10⁹/L et le plasma sont des suggestions conditionnelles (texte intégral relu). Après une mise à jour, l’application installe la nouvelle version dès l’ouverture, et le bouton « Actualiser » recharge la page à coup sûr.',
+  },
+  {
+    date: '2026-12-08',
     modules: ['M1_M2', 'M14'],
     what: 'Appareil d’anesthésie (M1) : la machine en 3D est retirée, elle n’aidait pas à comprendre. À sa place, un schéma animé par la simulation montre le soufflet (ou le piston), les deux valves et le ballon : à la déconnexion, le soufflet ascendant s’affaisse et le soufflet descendant continue de bouger. Le mode « ECOS à l’aveugle » masque le nom de la panne au lieu d’un capot opaque. Les tâches des cours disent « appareil simulé » au lieu de « machine 3D ».',
   },
