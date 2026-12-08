@@ -59,7 +59,7 @@ export const PATHOLOGIES_ITEMS: Q[] = [
     answer: 0, why: 'GOLD 2026 : infections pulmonaires, atélectasies et/ou majoration de l’obstruction, qui peuvent toutes mener à l’insuffisance respiratoire aiguë.' },
   { id: 'q-pa-gold-technique', claimIds: ['pa-gold-site-technique'], topic: 'patho-med', audience: IM, level: 2,
     stem: 'BPCO sévère, chirurgie de hanche. Selon GOLD 2026, la plupart des travaux trouvent un risque pulmonaire plus faible avec :',
-    options: ['La rachianesthésie ou la péridurale', 'L’anesthésie générale avec intubation', 'L’anesthésie générale au masque laryngé', 'Aucune différence n’a jamais été décrite'],
+    options: ['La rachianesthésie ou la péridurale', 'L’anesthésie générale avec intubation', 'L’anesthésie générale au masque laryngé', 'Aucune technique : le risque est le même'],
     answer: 0, why: 'GOLD 2026 : la plupart des études concluent à un risque plus faible avec l’anesthésie péridurale ou rachidienne qu’avec l’anesthésie générale, sans unanimité.' },
   { id: 'q-pa-gold-exacerb', claimIds: ['pa-gold-optimise'], topic: 'patho-med', audience: IM, level: 2,
     stem: 'BPCO programmé pour une lobectomie. À la visite, expectoration purulente et dyspnée majorée depuis 4 jours. Selon GOLD 2026 :',
