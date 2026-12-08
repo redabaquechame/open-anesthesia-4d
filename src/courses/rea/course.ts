@@ -430,6 +430,7 @@ export const REA_COURSE: Course = {
         claimIds: ['rea-ma-scorpion-icu', 'rea-ma-scorpion-children'],
       },
       exercises: ['reaScorpDobu'],
+      task: { module: 'M9', text: 'Dans la salle de crise, jouez « Piqûre de scorpion grave de l’enfant (classe III) » : un garçon de 20 kg en œdème pulmonaire. Classez-le, ventilez, lancez la dobutamine à la bonne dose et gardez le remplissage prudent ; le débriefing compare vos gestes à l’affiche du CAPM.' },
       mastery: ['q-tox-scorp-class', 'q-tox-scorp-grav', 'q-tox-scorp-dobu', 'q-tox-scorp-child', 'q-tox-snake-dont', 'q-tox-snake-av', 'q-tox-tcts'],
       reflect: ['Votre hôpital dispose-t-il d’antivenin, où est-il stocké et qui le délivre la nuit ?', 'Combien de temps faut-il pour transférer un enfant piqué de votre province vers la réanimation pédiatrique la plus proche ?'],
     },

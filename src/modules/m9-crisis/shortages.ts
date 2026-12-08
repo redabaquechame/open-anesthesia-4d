@@ -160,4 +160,13 @@ export const SHORTAGES: Record<string, Shortage[]> = {
       steps: ['betamethasone'],
     },
   ],
+  scorpion: [
+    {
+      item: 'Seringue autopulseuse pour la dobutamine',
+      facts: [{ claim: 'm9-ma-scorpion-transfer' }],
+      instead:
+        'L’affiche du CAPM prévoit elle-même la dobutamine diluée au goutte-à-goutte, à une dose de départ plus basse, pour le transfert : comptez les gouttes, surveillez la PA, la FC et la diurèse, et passez à la seringue dès l’arrivée en réanimation. Oxygène, surveillance et remplissage prudent restent.',
+      steps: ['oxygen', 'monitor', 'fluids'],
+    },
+  ],
 };

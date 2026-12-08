@@ -132,6 +132,12 @@ export const EVIDENCE_FR: Record<string, EvidenceFr> = {
       'Maroc : sulfate de magnésium 4,5 g en 20 à 30 min, nifédipine 10 mg ou nicardipine 1 à 6 mg/h, PAD 90 à 100 mmHg, bétaméthasone si < 34 à 36 SA, naissance dans les 12 h après une éclampsie. France : labétalol IV en 1re intention, objectif < 160/110 mmHg, magnésium d’emblée en cas d’éclampsie, stabiliser avant de décider de la naissance.',
     clinicalTakeaway: 'Protéger les voies aériennes, charger en magnésium, baisser lentement la pression, puis organiser la naissance.',
   },
+  'ma-capm-scorpion': {
+    title: 'Piqûre de scorpion : affiche du centre antipoison marocain (CAPM, 2013) et série de la réanimation pédiatrique de Marrakech',
+    keyFinding:
+      'Classes I à III ; signes de gravité : âge ≤ 15 ans, fièvre > 39 °C, hypersudation, vomissements, priapisme ; classe III en réanimation : dobutamine 7 µg/kg/min jusqu’à 20, remplissage prudent de 5 mL/kg en 30 min chez l’enfant, ventilation, diazépam 0,5 mg/kg en intrarectal (10 mg au plus). Marrakech : diarrhée, marbrures, détresse respiratoire et Glasgow de 3 à 9 liés au décès.',
+    clinicalTakeaway: 'Un seul signe de gravité envoie l’enfant en réanimation ; là, dobutamine et ventilation, avec un remplissage limité.',
+  },
   'brodsky-dlt-depth': {
     title: 'Profondeur d’insertion des sondes à double lumière gauches',
     keyFinding:

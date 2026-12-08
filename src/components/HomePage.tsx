@@ -282,7 +282,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
             )}
             {crisisRows.length > 0 && (
               <div className="mt-4">
-                <h3 className="text-sm font-semibold text-slate-200">Crises du bloc : {crisisRows.length} scénario(s) joué(s) sur 8</h3>
+                <h3 className="text-sm font-semibold text-slate-200">Crises du bloc : {crisisRows.length} scénario(s) joué(s) sur 9</h3>
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {crisisRows.map(([id, r], i) => (
                     <li key={id}>

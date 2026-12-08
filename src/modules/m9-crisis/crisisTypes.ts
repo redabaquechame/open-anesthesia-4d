@@ -118,6 +118,8 @@ export interface CrisisProtocol {
   stem: Txt;
   /** Patient weight stated in the stem; the weight control starts here. */
   caseWeightKg: number;
+  /** Limits of the weight control and the label beside it. Default: adult doses, 40 to 150 kg. */
+  weightRange?: { min: number; max: number; label: Txt };
   /** Signs the guideline lists for recognising the crisis. */
   recognition: Txt[];
   actions: CrisisAction[];

@@ -232,6 +232,16 @@ export const EVIDENCE_REGISTRY: EvidenceEntry[] = [
     sourceUrl: 'https://sfar.org/download/rfe-prise-en-charge-de-la-patiente-avec-une-pre-eclampsie-severe-2/',
   },
   {
+    id: 'ma-capm-scorpion',
+    moduleIds: ['M9', 'M14'],
+    title: 'Scorpion sting: Moroccan poison centre (CAPM) poster 2013 and the Marrakech paediatric ICU series',
+    keyFinding:
+      'Classes I to III; severity signs age ≤ 15 years, fever > 39 °C, sweating, vomiting, priapism; class III in the ICU: dobutamine 7 µg/kg/min up to 20, cautious saline 5 mL/kg over 30 min in a child, ventilation, diazepam 0.5 mg/kg rectal (max 10 mg). Marrakech: diarrhoea, mottling, respiratory distress and GCS 3-9 linked to death.',
+    clinicalTakeaway: 'Any severity sign sends the child to the ICU; there, dobutamine and ventilation, with fluids kept small.',
+    sourceCitation: 'Centre Anti Poison et de Pharmacovigilance du Maroc. Conduite à tenir devant une piqûre de scorpion, CAPM/PES/CAT/1/2013. Rebahi H et al. Pediatr Int 2022;64:e14687.',
+    sourceUrl: 'https://www.capm-sante.ma/uploads/documents/20.pdf',
+  },
+  {
     id: 'brodsky-dlt-depth',
     moduleIds: ['M8'],
     title: 'Depth of placement of left double-lumen tubes',

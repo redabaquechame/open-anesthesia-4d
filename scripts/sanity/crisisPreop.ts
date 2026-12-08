@@ -70,8 +70,13 @@ export function runCrisisPreopChecks(check: Check) {
     );
   }
 
-  // The home page « Votre entraînement » says « sur 8 »: keep it in step with the crisis list.
-  check('M9: 8 crisis scenarios (HomePage « sur 8 » text)', CRISES.length === 8, `${CRISES.length}`);
+  // The home page « Votre entraînement » says « sur 9 »: keep it in step with the crisis list.
+  check('M9: 9 crisis scenarios (HomePage « sur 9 » text)', CRISES.length === 9, `${CRISES.length}`);
+  // The weight control must reach the case weight (the child scorpion case is 20 kg; adult scenarios 40-150 kg).
+  for (const p of CRISES) {
+    const r = p.weightRange ?? { min: 40, max: 150 };
+    check(`M9 ${p.id}: case weight inside the weight control`, p.caseWeightKg >= r.min && p.caseWeightKg <= r.max, `${p.caseWeightKg} kg in ${r.min}-${r.max}`);
+  }
   for (const p of CRISES) {
     const shown = protocolStages(p).flatMap((s) => s.actions.map((a) => a.id));
     const once = shown.length === p.actions.length && new Set(shown).size === p.actions.length;
