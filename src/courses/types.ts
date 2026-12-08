@@ -36,7 +36,7 @@ export interface Lesson {
   exercises: string[];
   lab?: LabId;
   /** A task to do in a simulator room. */
-  task?: { module: AppModuleId; text: string };
+  task?: { module: AppModuleId; text: string; /** An item inside the room (e.g. « box » in the room of errors). */ item?: string };
   /** Final test: question ids of the revision bank. */
   mastery: string[];
   reflect: string[];
