@@ -218,7 +218,7 @@ export const AIRWAY_COURSE: Course = {
         claimIds: ['aw-aoa-capnography-gold-standard', 'aw-puma-default-tube-removal', 'aw-puma-low-co2-cardiac-arrest', 'aw-nap4-obesity-capnography'],
       },
       exercises: [],
-      task: { module: 'M1_M2', text: 'Sur la machine 3D, observez le capnogramme d’une intubation correcte puis celui d’un circuit déconnecté : comment les distinguez-vous d’une intubation œsophagienne ?' },
+      task: { module: 'M1_M2', text: 'Sur l’appareil simulé, observez le capnogramme d’une intubation correcte puis celui d’un circuit déconnecté : comment les distinguez-vous d’une intubation œsophagienne ?' },
       mastery: ['q-aw-conf-criteria', 'q-aw-conf-default', 'q-aw-conf-exam', 'q-aw-conf-flat', 'q-aw-conf-arrest', 'q-aw-conf-nap4'],
       reflect: ['Votre bloc dispose-t-il de la capnographie avec courbe partout, y compris aux urgences et en réanimation ?', 'Qui décide de retirer la sonde en cas de doute ?'],
     },

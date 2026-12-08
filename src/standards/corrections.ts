@@ -15,6 +15,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 export const CORRECTIONS: Correction[] = [
   {
     date: '2026-12-08',
+    modules: ['M1_M2', 'M14'],
+    what: 'Appareil d’anesthésie (M1) : la machine en 3D est retirée, elle n’aidait pas à comprendre. À sa place, un schéma animé par la simulation montre le soufflet (ou le piston), les deux valves et le ballon : à la déconnexion, le soufflet ascendant s’affaisse et le soufflet descendant continue de bouger. Le mode « ECOS à l’aveugle » masque le nom de la panne au lieu d’un capot opaque. Les tâches des cours disent « appareil simulé » au lieu de « machine 3D ».',
+  },
+  {
+    date: '2026-12-08',
     modules: ['M14', 'M13', 'M12'],
     what: 'Nouveau cours « Soins infirmiers en réanimation » (ISPITS IAR24 et IAR27), cinq leçons : préparer le box (livret de la réanimation de l’Hôpital Militaire Avicenne de Marrakech, fiche SRLF n°2, chariot d’urgence HAS 2026 et SFAR 2004, alarmes ANSM 2019), aspiration endotrachéale (SRLF n°4, AARC 2022, SFAR-SRLF 2017), trachéotomie (SKR/SRLF 2026, SRLF/SFAR 2018, ICS 2020, algorithme d’urgence du NTSP), drains thoraciques (recommandations françaises 2023, BTS 2023) et relais de catécholamines (SRLF n°8, dilutions du livret de Marrakech, étiquetage SFAR/SFPC 2016 et OMéDIT 2019, deux études sur le relais). Le « maximum 400 mmHg » d’aspiration d’une thèse marocaine est montré en « attention » et non enseigné : il double la limite adulte de l’AARC 2022. Aucune limite d’alarme chiffrée n’est donnée. Chambre des erreurs : nouvelle salle « Box de réanimation » (16 contrôles, 9 vitaux). 36 questions et 5 exercices de calcul.',
   },

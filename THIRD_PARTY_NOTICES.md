@@ -64,5 +64,5 @@ attribution in `src/standards/claimRegistry.ts` and `src/evidence/evidenceRegist
 - **Record a dataset's licence when it is added.** A future dataset (for example VitalDB clips) gets an entry
   here, with its licence, on the day it is added, not before.
 - **No logos or brand styling.** 3D models of equipment carry no manufacturer logo, brand marking, colour
-  scheme or decorative styling. The M1 machine follows the published layout and dimensions of one machine used
-  in Moroccan public hospitals (Mindray WATO EX-65 operator's manual), drawn plainly and credited in the code.
+  scheme or decorative styling. Since 8 December 2026 the M1 room shows no 3D machine: its moving parts
+  (bellows, valves, bag) are a flat schematic driven by the simulation.

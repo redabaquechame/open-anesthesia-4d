@@ -9,7 +9,6 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
-  Layers,
   Pause,
   Play,
   Presentation,
@@ -41,8 +40,8 @@ import type {
 } from './physics/circuitLungKernel';
 import type { WorkerOutMessage } from './physics/physicsWorker';
 // Loaded on demand with the M1 screen, so three.js is not part of the first page load (phone budget).
-import type { WorkstationScene } from './modules/m1-workstation/WorkstationScene';
 import { BedsideMonitorCanvas } from './components/BedsideMonitorCanvas';
+import { MachineStateStrip } from './components/MachineStateStrip';
 import { ModuleRouter } from './modules/ModuleRouter';
 import { CurriculumDrawer } from './components/CurriculumDrawer';
 import { BETA_NOTICE, ReviewDrawer } from './components/ReviewPanel';
@@ -200,10 +199,6 @@ export default function App() {
   const [gasStandard, setGasStandard] = useState<GasStandardId>('ISO_EU_AF');
   const [agent, setAgent] = useState<VolatileAgentId>('sevoflurane');
   const [cogMode, setCogMode] = useState<CognitiveMode>('sandbox');
-  const [xrayOpacity, setXrayOpacity] = useState<number>(0.75);
-  // DESIGN.md §1.5: 3D labels start off; one toggle in the viewport turns them on.
-  const [showLabels3d, setShowLabels3d] = useState(false);
-  const [screenView, setScreenView] = useState(false);
   const [slowMo, setSlowMo] = useState<boolean>(false);
   const [paused, setPaused] = useState<boolean>(false);
   const [showEqZones, setShowEqZones] = useState<boolean>(true);
@@ -217,7 +212,6 @@ export default function App() {
   });
 
   const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
-  const [gpuBadge, setGpuBadge] = useState<string>('Chargement de la 3D…');
   const [mysteryFaultName, setMysteryFaultName] = useState<string | null>(null);
   const [mysteryRevealed, setMysteryRevealed] = useState<boolean>(false);
 
@@ -239,8 +233,6 @@ export default function App() {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [shareUrl, setShareUrl] = useState<string>('');
 
-  const viewportRef = useRef<HTMLDivElement | null>(null);
-  const sceneRef = useRef<WorkstationScene | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const paramsRef = useRef<MachineAndPatientParams>(params);
   paramsRef.current = params;
@@ -319,7 +311,6 @@ export default function App() {
     worker.onmessage = (e: MessageEvent<WorkerOutMessage>) => {
       if (e.data.type === 'SNAPSHOT') {
         setSnapshot(e.data.snapshot);
-        sceneRef.current?.pushSimulationState(e.data.snapshot, paramsRef.current);
       }
     };
 
@@ -332,7 +323,6 @@ export default function App() {
   // Push param / speed / pause updates to Worker
   useEffect(() => {
     workerRef.current?.postMessage({ type: 'UPDATE_PARAMS', params });
-    sceneRef.current?.setDriveType(params.driveType);
   }, [params]);
 
   useEffect(() => {
@@ -343,70 +333,11 @@ export default function App() {
     workerRef.current?.postMessage({ type: 'SET_PAUSED', paused: paused || !isM1 || pageHidden });
   }, [paused, isM1, pageHidden]);
 
-  // Boot Three.js 4D Workstation Scene when M1_M2 is active
-  useEffect(() => {
-    if (activeModule !== 'M1_M2' || !viewportRef.current) return;
-    let ws: WorkstationScene | null = null;
-    let cancelled = false;
-    void import('./modules/m1-workstation/WorkstationScene').catch(() => {
-      setGpuBadge('3D non chargée : vérifiez la connexion puis rechargez');
-      return null;
-    }).then((mod) => {
-      if (!mod) return;
-      const Scene = mod.WorkstationScene;
-      if (cancelled || !viewportRef.current) return;
-      const scene = new Scene(viewportRef.current);
-      ws = scene;
-      sceneRef.current = scene;
-      scene.init(gasStandard, agent, paramsRef.current.driveType).then((info) => {
-        if (!info) return; // scene was disposed while the renderer was booting
-        setGpuBadge(`${info.backend.toUpperCase()} • ${info.tier}`);
-        scene.setXrayLevel(xrayOpacity);
-        scene.setLanguage(locale !== 'en-INT');
-        scene.setLabelsVisible(showLabels3d);
-        scene.setBlindMode(cogMode === 'blind_crisis' && !mysteryRevealed);
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      ws?.dispose();
-      sceneRef.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeModule]);
-
-  useEffect(() => {
-    sceneRef.current?.setGasStandard(gasStandard);
-  }, [gasStandard]);
-
-  useEffect(() => {
-    sceneRef.current?.setVolatileAgent(agent);
-  }, [agent]);
-
-  useEffect(() => {
-    sceneRef.current?.setXrayLevel(xrayOpacity);
-  }, [xrayOpacity]);
-
-  useEffect(() => {
-    sceneRef.current?.setLanguage(locale !== 'en-INT');
-  }, [locale]);
-
-  useEffect(() => {
-    sceneRef.current?.setLabelsVisible(showLabels3d);
-  }, [showLabels3d]);
-
-  // Blind OSCE: the machine screen must not name the cause either (same rule as the 2D monitor).
-  useEffect(() => {
-    sceneRef.current?.setBlindMode(cogMode === 'blind_crisis' && !mysteryRevealed);
-  }, [cogMode, mysteryRevealed]);
-
   const handleReset = () => {
     setParams(DEFAULT_PARAMS);
     setMysteryFaultName(null);
     setMysteryRevealed(false);
     setCogMode('sandbox');
-    setXrayOpacity(0.75);
     workerRef.current?.postMessage({ type: 'RESET' });
   };
 
@@ -424,15 +355,11 @@ export default function App() {
       faults: cleanFaults,
     }));
     setCogMode('blind_crisis');
-    setXrayOpacity(0.0); // Lock opaque workstation faceplate
     setMysteryFaultName(locale !== 'en-INT' ? chosen.fr : chosen.en);
     setMysteryRevealed(false);
   };
 
-  const revealMysteryXray = () => {
-    setMysteryRevealed(true);
-    setXrayOpacity(0.88);
-  };
+  const revealMystery = () => setMysteryRevealed(true);
 
   const openShareQr = async () => {
     const encoded = btoa(JSON.stringify(params));
@@ -664,7 +591,7 @@ export default function App() {
                     </button>
                   )}
                   <div className="h-px bg-oa-hairline my-0.5" />
-                  <div className="px-2 text-[10px] text-slate-500 font-mono">{isM1 ? gpuBadge : L('Gratuit • sans compte • hors ligne', 'Free • no account • offline')}</div>
+                  <div className="px-2 text-[10px] text-slate-500 font-mono">{L('Gratuit • sans compte • hors ligne', 'Free • no account • offline')}</div>
                 </div>
               </>
             )}
@@ -688,44 +615,12 @@ export default function App() {
         />
       ) : activeModule === 'M1_M2' ? (
         <main className="flex-1 lg:flex-none max-w-[1600px] w-full mx-auto p-3 pb-16 md:pb-3 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-3 lg:h-[calc(100dvh_-_106px)] lg:min-h-[640px]">
-          {/* LEFT / MAIN COLUMN (≈ 68 %, DESIGN.md §6): 3D view above, ventilator curves docked below.
-              On desktop both stay on screen together; the 3D view takes the height left over. */}
-          <section id="m1-view" className="lg:col-span-8 flex flex-col gap-3 lg:min-h-0 scroll-mt-2">
-            <div className="relative bg-oa-canvas border border-slate-800 rounded-xl overflow-hidden flex flex-col lg:flex-1 lg:min-h-0">
+          {/* LEFT / MAIN COLUMN (≈ 68 %, DESIGN.md §6): training mode, the machine's moving parts as a flat
+              schematic, then the ventilator curves. No 3D machine (owner's request, 8 Dec 2026). */}
+          <section id="m1-view" className="lg:col-span-8 flex flex-col gap-3 lg:min-h-0 lg:overflow-y-auto scroll-mt-2">
+            <div className="relative bg-oa-canvas border border-slate-800 rounded-xl overflow-hidden flex flex-col shrink-0">
               <div className="px-3 py-2 bg-oa-surface2/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
-                  <Layers className="w-4 h-4 text-cyan-400" />
-                  <span className="font-semibold text-slate-100">{t('xraySlider')}</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.02}
-                    value={xrayOpacity}
-                    disabled={cogMode === 'blind_crisis' && !mysteryRevealed}
-                    onChange={(e) => setXrayOpacity(parseFloat(e.target.value))}
-                    className="w-28 sm:w-40"
-                    aria-label={t('xraySlider')}
-                  />
-                  <span className="font-mono text-[11px] text-cyan-300 w-9">{Math.round(xrayOpacity * 100)}%</span>
-                  <label className="flex items-center gap-1 ml-2 text-slate-300 cursor-pointer">
-                    <input type="checkbox" checked={showLabels3d} onChange={(e) => setShowLabels3d(e.target.checked)} />
-                    {L('Légendes', 'Labels')}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (screenView) sceneRef.current?.showMachine();
-                      else sceneRef.current?.showScreen();
-                      setScreenView(!screenView);
-                    }}
-                    aria-pressed={screenView}
-                    className="ml-1 min-h-9 px-2.5 rounded border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 cursor-pointer"
-                  >
-                    {screenView ? L('Vue d’ensemble', 'Whole machine') : L('Voir l’écran', 'Show screen')}
-                  </button>
-                </div>
-
+                <span className="text-xs font-semibold text-slate-100">{L('Soufflet, valves et ballon', 'Bellows, valves and bag')}</span>
                 {/* Cognitive Mode Switcher */}
                 <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px]">
                   {(['guided', 'sandbox', 'blind_crisis'] as CognitiveMode[]).map((mode) => (
@@ -745,8 +640,9 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Three.js Canvas Mount */}
-              <div ref={viewportRef} className="w-full h-[42dvh] min-h-[260px] sm:h-[430px] lg:h-auto lg:flex-1 lg:min-h-[220px] relative touch-none" />
+              <div className="px-3 py-2">
+                <MachineStateStrip snapshot={snapshot} drive={params.driveType} />
+              </div>
 
               {/* Blind Crisis Overlay Banner */}
               {cogMode === 'blind_crisis' && (
@@ -755,18 +651,18 @@ export default function App() {
                     <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
                     {mysteryRevealed ? (
                       <span>
-                        <strong>{L('Diagnostic : ', 'Diagnosis: ')}</strong> {mysteryFaultName} — {L('repérez la pièce en surbrillance dans la vue 3D.', 'find the highlighted part in the 3D view.')}
+                        <strong>{L('Diagnostic : ', 'Diagnosis: ')}</strong> {mysteryFaultName} — {L('relisez les courbes et les alarmes avec ce diagnostic en tête.', 're-read the curves and alarms with this diagnosis in mind.')}
                       </span>
                     ) : (
                       <span>
-                        <strong>{L('Panne cachée active : ', 'Hidden fault active: ')}</strong>{L('capot verrouillé opaque. Faites le diagnostic à partir du mouvement du soufflet, de la courbe de pression et du capnogramme.', 'casing locked opaque. Diagnose from bellows motion, the pressure curve and the capnogram.')}
+                        <strong>{L('Panne cachée active : ', 'Hidden fault active: ')}</strong>{L('le nom de la panne est caché. Faites le diagnostic à partir du soufflet, des valves, de la courbe de pression et du capnogramme.', 'the fault name is hidden. Diagnose from the bellows, the valves, the pressure curve and the capnogram.')}
                       </span>
                     )}
                   </div>
                   <div className="flex gap-1.5">
                     {!mysteryRevealed && (
                       <button
-                        onClick={revealMysteryXray}
+                        onClick={revealMystery}
                         className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" /> {L('Révéler et débriefer', 'Reveal and debrief')}
@@ -785,9 +681,6 @@ export default function App() {
               {/* Safety Gas-Code Reminder Footer */}
               <div className="px-3 py-1.5 bg-oa-surface2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                 <span>{REGIONAL_GAS_STANDARDS[gasStandard].safetyBanner[locale]}</span>
-                <span className="font-mono text-[10px] text-cyan-400/90">
-                  {L('Glisser pour tourner • pincer ou molette pour zoomer • gaz : O₂ bleu | CO₂ rouge | halogéné couleur ISO 5360 | argon violet', 'Drag to orbit • pinch or scroll to zoom • gas: O₂ blue | CO₂ red | agent ISO 5360 colour | argon violet')}
-                </span>
               </div>
             </div>
 
@@ -1143,7 +1036,7 @@ export default function App() {
           </aside>
           <MobileDock
             items={[
-              { id: 'm1-view', label: L('Vue 3D', '3D view') },
+              { id: 'm1-view', label: L('Soufflet', 'Bellows') },
               { id: 'm1-curves', label: L('Courbes', 'Curves') },
               { id: 'm1-settings', label: L('Réglages', 'Settings') },
               { id: 'm1-faults', label: L('Pannes', 'Faults') },

@@ -172,11 +172,6 @@ export const CLINICAL_GLOSSARY: Record<string, Record<LocaleCode, string>> = {
     'fr-CA': 'Outil pédagogique seulement — pas un instrument médical. Ne pas utiliser pour les soins aux patients.',
     'en-INT': 'Educational simulator only — not a medical device. Do not use for patient care decisions.',
   },
-  xraySlider: {
-    'fr-FR': 'Rayons X (transparence)',
-    'fr-CA': 'Rayons X (transparence)',
-    'en-INT': 'X-Ray Peel-Away',
-  },
   aplValve: {
     'fr-FR': 'Valve APL',
     'fr-CA': 'Valve APL',
