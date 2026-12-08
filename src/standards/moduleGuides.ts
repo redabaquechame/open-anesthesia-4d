@@ -246,8 +246,8 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     group: 'or',
     title: { fr: 'Appareil d’anesthésie et ventilation', en: 'Anaesthesia machine and ventilation' },
     purpose: {
-      fr: 'Voir à l’intérieur d’un appareil d’anesthésie en fonctionnement : trajet des gaz, ventilateur, valves, absorbeur, et leur effet sur les courbes du patient.',
-      en: 'See inside a working anaesthesia machine: gas path, ventilator, valves, absorber, and their effect on the patient’s curves.',
+      fr: 'Faire fonctionner un appareil d’anesthésie simulé : régler les débits, l’évaporateur et le ventilateur, vérifier l’appareil, et lire l’effet des réglages et des pannes sur les courbes du patient.',
+      en: 'Run a simulated anaesthesia machine: set flows, vaporizer and ventilator, check the machine, and read how settings and faults change the patient’s curves.',
     },
     learn: [
       { fr: 'Suivre le gaz frais, le circuit filtre et l’évacuation', en: 'Follow fresh gas, the circle system and scavenging' },
@@ -256,14 +256,13 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       { fr: 'Faire la vérification de l’appareil (check-list SFAR, ASA 2008)', en: 'Perform the machine checkout (SFAR, ASA 2008 checklists)' },
     ],
     steps: [
-      { fr: 'Choisissez un ventilateur dans le panneau 1 et observez-le dans la vue 3D (glissez pour tourner, pincez pour zoomer).', en: 'Pick a ventilator in panel 1 and watch it in the 3D view (drag to rotate, pinch to zoom).' },
+      { fr: 'Choisissez un ventilateur dans le panneau 1 et regardez son soufflet (ou son piston), les deux valves et le ballon sur le schéma.', en: 'Pick a ventilator in panel 1 and watch its bellows (or piston), the two valves and the bag on the schematic.' },
       { fr: 'Réglez débits, évaporateur, PEP, résistance et compliance dans le panneau 2.', en: 'Set flows, vaporizer, PEEP, resistance and compliance in panel 2.' },
       { fr: 'Déclenchez une panne dans le panneau 3 et cherchez ses signes sur l’écran du ventilateur et le moniteur.', en: 'Trigger a fault in panel 3 and look for its signs on the ventilator screen and the monitor.' },
-      { fr: 'Utilisez le curseur « Rayons X » pour voir à travers le capot, et « Légendes » pour nommer les pièces.', en: 'Use the “X-ray” slider to see through the casing, and “Labels” to name the parts.' },
-      { fr: 'Mode « ECOS à l’aveugle » : une panne cachée, capot opaque ; faites le diagnostic avant de révéler.', en: '“Blind OSCE” mode: a hidden fault, opaque casing; make the diagnosis before revealing.' },
+      { fr: 'Mode « ECOS à l’aveugle » : une panne cachée, son nom masqué ; faites le diagnostic avant de révéler.', en: '“Blind OSCE” mode: a hidden fault, its name masked; make the diagnosis before revealing.' },
     ],
     watch: [
-      { fr: 'Couleur des gaz (rubans ou particules) : O₂ bleu, CO₂ rouge, halogéné à la couleur ISO 5360, argon violet.', en: 'Gas colours (ribbons or particles): O₂ blue, CO₂ red, agent in its ISO 5360 colour, argon violet.' },
+      { fr: 'À la déconnexion, le soufflet ascendant s’affaisse ; le soufflet descendant continue de bouger.', en: 'On disconnection the ascending bellows collapses; the descending bellows keeps moving.' },
       { fr: 'Les couleurs des gaz changent selon le pays : lisez toujours l’étiquette.', en: 'Gas colours differ by country: always read the label.' },
     ],
     teach: { fr: 'Mode projecteur et ECOS à l’aveugle pour un enseignement au tableau ; le QR partage le réglage exact avec la salle.', en: 'Projector mode and blind OSCE for chalk talks; the QR code shares the exact setup with the room.' },

@@ -95,7 +95,7 @@ export const DEROULEMENT_COURSE: Course = {
         claimIds: ['dr-aoa-minimum-monitoring-ga', 'dr-asa-basic-monitoring-2025', 'dr-aoa-quantitative-nmb', 'dr-wfsa-anaesthetist-presence-oximetry-nibp'],
       },
       exercises: [],
-      task: { module: 'M1_M2', text: 'Sur la machine 3D, retirez la ligne de prélèvement du capnographe puis déconnectez le circuit : quelles alarmes et quelles courbes vous le disent ?' },
+      task: { module: 'M1_M2', text: 'Sur l’appareil simulé, retirez la ligne de prélèvement du capnographe puis déconnectez le circuit : quelles alarmes et quelles courbes vous le disent ?' },
       mastery: ['q-dr-mon-minimum', 'q-dr-mon-nmb', 'q-dr-mon-nibp', 'q-dr-mon-capno', 'q-dr-mon-not-met', 'q-dr-mon-eeg', 'q-dr-mon-temp'],
       reflect: ['Quel monitorage manque le plus souvent dans votre bloc ?', 'Que faites-vous quand l’alarme sonore est coupée ?'],
     },

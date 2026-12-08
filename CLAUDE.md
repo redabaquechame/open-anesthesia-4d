@@ -17,10 +17,10 @@ every push to `main`.
 
 ## Layout
 - `src/physics/circuitLungKernel.ts` — M1/M2 circuit + lung physics. Pure TS, no DOM; runs in `physicsWorker.ts` at 50 Hz snapshots (200 Hz substeps).
-- `src/modules/m1-workstation/WorkstationScene.ts` — Three.js workstation laid out after the Mindray WATO EX-65 manual (no logos); reads snapshots, never computes physics.
+- `src/components/MachineStateStrip.tsx` — M1 flat schematic of the bellows or piston, the two valves and the bag; reads snapshots, never computes physics. No 3D machine in M1 (owner's request, 8 Dec 2026).
 - `src/components/BedsideMonitorCanvas.tsx` — 2D monitor (Paw / flow / capnogram).
 - `src/physics/volatileKineticsKernel.ts` (M3), `src/physics/aivocEegKernel.ts` (M4), `src/physics/cardiovascularKernel.ts` (M6).
-- `src/modules/` — all 15 modules (`m1-workstation` covering `M1_M2`, plus lazy-loaded `m3-volatile-eco` through `m16-drugs` via `src/modules/ModuleRouter.tsx` and `MODULES_META` in `App.tsx`). Each 3D/canvas module owns its renderer and must dispose it (plus listeners/`ResizeObserver`) on unmount.
+- `src/modules/` — all 15 modules (`M1_M2` lives in `App.tsx`, plus lazy-loaded `m3-volatile-eco` through `m16-drugs` via `src/modules/ModuleRouter.tsx` and `MODULES_META` in `App.tsx`). Each 3D/canvas module owns its renderer and must dispose it (plus listeners/`ResizeObserver`) on unmount.
 - `src/standards/` — gas colour standards, agents, checklists, UI glossary (`fr-FR`, `fr-CA`, `en-INT`, `ar-MA`), `claimRegistry.ts`, `claimFr.ts`, `allClaims.ts`, `courseClaims/`.
 - `src/evidence/evidenceRegistry.ts` — sources shown in the Evidence drawer.
 - `src/benchmarks/suite.ts` — benchmark harness comparing M1/M3/M4/M5/M8 against published literature and reference models.
@@ -28,7 +28,7 @@ every push to `main`.
 
 ## Clinical content & licensing rules
 - This is an educational simulator, not a medical device. Keep the disclaimer banner.
-- No logos, brand markings or manufacturer colour schemes on 3D equipment (`THIRD_PARTY_NOTICES.md §4`). The M1 machine follows the published layout and dimensions of the Mindray WATO EX-65 operator's manual (owner's request, PR 45), drawn plainly. Apache-2.0 (`LICENSE`/`NOTICE`) applies to project code only, while BodyParts3D (CC BY-SA 2.1 JP), fonts (SIL OFL 1.1), and cited clinical texts retain their own terms.
+- No logos, brand markings or manufacturer colour schemes on 3D equipment (`THIRD_PARTY_NOTICES.md §4`). M1 no longer shows a 3D machine (owner's request, 8 Dec 2026; the Mindray model of PR 45 was removed). Apache-2.0 (`LICENSE`/`NOTICE`) applies to project code only, while BodyParts3D (CC BY-SA 2.1 JP), fonts (SIL OFL 1.1), and cited clinical texts retain their own terms.
 - Every evidence entry needs a real source that was actually opened (PubMed PMID/DOI or the standard itself). Never attach an equation or claim to a paper that does not contain it; label derived formulas "Simulator model".
 - Values not yet checked against the primary text carry `unverified: true` or a `VERIFY` comment. Do not remove those markers without checking.
 - Every clinical number shown in the UI has an entry in `src/standards/claimRegistry.ts` / `allClaims.ts` (`sourced` / `from-memory` / `illustrative`). Change a status to `sourced` only after opening the source; then run `npm run review:docs`.

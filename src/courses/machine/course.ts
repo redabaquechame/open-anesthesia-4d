@@ -117,7 +117,7 @@ export const MACHINE_COURSE: Course = {
       },
       exercises: ['bellowsVt'],
       lab: 'find-fault',
-      task: { module: 'M1_M2', text: 'Sur la machine 3D, provoquez une déconnexion avec un soufflet ascendant puis descendant, et comparez ce que vous voyez et les alarmes.' },
+      task: { module: 'M1_M2', text: 'Sur l’appareil simulé, provoquez une déconnexion avec un soufflet ascendant puis descendant, et comparez ce que vous voyez et les alarmes.' },
       mastery: ['q-asc-disconnect', 'q-desc-hide', 'q-bellows-fgf', 'q-piston-nprv', 'q-concentrator'],
       reflect: ['Quel type de ventilateur utilisez-vous en stage ?', 'Quelle mesure regardez-vous en premier quand la pression chute ?'],
     },

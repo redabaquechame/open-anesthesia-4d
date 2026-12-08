@@ -229,7 +229,7 @@ export const VOLATILS_COURSE: Course = {
         claimIds: ['vol-n2o-dose-limits'],
       },
       exercises: ['volN2oShare'],
-      task: { module: 'M1_M2', text: 'Sur la machine 3D, réglez O₂ 2 L/min et N₂O 4 L/min : calculez la fraction d’O₂ du gaz frais, puis lisez la FiO₂ du circuit.' },
+      task: { module: 'M1_M2', text: 'Sur l’appareil simulé, réglez O₂ 2 L/min et N₂O 4 L/min : calculez la fraction d’O₂ du gaz frais, puis lisez la FiO₂ du circuit.' },
       mastery: ['q-vol-n2o-closed', 'q-vol-n2o-eye', 'q-vol-n2o-b12', 'q-vol-n2o-b12-risk', 'q-vol-n2o-limit', 'q-vol-n2o-conc', 'q-vol-n2o-ponv', 'q-vol-n2o-enigma', 'q-vol-rev-n2o'],
       reflect: ['Comment votre service vérifie-t-il la vitamine B12 avant un protoxyde répété ?', 'Quel est votre protocole en cas de pneumothorax suspecté sous protoxyde ?'],
     },

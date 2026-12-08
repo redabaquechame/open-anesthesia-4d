@@ -263,7 +263,7 @@ export const CRISES_COURSE: Course = {
         claimIds: ['cr-qrh-3-4-bronchospasm-steps'],
       },
       exercises: [],
-      task: { module: 'M1_M2', text: 'Sur la machine 3D, montez la résistance puis jouez l’hétérogénéité du bronchospasme : quelles courbes changent, et laquelle vous alerte en premier ?' },
+      task: { module: 'M1_M2', text: 'Sur l’appareil simulé, montez la résistance puis jouez l’hétérogénéité du bronchospasme : quelles courbes changent, et laquelle vous alerte en premier ?' },
       mastery: ['q-cr-bro-signs', 'q-cr-bro-differential', 'q-cr-hyp-first', 'q-cr-bro-silent', 'q-cr-hyp-causes', 'q-cr-hyp-units'],
       reflect: ['Quel vasopresseur avez-vous dans votre salle, et sous quelle dilution ?', 'Qui regarde la courbe de pression quand le patient désature ?'],
     },
