@@ -25,7 +25,7 @@ export function SimSpeedControl({
   const ss = t % 60;
   const time = `${hh > 0 ? `${hh}:` : ''}${hh > 0 ? String(mm).padStart(2, '0') : mm}:${String(ss).padStart(2, '0')}`;
   return (
-    <div className="flex items-center gap-1 font-mono text-[11px]" role="group" aria-label={L('Horloge de simulation', 'Simulation clock')}>
+    <div className="flex items-center gap-1 font-mono text-xs" role="group" aria-label={L('Horloge de simulation', 'Simulation clock')}>
       <button
         onClick={onTogglePause}
         className="h-7 min-w-7 px-1.5 rounded border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-100 flex items-center justify-center cursor-pointer"

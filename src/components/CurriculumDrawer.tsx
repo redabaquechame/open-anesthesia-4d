@@ -36,7 +36,7 @@ export function CurriculumDrawer({ locale, onClose }: { locale: LocaleCode; onCl
             <h3 className="font-bold text-white text-sm flex items-center gap-2">
               <GraduationCap className="w-4 h-4 text-cyan-300" /> {L('Programme officiel et couverture', 'Official curriculum and coverage')}
             </h3>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-xs text-slate-400 mt-1">
               {L(
                 'Domaines exigés par les programmes officiels de formation, et ce que la plateforme couvre déjà. Les zones « À construire » sont la feuille de route.',
                 'Domains required by the official training programmes, and what the platform already covers. "To build" areas are the roadmap.'
@@ -58,7 +58,7 @@ export function CurriculumDrawer({ locale, onClose }: { locale: LocaleCode; onCl
           ))}
         </div>
         {cur && (
-          <div className="px-4 pt-3 text-[11px] text-slate-400">
+          <div className="px-4 pt-3 text-xs text-slate-400">
             <a href={cur.url} target="_blank" rel="noreferrer" className="text-cyan-300 hover:underline inline-flex items-center gap-1">
               {cur.title} <ExternalLink className="w-3 h-3" />
             </a>
@@ -68,7 +68,7 @@ export function CurriculumDrawer({ locale, onClose }: { locale: LocaleCode; onCl
             </div>
           </div>
         )}
-        <div className="px-4 pt-2 flex gap-2 text-[10px] font-mono">
+        <div className="px-4 pt-2 flex gap-2 text-xs font-mono">
           {(Object.keys(COVERAGE) as Coverage[]).map((k) => (
             <span key={k} className={`px-1.5 py-0.5 rounded border ${COVERAGE[k].cls}`}>
               {counts[k]} {fr ? COVERAGE[k].fr : COVERAGE[k].en}
@@ -80,11 +80,11 @@ export function CurriculumDrawer({ locale, onClose }: { locale: LocaleCode; onCl
             <div key={d.id} className="border border-slate-800 rounded-lg p-2.5 bg-slate-950/60 text-xs">
               <div className="flex items-start justify-between gap-2">
                 <span className="font-semibold text-slate-100">{fr ? d.name.fr : d.name.en}</span>
-                <span className={`shrink-0 px-1.5 py-0.5 rounded border text-[10px] ${COVERAGE[d.coverage].cls}`}>{fr ? COVERAGE[d.coverage].fr : COVERAGE[d.coverage].en}</span>
+                <span className={`shrink-0 px-1.5 py-0.5 rounded border text-xs ${COVERAGE[d.coverage].cls}`}>{fr ? COVERAGE[d.coverage].fr : COVERAGE[d.coverage].en}</span>
               </div>
-              {d.modules.length > 0 && <div className="text-[10px] font-mono text-cyan-400 mt-0.5">{d.modules.join(' · ')}</div>}
+              {d.modules.length > 0 && <div className="text-xs font-mono text-cyan-400 mt-0.5">{d.modules.join(' · ')}</div>}
               <div className="text-slate-400 mt-0.5">{fr ? d.note.fr : d.note.en}</div>
-              <div className="text-[10px] text-slate-500 mt-0.5">
+              <div className="text-xs text-slate-500 mt-0.5">
                 {L('Exigé par', 'Required by')} : {d.listedBy.map((id) => CURRICULA.find((c) => c.id === id)?.short ?? id).join(', ')}
               </div>
             </div>

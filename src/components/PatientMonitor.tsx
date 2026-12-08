@@ -156,7 +156,7 @@ export function PatientMonitor({ vitals, rr = 12, alarms = {}, limits, rhythmLab
   return (
     <div className="flex flex-col gap-1" dir="ltr">
       <canvas ref={canvasRef} className="w-full h-64 sm:h-72 bg-black border border-oa-hairline" role="img" aria-label={summary} />
-      <div className="flex items-center gap-1.5 text-[11px]">
+      <div className="flex items-center gap-1.5 text-xs">
         <button
           onClick={toggleSound}
           className={`h-7 px-2 rounded border flex items-center gap-1.5 cursor-pointer ${soundOn ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline bg-oa-raised text-slate-300 hover:bg-oa-hover'}`}
@@ -175,7 +175,7 @@ export function PatientMonitor({ vitals, rr = 12, alarms = {}, limits, rhythmLab
           <BellOff className="w-3.5 h-3.5" />
           {silenced > 0 ? <span className="font-mono">{silenced} s</span> : fr ? 'Alarmes 120 s' : 'Alarms 120 s'}
         </button>
-        <span className="ms-auto text-[10px] text-slate-500 hidden sm:inline">
+        <span className="ms-auto text-xs text-slate-500 hidden sm:inline">
           {fr ? 'Hauteur du bip et rythme des alarmes : illustratifs' : 'Tone pitch and alarm cadence: illustrative'}
         </span>
       </div>

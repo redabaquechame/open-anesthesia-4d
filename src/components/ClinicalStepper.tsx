@@ -53,7 +53,7 @@ export function ClinicalStepper({
   const btn = 'w-7 h-7 shrink-0 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover active:bg-oa-border-strong flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-default select-none';
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-[11px] text-slate-400 truncate">{label}</div>
+      <div className="text-xs text-slate-400 truncate">{label}</div>
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -90,7 +90,7 @@ export function ClinicalStepper({
           dir="ltr"
         >
           <span className="oa-num text-sm leading-7">{value.toFixed(decimals)}</span>
-          {unit && <span className="text-[10px] text-slate-500">{unit}</span>}
+          {unit && <span className="text-xs text-slate-500">{unit}</span>}
         </div>
         <button
           type="button"
@@ -120,7 +120,7 @@ export function ClinicalStepper({
               key={p}
               type="button"
               onClick={() => onChange(p)}
-              className={`flex-1 h-5 rounded border text-[10px] font-mono cursor-pointer ${Math.abs(value - p) < step / 2 ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline text-slate-400 hover:text-white'}`}
+              className={`flex-1 h-5 rounded border text-xs font-mono cursor-pointer ${Math.abs(value - p) < step / 2 ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline text-slate-400 hover:text-white'}`}
             >
               {p}
             </button>

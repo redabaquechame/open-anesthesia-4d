@@ -88,7 +88,7 @@ export function ProtocolsModule({ locale, onNavigate }: { locale: LocaleCode; on
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Chercher une situation, un signe ou un médicament (ex. céfalotine, convulsions)"
-              className="flex-1 bg-transparent text-sm text-white outline-none"
+              className="flex-1 min-h-9 bg-transparent text-sm text-white outline-none"
             />
           </label>
           {ROUTINE_GROUPS.map((g) => {
@@ -226,7 +226,7 @@ function RoutineSheetView({ s, onBack, onPractice }: { s: RoutineSheet; onBack: 
               return (
                 <li key={i} className={`text-sm ${sec.title.startsWith('Au Maroc') ? 'border-s-2 border-amber-400/70 ps-3' : 'border-s-2 border-oa-hairline ps-3'}`}>
                   {r.text}
-                  {!r.sourced && <span className="ms-1 text-[11px] text-amber-300">(à vérifier)</span>}
+                  {!r.sourced && <span className="ms-1 text-xs text-amber-300">(à vérifier)</span>}
                 </li>
               );
             })}
@@ -322,7 +322,7 @@ function Sheet({ p, onBack, onDrill }: { p: CrisisProtocol; onBack: () => void; 
                   return (
                     <li key={a.id} className="text-sm">
                       <span className="font-medium text-white">{a.label.fr}</span>
-                      {!a.critical && <span className="ms-1 text-[11px] text-oa-text-muted">(si indiqué)</span>}
+                      {!a.critical && <span className="ms-1 text-xs text-oa-text-muted">(si indiqué)</span>}
                       {dose && <span className="ms-2 oa-num text-[12px] text-cyan-200">{dose}</span>}
                       {a.detail && <span className="block text-[13px] text-oa-text-dim">{a.detail.fr}</span>}
                     </li>

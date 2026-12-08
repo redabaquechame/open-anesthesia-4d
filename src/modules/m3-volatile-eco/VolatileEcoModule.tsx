@@ -515,11 +515,11 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
           <div className="px-3 py-2 bg-oa-surface2 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs">
             <span className="font-bold text-cyan-300">
               {L(
-                'Captation et distribution multi-compartiments (modèle du simulateur, échelle W^0,75)',
-                'Multi-compartment uptake & distribution (simulator model, W^0.75 scaling)'
+                'Où va l’halogéné dans le corps (modèle du simulateur)',
+                'Where the agent goes in the body (simulator model)'
               )}
             </span>
-            <div className="flex items-center gap-2 font-mono text-[11px]">
+            <div className="flex items-center gap-2 font-mono text-xs">
               <SimSpeedControl fr={fr} speeds={[1, 4, 12, 30]} speed={timeScale} onSpeed={setTimeScale} paused={paused} onTogglePause={() => setPaused((x) => !x)} simTimeSec={(state?.timeMin ?? 0) * 60} />
               <button
                 onClick={() => resetSim()}
@@ -531,7 +531,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
           </div>
 
           <div ref={viewportRef} className="relative w-full h-[340px] sm:h-[390px] touch-none overflow-hidden" />
-          <div className="px-3 py-1 border-t border-slate-800 text-[10px] text-slate-400">
+          <div className="px-3 py-1 border-t border-slate-800 text-xs text-slate-400">
             {L(
               'Peau, poumons, cœur, foie, reins et cerveau : surfaces réelles (Visible Human ; cerveau BodyParts3D, placé dans ce crâne). Muscles et graisse : couches schématiques sous la peau. La lueur suit la pression partielle de l’agent.',
               'Skin, lungs, heart, liver, kidneys and brain: real surfaces (Visible Human; brain from BodyParts3D, fitted into this skull). Muscle and fat: schematic layers under the skin. The glow follows the agent’s partial pressure.'
@@ -541,7 +541,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
 
           {/* Warnings Ribbon */}
           {state && state.warnings.length > 0 && (
-            <div className="px-3 py-1.5 bg-rose-950/80 border-t border-rose-500/40 flex flex-wrap gap-1.5 items-center text-[11px] text-rose-100">
+            <div className="px-3 py-1.5 bg-rose-950/80 border-t border-rose-500/40 flex flex-wrap gap-1.5 items-center text-xs text-rose-100">
               <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
               {state.warnings.map((w) => (
                 <span key={w} title={w} className="font-mono px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/30">
@@ -556,37 +556,37 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
         <div className="bg-oa-canvas border border-slate-800 rounded-xl p-3 space-y-2.5">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
             <div className="bg-slate-900 rounded-lg p-2 border border-slate-800">
-              <div className="text-[10px] text-slate-400">FD / FI / FA</div>
+              <div className="text-xs text-slate-400">FD / FI / FA</div>
               <div className="font-bold text-yellow-300">
                 {state ? `${state.fdPct.toFixed(1)} / ${state.fiPct.toFixed(1)} / ${state.faPct.toFixed(1)}%` : '--'}
               </div>
             </div>
             <div className="bg-slate-900 rounded-lg p-2 border border-slate-800">
-              <div className="text-[10px] text-slate-400">{L('CAM cérébrale / muscle', 'Brain MAC / Muscle')}</div>
+              <div className="text-xs text-slate-400">{L('CAM cérébrale / muscle', 'Brain MAC / Muscle')}</div>
               <div className="font-bold text-cyan-300">
                 {state ? `${state.macBrain.toFixed(2)} ${L('CAM', 'MAC')}` : '--'}
-                <span className="text-[10px] text-rose-300 ml-1">
+                <span className="text-xs text-rose-300 ml-1">
                   (M:{state ? state.compartments.muscle.toFixed(2) : 0}%)
                 </span>
               </div>
             </div>
             <div className="bg-slate-900 rounded-lg p-2 border border-slate-800">
-              <div className="text-[10px] text-slate-400">{L('FiO₂ / argon', 'FiO2 / Argon')}</div>
+              <div className="text-xs text-slate-400">{L('FiO₂ / argon', 'FiO2 / Argon')}</div>
               <div className="font-bold text-sky-300">
                 {state ? `${Math.round(state.circuitFiO2Pct)}%` : '--'}
-                <span className="text-purple-300 text-[10px] ml-1">Ar:{state ? state.argonPct.toFixed(1) : 0}%</span>
+                <span className="text-purple-300 text-xs ml-1">Ar:{state ? state.argonPct.toFixed(1) : 0}%</span>
               </div>
             </div>
             <div className="bg-slate-900 rounded-lg p-2 border border-emerald-500/30">
-              <div className="text-[10px] text-emerald-400 flex items-center gap-1">
+              <div className="text-xs text-emerald-400 flex items-center gap-1">
                 <Leaf className="w-3 h-3" /> {L('Empreinte CO₂e', 'Climate CO2e')}
               </div>
               <div className="font-bold text-emerald-300">
                 {state ? `${state.co2eKgCumulative.toFixed(2)} kg` : '--'}
-                <span className="text-[10px] text-slate-400 ml-1">({state ? state.co2eKgPerHour.toFixed(1) : 0}/h)</span>
+                <span className="text-xs text-slate-400 ml-1">({state ? state.co2eKgPerHour.toFixed(1) : 0}/h)</span>
               </div>
               {state && !state.agentGwpAvailable && (
-                <div className="text-[9px] text-amber-300">
+                <div className="text-xs text-amber-300">
                   {L(
                     `Pas de PRG pour le ${agentName(params.agent).toLowerCase()} dans cette source — N₂O seul`,
                     `No ${VOLATILE_AGENTS[params.agent].name} GWP in this source — N2O only`
@@ -594,14 +594,14 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
                 </div>
               )}
               {GWP_STANDARDS[params.gwpStandard].unverified && (
-                <div className="text-[9px] text-slate-500">{L('Valeurs de PRG non vérifiées', 'GWP values unverified')}</div>
+                <div className="text-xs text-slate-500">{L('Valeurs de PRG non vérifiées', 'GWP values unverified')}</div>
               )}
             </div>
             <div className="bg-slate-900 rounded-lg p-2 border border-slate-800">
-              <div className="text-[10px] text-slate-400">{L('Coût illustratif', 'Illustrative cost')} ({currency})</div>
+              <div className="text-xs text-slate-400">{L('Coût illustratif', 'Illustrative cost')} ({currency})</div>
               <div className="font-bold text-amber-300">
                 {estCost === null ? L('n.d.', 'n/a') : `${estCost.toFixed(1)} ${currency}`}
-                <span className="text-[10px] text-slate-400 ml-1">({state ? state.liquidMlConsumed.toFixed(1) : 0} mL)</span>
+                <span className="text-xs text-slate-400 ml-1">({state ? state.liquidMlConsumed.toFixed(1) : 0} mL)</span>
               </div>
             </div>
           </div>
@@ -618,7 +618,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
 
           <div className="grid grid-cols-2 gap-2">
             <label>
-              <span className="text-[10px] text-slate-400">{L('Halogéné (ISO 5360)', 'Agent (ISO 5360)')}</span>
+              <span className="text-xs text-slate-400">{L('Halogéné (ISO 5360)', 'Agent (ISO 5360)')}</span>
               <select
                 value={params.agent}
                 onChange={(e) => {
@@ -638,7 +638,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
               </select>
             </label>
             <label>
-              <span className="text-[10px] text-slate-400">{L('Référentiel PRG100', 'GWP100 Standard')}</span>
+              <span className="text-xs text-slate-400">{L('Référentiel PRG100', 'GWP100 Standard')}</span>
               <select
                 value={params.gwpStandard}
                 onChange={(e) => setParams((p) => ({ ...p, gwpStandard: e.target.value as GwpStandardId }))}
@@ -652,13 +652,13 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
           </div>
 
           <div className="flex items-center justify-between bg-slate-900 rounded-lg px-2.5 py-1.5 border border-slate-800">
-            <span className="text-[11px] text-slate-300">{L('Devise affichée', 'Currency Display')}</span>
+            <span className="text-xs text-slate-300">{L('Devise affichée', 'Currency Display')}</span>
             <div className="flex gap-1">
               {(['MAD', 'EUR', 'CAD', 'FCFA'] as const).map((c) => (
                 <button
                   key={c}
                   onClick={() => setCurrency(c)}
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded text-xs font-mono cursor-pointer ${
                     currency === c ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400'
                   }`}
                 >
@@ -670,7 +670,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
 
           <div className="space-y-2">
             <label className="block">
-              <div className="flex justify-between text-[11px]">
+              <div className="flex justify-between text-xs">
                 <span>{L('Débit de gaz frais (DGF)', 'Fresh Gas Flow (FGF)')}</span>
                 <span className="font-mono text-cyan-300">{params.fgfLpm.toFixed(2)} L/min</span>
               </div>
@@ -678,7 +678,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
                 onChange={(e) => setParams((p) => ({ ...p, fgfLpm: parseFloat(e.target.value) }))} className="w-full" />
             </label>
             <label className="block">
-              <div className="flex justify-between text-[11px]">
+              <div className="flex justify-between text-xs">
                 <span>{L('Graduation de l’évaporateur (FD)', 'Vaporizer Dial (FD)')}</span>
                 <span className="font-mono text-yellow-300">{params.vaporizerDialPct.toFixed(1)}%</span>
               </div>
@@ -686,7 +686,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
                 onChange={(e) => setParams((p) => ({ ...p, vaporizerDialPct: parseFloat(e.target.value) }))} className="w-full" />
             </label>
             <label className="block">
-              <div className="flex justify-between text-[11px]">
+              <div className="flex justify-between text-xs">
                 <span>{L('N₂O associé (effet second gaz)', 'N2O Co-Gas (Second Gas Effect)')}</span>
                 <span className="font-mono text-blue-300">{params.n2oPct}%</span>
               </div>
@@ -694,7 +694,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
                 onChange={(e) => setParams((p) => ({ ...p, n2oPct: parseFloat(e.target.value) }))} className="w-full" />
             </label>
             <label className="block">
-              <div className="flex justify-between text-[11px]">
+              <div className="flex justify-between text-xs">
                 <span>{L('Shunt droit-gauche', 'Right-to-Left Cardiac Shunt')}</span>
                 <span className="font-mono text-rose-300">{Math.round(params.rightToLeftShuntFrac * 100)}%</span>
               </div>
@@ -702,7 +702,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
                 onChange={(e) => setParams((p) => ({ ...p, rightToLeftShuntFrac: parseFloat(e.target.value) }))} className="w-full" />
             </label>
             <label className="block">
-              <div className="flex justify-between text-[11px]">
+              <div className="flex justify-between text-xs">
                 <span>{L('Débit cardiaque / ventilation', 'Cardiac Output / Ventilation')}</span>
                 <span className="font-mono text-slate-300">
                   {L('DC', 'CO')} {params.cardiacOutputScale.toFixed(1)}x • VA {params.ventilationScale.toFixed(1)}x
@@ -733,7 +733,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
               <div className="font-semibold text-emerald-200">
                 {L('Sévoflurane en bas débit écoresponsable (0,6 L/min, sans N₂O)', 'Eco Low-Flow Sevoflurane (0.6 L/min, No N2O)')}
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 {L(
                   'Observez la baisse du CO₂e et de la consommation de liquide par rapport au haut débit',
                   'Watch CO2e and liquid use fall compared with high flow'
@@ -750,7 +750,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
                   'Desflurane Climate Impact (EU-restricted from Jan 2026)'
                 )}
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 {L(
                   'Règl. UE 2024/573 : uniquement si strictement nécessaire pour raisons médicales. PRG100 AR6 ≈ 2 590 → ≈ 910 kg CO₂e par flacon de 240 mL (non vérifié)',
                   'EU 2024/573: only when strictly required on medical grounds. AR6 GWP100 ≈ 2,590 → ≈ 910 kg CO2e per 240 mL bottle (unverified)'
@@ -764,7 +764,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
               <div className="font-semibold text-amber-200">
                 {L('Induction pédiatrique au sévoflurane sur concentrateur d’O₂', 'Paediatric Sevoflurane Induction on an O2 Concentrator')}
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 {L(
                   'Enfant de 15 kg, wash-in à 4,5 L/min ; puis baissez le DGF et observez l’accumulation d’argon',
                   '15 kg child, 4.5 L/min wash-in; then lower FGF and watch argon build up'
@@ -781,7 +781,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
                   'Vaporizer Misfill Hazard (Halothane in Isoflurane)'
                 )}
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 {L(
                   'PVS voisines (243 vs 238 mmHg) : % délivré voisin, mais l’halothane est plus puissant (CAM 0,76 vs 1,15)',
                   'Similar SVP (243 vs 238 mmHg) gives a similar % but halothane is more potent (MAC 0.76 vs 1.15)'
@@ -795,7 +795,7 @@ export function VolatileEcoModule({ locale }: { locale: LocaleCode }) {
               <div className="font-semibold text-cyan-200">
                 {L('Réveil avec hypoventilation (élimination lente)', 'Emergence With Hypoventilation (Slow Washout)')}
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 {L(
                   'Évaporateur fermé, VA 0,35x après 15 min ou plus : les réserves tissulaires relarguent l’agent et ralentissent l’élimination cérébrale',
                   'Vaporizer off, VA 0.35x after 15+ min: tissue stores return agent and slow brain washout'

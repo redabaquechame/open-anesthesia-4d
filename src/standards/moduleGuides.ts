@@ -23,6 +23,11 @@ export interface ModuleGuide {
   watch: Txt[];
   /** Suggested use by a teacher. */
   teach?: Txt;
+  /**
+   * Simulators only: the goal of the screen and the first thing to do, shown above the instrument
+   * (UI audit 2026-12-08: the simulators opened with no objective and 30 to 75 controls).
+   */
+  start?: { goal: Txt; first: Txt };
 }
 
 export type RoomId = 'or' | 'procedures' | 'crisis' | 'tools' | 'learn';
@@ -220,6 +225,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M10',
+    start: {
+      goal: { fr: 'Calculer les scores de risque préopératoire à partir d’un dossier.', en: 'Work out pre-operative risk scores from a patient file.' },
+      first: { fr: 'Lisez le cas clinique à gauche, puis cochez la classe ASA.', en: 'Read the clinical case on the left, then tick the ASA class.' },
+    },
     group: 'tools',
     title: { fr: 'Consultation pré-anesthésique', en: 'Pre-operative assessment' },
     purpose: {
@@ -243,6 +252,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M1_M2',
+    start: {
+      goal: { fr: 'Comprendre comment un réglage ou une panne de l’appareil change les courbes du patient.', en: 'Understand how a machine setting or fault changes the patient’s curves.' },
+      first: { fr: 'Dans « Pannes », déclenchez « Déconnexion du circuit patient » et regardez le soufflet, la pression et le capnogramme.', en: 'In “Faults”, trigger “Circuit disconnect” and watch the bellows, the pressure and the capnogram.' },
+    },
     group: 'or',
     title: { fr: 'Appareil d’anesthésie et ventilation', en: 'Anaesthesia machine and ventilation' },
     purpose: {
@@ -269,6 +282,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M3',
+    start: {
+      goal: { fr: 'Voir pourquoi la concentration dans le cerveau suit l’évaporateur avec retard, et ce que change le débit de gaz frais.', en: 'See why the brain concentration lags behind the vaporizer, and what fresh gas flow changes.' },
+      first: { fr: 'Gardez l’évaporateur fixe, baissez le débit de gaz frais et comparez la vitesse à laquelle FI et FA montent.', en: 'Keep the vaporizer fixed, lower the fresh gas flow and compare how fast FI and FA rise.' },
+    },
     group: 'or',
     title: { fr: 'Halogénés et bas débit', en: 'Volatile agents and low flow' },
     purpose: {
@@ -291,6 +308,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M4',
+    start: {
+      goal: { fr: 'Relier la concentration de propofol et de rémifentanil à la profondeur d’anesthésie lue sur l’EEG.', en: 'Link propofol and remifentanil concentrations to the depth of anaesthesia seen on the EEG.' },
+      first: { fr: 'Montez la cible de propofol et regardez l’EEG ralentir pendant que la concentration au site d’effet rejoint la cible.', en: 'Raise the propofol target and watch the EEG slow while the effect-site concentration reaches the target.' },
+    },
     group: 'or',
     title: { fr: 'AIVOC et profondeur d’anesthésie', en: 'TCI and depth of anaesthesia' },
     purpose: {
@@ -304,7 +325,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
     ],
     steps: [
       { fr: 'Renseignez le patient (âge, poids, taille, sexe).', en: 'Enter the patient (age, weight, height, sex).' },
-      { fr: 'Choisissez le modèle principal et un modèle « fantôme » à comparer.', en: 'Choose the main model and a “ghost” model to compare.' },
+      { fr: 'Choisissez le modèle principal et un second modèle à comparer.', en: 'Choose the main model and a “ghost” model to compare.' },
       { fr: 'Fixez les cibles et observez débit de perfusion, Cp, Ce et l’EEG.', en: 'Set the targets and watch the infusion rate, Cp, Ce and the EEG.' },
     ],
     watch: [
@@ -313,6 +334,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M5',
+    start: {
+      goal: { fr: 'Savoir lire un train de quatre et décider si la décurarisation est possible.', en: 'Read a train-of-four and decide whether reversal is possible.' },
+      first: { fr: 'Injectez le rocuronium, puis stimulez en train de quatre et comptez les réponses.', en: 'Give rocuronium, then stimulate with a train-of-four and count the responses.' },
+    },
     group: 'or',
     title: { fr: 'Curares et monitorage (TOF)', en: 'Neuromuscular block and TOF' },
     purpose: {
@@ -334,6 +359,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M8',
+    start: {
+      goal: { fr: 'Placer une sonde double lumière et vérifier sa position au fibroscope.', en: 'Place a double-lumen tube and check its position with the bronchoscope.' },
+      first: { fr: 'Réglez la profondeur, gonflez le ballonnet bronchique et regardez la carène dans la vue du fibroscope.', en: 'Set the depth, inflate the bronchial cuff and look at the carina in the bronchoscope view.' },
+    },
     group: 'procedures',
     title: { fr: 'Fibroscopie et sonde double lumière', en: 'Bronchoscopy and double-lumen tube' },
     purpose: {
@@ -357,6 +386,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M6',
+    start: {
+      goal: { fr: 'Repérer le plexus brachial à l’échographie et guider l’aiguille sans toucher l’artère ni la plèvre.', en: 'Find the brachial plexus on ultrasound and guide the needle without touching the artery or the pleura.' },
+      first: { fr: 'Bougez la sonde jusqu’à voir l’artère subclavière, puis faites progresser l’aiguille dans le plan.', en: 'Move the probe until you see the subclavian artery, then advance the needle in plane.' },
+    },
     group: 'procedures',
     title: { fr: 'Échographie (ALR) et hémodynamique', en: 'Ultrasound blocks and haemodynamics' },
     purpose: {
@@ -377,6 +410,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M7',
+    start: {
+      goal: { fr: 'Suivre l’aiguille de Tuohy couche par couche jusqu’à l’espace péridural.', en: 'Follow the Tuohy needle layer by layer to the epidural space.' },
+      first: { fr: 'Gardez L3-L4, faites progresser l’aiguille et lisez les couches traversées sous l’image.', en: 'Keep L3-L4, advance the needle and read the layers crossed below the image.' },
+    },
     group: 'procedures',
     title: { fr: 'Péridurale et rachis', en: 'Epidural and spine' },
     purpose: {
@@ -400,6 +437,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   },
   {
     id: 'M9',
+    start: {
+      goal: { fr: 'Faire les bons gestes, dans le bon ordre, pendant une crise du bloc.', en: 'Do the right actions, in the right order, during an operating-room crisis.' },
+      first: { fr: 'Choisissez une crise, lisez le cas, puis appuyez sur « Démarrer ».', en: 'Choose a crisis, read the case, then press “Start”.' },
+    },
     group: 'crisis',
     title: { fr: 'Gestion de crise', en: 'Crisis management' },
     purpose: {

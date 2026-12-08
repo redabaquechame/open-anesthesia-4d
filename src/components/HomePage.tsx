@@ -26,7 +26,7 @@ function PageList({ id, title, list }: { id: string; title: string; list: Bookma
               onClick={() => pushRoute(b.module, b.item)}
               className="min-h-11 px-3 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-start text-sm text-slate-200 cursor-pointer"
             >
-              <span className="block text-[11px] text-oa-text-dim">{b.kind}</span>
+              <span className="block text-xs text-oa-text-dim">{b.kind}</span>
               {b.label}
             </button>
           </li>
@@ -228,7 +228,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
         {/* On phones the model sits behind the text: dim it further. */}
         <div className="absolute inset-0 bg-oa-canvas/55 lg:hidden pointer-events-none" />
         <div className="relative max-w-[1200px] mx-auto px-4 py-16 md:py-24 min-h-[460px] md:min-h-[560px] flex flex-col justify-center">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-oa-text-dim">
+          <p className="text-xs uppercase tracking-[0.18em] text-oa-text-dim">
             {L('Anesthésie-réanimation · gratuit · sans compte · hors ligne', 'Anaesthesia · free · no account · offline')}
           </p>
           <h1 className="mt-3 text-4xl md:text-6xl font-semibold tracking-tight text-white leading-[1.05] max-w-[14ch]">
@@ -260,7 +260,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
               {L('Urgences du bloc', 'OR emergencies')}
             </button>
           </div>
-          <p className="hidden lg:block mt-10 text-[11px] text-oa-text-muted">
+          <p className="hidden lg:block mt-10 text-xs text-oa-text-muted">
             {L('Ci-contre : arbre bronchique humain réel (BodyParts3D), celui du module de fibroscopie.', 'Shown: a real human bronchial tree (BodyParts3D), the one used in the bronchoscopy module.')}
           </p>
         </div>
@@ -294,7 +294,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
                         className="w-full min-h-11 px-3 py-2 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-sm text-slate-100 text-start flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <span>
-                          {i === 0 && crisisRows.length > 1 && <span className="me-2 text-[11px] uppercase tracking-wide text-amber-300">À refaire</span>}
+                          {i === 0 && crisisRows.length > 1 && <span className="me-2 text-xs uppercase tracking-wide text-amber-300">À refaire</span>}
                           {r.title}
                         </span>
                         <span className="oa-num text-[12px] text-oa-text-dim shrink-0">
@@ -331,7 +331,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
                 <ul className="mt-auto flex flex-col gap-1.5">
                   {p.actions.map((a, i) => (
                     <li key={a.label}>
-                      {i === 0 && <p className="text-[11px] uppercase tracking-wide text-oa-text-muted mb-1">Commencer ici</p>}
+                      {i === 0 && <p className="text-xs uppercase tracking-wide text-oa-text-muted mb-1">Commencer ici</p>}
                       <button
                         onClick={() => (a.target === 'teacher' ? onTeacher() : onOpen(a.target))}
                         className={`w-full min-h-11 px-3 py-2 rounded border text-sm text-start flex items-center justify-between gap-2 cursor-pointer ${i === 0 ? 'border-white bg-white text-oa-canvas font-semibold hover:bg-slate-100' : 'border-oa-hairline bg-oa-raised hover:bg-oa-hover hover:border-oa-border-strong text-slate-100'}`}
@@ -451,7 +451,7 @@ export function HomePage({ locale, onOpen, onOpenCurriculum, onOpenEvidence, onT
           </div>
         </details>
 
-        <footer className="pt-6 border-t border-oa-hairline space-y-1 text-[11px] text-oa-text-muted">
+        <footer className="pt-6 border-t border-oa-hairline space-y-1 text-xs text-oa-text-muted">
           <p>
             {L(
               'Outil pédagogique, pas un dispositif médical. Il ne sert pas à décider d’un traitement : suivez les protocoles de votre établissement et les recommandations en vigueur. Une valeur vous semble fausse ? Le bouton de fiabilité de chaque module ouvre « Signaler une erreur ».',

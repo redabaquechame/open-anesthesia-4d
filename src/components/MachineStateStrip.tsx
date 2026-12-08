@@ -83,7 +83,7 @@ export function MachineStateStrip({ snapshot, drive }: Props) {
           Ballon réservoir
         </text>
       </svg>
-      <figcaption className="text-[10px] text-slate-500 px-1">Schéma animé par la simulation, pas à l’échelle.</figcaption>
+      <figcaption className="text-xs text-slate-500 px-1">Schéma animé par la simulation, pas à l’échelle.</figcaption>
     </figure>
   );
 }

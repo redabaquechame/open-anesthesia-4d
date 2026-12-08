@@ -15,7 +15,7 @@ const TABS: Tab[] = [
 
 export function AppTabBar({ active, onGo, onSearch }: { active: string; onGo: (id: Tab['id']) => void; onSearch: () => void }) {
   const cls = (on: boolean) =>
-    `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 text-[11px] cursor-pointer border-t-2 ${
+    `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 text-xs cursor-pointer border-t-2 ${
       on ? 'border-slate-200 text-white' : 'border-transparent text-slate-400'
     }`;
   return (

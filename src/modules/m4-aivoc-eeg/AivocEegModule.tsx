@@ -99,7 +99,7 @@ const BRAIN_STATE_FR: Record<string, string> = {
   'AWAKE & PARALYZED! (False-Low BIS Artifact from EMG Loss)': 'ÉVEILLÉ ET CURARISÉ ! (BIS faussement bas par perte de l’EMG)',
   'AWAKE (Beta / EMG Dominant)': 'ÉVEILLÉ (bêta / EMG prédominants)',
   'ALPHA DROPOUT (Untreated Nociception — Check Analgesia)': 'DISPARITION DE L’ALPHA (nociception non traitée — vérifier l’analgésie)',
-  'SURGICAL GABAERGIC PLANE (Dual Slow-Delta + Frontal Alpha)': 'PLAN CHIRURGICAL GABAERGIQUE (ondes lentes-delta + alpha frontal)',
+  'SURGICAL GABAERGIC PLANE (Dual Slow-Delta + Frontal Alpha)': 'ANESTHÉSIE CHIRURGICALE (ondes lentes et alpha frontal)',
 };
 
 // French avatar descriptor by id; numbers are read from the avatar itself, never duplicated here.
@@ -119,7 +119,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
   const avatarText = (av: (typeof SYNTHETIC_AVATARS)[number], idx: number) => {
     const t = AVATAR_TAG_FR[av.id];
     if (!fr || !t) return av.label;
-    return `Avatar virtuel n° ${idx + 1} — ${av.ageYears} ans, ${av.weightKg} kg, ${av.heightCm} cm, ${t.who} (${t.tag})`;
+    return `Patient virtuel n° ${idx + 1} — ${av.ageYears} ans, ${av.weightKg} kg, ${av.heightCm} cm, ${t.who} (${t.tag})`;
   };
   const [avatarIdx, setAvatarIdx] = useState(0);
   const [primaryModel, setPrimaryModel] = useState<PropofolModelId>('eleveld');
@@ -771,7 +771,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
                   viewMode === 'dsa_3d' ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'
                 }`}
               >
-                <Brain className="w-3.5 h-3.5" /> {L('Spectrogramme DSA 3D→2D', '3D→2D DSA Spectrogram')}
+                <Brain className="w-3.5 h-3.5" /> {L('EEG en couleurs (spectrogramme)', 'Colour EEG (spectrogram)')}
               </button>
               <button
                 onClick={() => setViewMode('compartments_synapse')}
@@ -779,12 +779,12 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
                   viewMode === 'compartments_synapse' ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" /> {L('Compartiments 3D + synapse GABA_A', '3D Compartments + GABA_A Synapse')}
+                <Layers className="w-3.5 h-3.5" /> {L('Où va le propofol et son récepteur', 'Where propofol goes and its receptor')}
               </button>
             </div>
             <div className="w-full flex flex-wrap items-center gap-2">
               <SimSpeedControl fr={fr} speeds={[1, 5, 15, 60]} speed={pkSpeed} onSpeed={setPkSpeed} paused={paused} onTogglePause={() => setPaused((x) => !x)} simTimeSec={simTimeSec} />
-              <span className="text-[10px] text-slate-500">
+              <span className="text-xs text-slate-500">
                 {L(
                   'La vitesse s’applique à la pharmacocinétique et à l’index affiché. Le tracé EEG brut reste en temps réel (128 Hz, 4 s).',
                   'Speed applies to the pharmacokinetics and the displayed index. The raw EEG trace stays in real time (128 Hz, 4 s).',
@@ -793,7 +793,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
             </div>
 
             {viewMode === 'dsa_3d' && (
-              <div className="flex items-center gap-2 text-[11px]">
+              <div className="flex items-center gap-2 text-xs">
                 <span className="text-slate-300">{L('Relief 3D ↔ DSA 2D', '3D Mountain ↔ 2D DSA')}</span>
                 <input
                   type="range"
@@ -812,7 +812,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
           <div ref={viewportRef} className="relative w-full h-[330px] sm:h-[370px] touch-none" />
 
           {/* Legend of the 3D view: what colour, height and fill mean (no numbers beyond what the kernel computes). */}
-          <div className="px-3 py-2 bg-oa-surface2 border-t border-slate-800 text-[11px] text-slate-300 space-y-1.5">
+          <div className="px-3 py-2 bg-oa-surface2 border-t border-slate-800 text-xs text-slate-300 space-y-1.5">
             {viewMode === 'dsa_3d' ? (
               <>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -845,7 +845,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
                   )}
                 </div>
                 {narrow && primState && (
-                  <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-[10.5px]">
+                  <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-xs">
                     <li><span className="text-sky-300">V1</span> {L('central (plasma)', 'central (plasma)')} · <span className="whitespace-nowrap">Cp {primState.cp.toFixed(2)} µg/mL</span></li>
                     <li><span className="text-emerald-300">Ce</span> {L('site effet', 'effect site')} · <span className="whitespace-nowrap">{primState.ce.toFixed(2)} µg/mL</span></li>
                     <li>
@@ -875,36 +875,36 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
         <div className="bg-oa-canvas border border-slate-800 rounded-xl p-3 space-y-2.5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
             <div className="bg-slate-900 rounded-lg p-2 border border-cyan-500/30">
-              <div className="text-[10px] text-cyan-400">{L('Principal', 'Primary')} ({primaryModel.toUpperCase()})</div>
+              <div className="text-xs text-cyan-400">{L('Principal', 'Primary')} ({primaryModel.toUpperCase()})</div>
               <div className="font-bold text-white">
                 Ce {primState ? primState.ce.toFixed(2) : '0.00'} µg/mL
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 Cp {primState ? primState.cp.toFixed(2) : '0'} • {(primState ? primState.infusionRateMgMin * 6 : 0).toFixed(0)} mL/h
               </div>
             </div>
             <div className="bg-slate-900 rounded-lg p-2 border border-amber-500/30">
-              <div className="text-[10px] text-amber-400">{L('Fantôme', 'Ghost')} ({ghostModel.toUpperCase()})</div>
+              <div className="text-xs text-amber-400">{L('Modèle comparé', 'Compared model')} ({ghostModel.toUpperCase()})</div>
               <div className="font-bold text-amber-200">
                 Ce {ghostState ? ghostState.ce.toFixed(2) : '0.00'} µg/mL
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 {L('Débit', 'Rate')} {(ghostState ? ghostState.infusionRateMgMin * 6 : 0).toFixed(0)} mL/h • {L('Masse maigre', 'LBM')} {ghostPk.lbmJames.toFixed(0)} kg
               </div>
             </div>
             <div className="bg-slate-900 rounded-lg p-2 border border-purple-500/30">
-              <div className="text-[10px] text-purple-400">{L('Rémifentanil (Minto)', 'Remifentanil (Minto)')}</div>
+              <div className="text-xs text-purple-400">{L('Rémifentanil (Minto)', 'Remifentanil (Minto)')}</div>
               <div className="font-bold text-purple-200">
                 Ce {remiState ? remiState.ce.toFixed(2) : '0.00'} ng/mL
               </div>
-              <div className="text-[10px] text-slate-400">ke0 {remiPk.ke0.toFixed(2)} min⁻¹</div>
+              <div className="text-xs text-slate-400">ke0 {remiPk.ke0.toFixed(2)} min⁻¹</div>
             </div>
             <div className="bg-slate-900 rounded-lg p-2 border border-emerald-500/30">
-              <div className="text-[10px] text-emerald-400">{L('Ce50 du modèle', 'Model Ce50')} ({primaryModel})</div>
+              <div className="text-xs text-emerald-400">{L('Ce50 du modèle', 'Model Ce50')} ({primaryModel})</div>
               <div className="font-bold text-emerald-200">
                 Ce50 = {primaryPk.ce50.toFixed(2)} µg/mL
               </div>
-              <div className="text-[10px] text-slate-400">{L('À la Ce50, le BIS du modèle vaut 93 / 2 ≈ 47', 'At Ce50 the model BIS is 93 / 2 ≈ 47')}</div>
+              <div className="text-xs text-slate-400">{L('À la Ce50, le BIS du modèle vaut 93 / 2 ≈ 47', 'At Ce50 the model BIS is 93 / 2 ≈ 47')}</div>
             </div>
           </div>
 
@@ -920,9 +920,9 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
         <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-2.5">
           <div className="flex justify-between items-center">
             <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-              {L('1. Avatar synthétique et comparateur fantôme', '1. Synthetic Avatar & Dual-Model Ghost')}
+              {L('1. Patient virtuel et modèle comparé', '1. Virtual patient and compared model')}
             </h2>
-            <button onClick={resetAll} className="text-[11px] text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer">
+            <button onClick={resetAll} className="text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer">
               <RotateCcw className="w-3 h-3" /> {L('Réinitialiser', 'Reset')}
             </button>
           </div>
@@ -940,7 +940,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
             ))}
           </select>
           {(avatar.id === 'bariatric' || avatar.id === 'pediatric') && primaryModel !== 'eleveld' && (
-            <p className="text-[11px] rounded border border-amber-400/40 bg-amber-400/10 px-2 py-1 text-amber-200">
+            <p className="text-xs rounded border border-amber-400/40 bg-amber-400/10 px-2 py-1 text-amber-200">
               {L(
                 'Attention : chez cet avatar (obésité sévère ou enfant), seul le modèle d’Eleveld (2018) est validé sur ces extrêmes ; Schnider et Marsh restent affichés à titre comparatif.',
                 'Caution: for this avatar (severe obesity or child), only Eleveld (2018) is validated across these extremes; Schnider and Marsh are shown for comparison only.'
@@ -950,7 +950,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
 
           <div className="grid grid-cols-2 gap-2">
             <label>
-              <span className="text-[10px] text-cyan-300">{L('Modèle pharmacocinétique principal', 'Primary Model')}</span>
+              <span className="text-xs text-cyan-300">{L('Modèle pharmacocinétique principal', 'Primary Model')}</span>
               <select
                 value={primaryModel}
                 onChange={(e) => setPrimaryModel(e.target.value as PropofolModelId)}
@@ -962,7 +962,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
               </select>
             </label>
             <label>
-              <span className="text-[10px] text-amber-300">{L('Comparateur fantôme', 'Ghost Comparator')}</span>
+              <span className="text-xs text-amber-300">{L('Modèle comparé', 'Compared model')}</span>
               <select
                 value={ghostModel}
                 onChange={(e) => setGhostModel(e.target.value as PropofolModelId)}
@@ -976,7 +976,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
           </div>
 
           <label className="block">
-            <div className="flex justify-between text-[11px]">
+            <div className="flex justify-between text-xs">
               <span>{L('Propofol — Ce cible (AIVOC)', 'Propofol Target Ce')}</span>
               <span className="font-mono text-cyan-300">{targetCe.toFixed(1)} µg/mL</span>
             </div>
@@ -985,7 +985,7 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
           </label>
 
           <label className="block">
-            <div className="flex justify-between text-[11px]">
+            <div className="flex justify-between text-xs">
               <span>{L('Rémifentanil — Ce cible (Minto, covariables à vérifier)', 'Remifentanil Target Ce (Minto, covariates to verify)')}</span>
               <span className="font-mono text-purple-300">{remiCeTarget.toFixed(1)} ng/mL</span>
             </div>
@@ -1016,21 +1016,21 @@ export function AivocEegModule({ locale }: { locale: LocaleCode }) {
         {/* Educational Manual Syringe Pump Exercise (Non-TCI Hospitals) */}
         <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-1.5">
           <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-            {L('3. Exercice au pousse-seringue manuel (avatar synthétique uniquement)', '3. Manual Pump Exercise (Synthetic Avatar Only)')}
+            {L('3. Exercice : pousse-seringue manuel (patient virtuel)', '3. Exercise: manual syringe pump (virtual patient)')}
           </h2>
-          <p className="text-[10px] text-slate-400">
+          <p className="text-xs text-slate-400">
             {L(
               'Exercice pédagogique de paliers décroissants au pousse-seringue (10 mg/mL, avatar fictif uniquement) pour les sites sans AIVOC :',
               'Educational syringe-pump step-down exercise (10 mg/mL, fictional avatar only) for non-TCI sites:'
             )}
           </p>
-          <div className="font-mono text-[11px] bg-slate-950 p-2 rounded-lg border border-slate-800 space-y-1 text-emerald-300">
+          <div className="font-mono text-xs bg-slate-950 p-2 rounded-lg border border-slate-800 space-y-1 text-emerald-300">
             <div>{L('Bolus d’induction :', 'Induction Bolus:')} ~{manualBolusMg} mg ({(manualBolusMg / 10).toFixed(1)} mL)</div>
             <div>{L('Débit 0–10 min :', '0–10 min Rate:')} ~{manualRate10MlH} mL/h → 10–30 min{L(' :', ':')} ~{manualRate30MlH} mL/h</div>
-            <div className="text-amber-300/90 text-[10px]">
+            <div className="text-amber-300/90 text-xs">
               CL1: {ghostModel} {(ghostPk.k10 * ghostPk.v1).toFixed(2)} L/min vs {primaryModel} {(primaryPk.k10 * primaryPk.v1).toFixed(2)} L/min
             </div>
-            <div className="text-slate-500 text-[10px]">
+            <div className="text-slate-500 text-xs">
               {L(
                 'Heuristique du simulateur dérivée de la clairance du modèle — pas un schéma posologique.',
                 'Simulator heuristic from model clearance — not a dosing regimen.'

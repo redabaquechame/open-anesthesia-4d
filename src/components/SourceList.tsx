@@ -35,7 +35,7 @@ export function SourceList({ claims }: { claims: (ClinicalClaim | undefined)[] }
         const date = checkedOnOf(c);
         const s = STATUS[c.status];
         return (
-          <li key={c.id} className="text-[11px] text-slate-400 break-words">
+          <li key={c.id} className="text-xs text-slate-400 break-words">
             <span className="inline-flex flex-wrap items-center gap-1 me-1 align-middle">
               <span className={`px-1 rounded border ${s.cls}`}>{s.label}</span>
               <span className={`px-1 rounded border ${LOCAL_ORIGINS.includes(origin) ? 'text-emerald-200 border-emerald-500/30' : 'text-slate-300 border-slate-600'}`}>{ORIGIN_LABEL[origin]}</span>

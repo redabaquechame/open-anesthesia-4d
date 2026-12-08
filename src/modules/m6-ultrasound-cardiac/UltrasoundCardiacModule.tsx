@@ -50,13 +50,13 @@ export function UltrasoundCardiacModule({ locale }: { locale: LocaleCode }) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
             <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-1.5">
               <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400">{fr ? 'Séquence en 5 étapes' : '5-step sequence'}</h3>
-              <ul className="space-y-1 text-[11px] text-slate-300">
+              <ul className="space-y-1 text-xs text-slate-300">
                 {BLOCK_STEPS[fr ? 'fr' : 'en'].map((st) => (
                   <li key={st}>{st}</li>
                 ))}
               </ul>
             </div>
-            <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/30 text-[11px] text-rose-200 leading-relaxed">
+            <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/30 text-xs text-rose-200 leading-relaxed">
               {fr ? (
                 <>
                   <strong>LAST, référence retenue : aide cognitive SFAR (révisée en 2026)</strong>, la même que la salle de crise. Appel à l’aide, arrêt de l’injection et de la chirurgie, FiO₂ = 1, <strong>émulsion lipidique à 20 %</strong> : plus de 70 kg → bolus de 100 mL en 2 à 3 min, puis 250 mL en 15 à 20 min ; moins de 70 kg → 1,5 mL/kg, puis 0,25 mL/kg/min. Bolus répété après 5 min si instable (3 au plus), perfusion doublée à 0,5 mL/kg/min ; poursuivre au moins 10 min après le retour à l’équilibre ; au plus 12 mL/kg. Convulsions : benzodiazépine, éviter le propofol. Arrêt : adrénaline titrée en débutant à 50 µg, réanimation prolongée, ECMO.

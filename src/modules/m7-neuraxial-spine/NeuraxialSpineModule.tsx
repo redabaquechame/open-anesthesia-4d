@@ -124,7 +124,7 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
   const pct = (m: number) => `${Math.max(0, Math.min(100, ((m * 1000) / rulerMax) * 100))}%`;
 
   const btn = (on: boolean, extra = '') =>
-    `px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${on ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'} ${extra}`;
+    `px-2 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${on ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'} ${extra}`;
 
   // Tactile stepper (DESIGN.md §1.4) in place of a raw range slider; same ranges and steps as before.
   const slider = (label: string, value: number, unit: string, min: number, max: number, step: number, set: (v: number) => void, color = 'text-slate-200') => (
@@ -153,14 +153,14 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
                 {region === 'lumbar' ? 'L2–L5' : 'T4–T9'}
               </span>
               {(['side', 'back', 'needle'] as SpineView[]).map((v) => (
-                <button key={v} onClick={() => sceneRef.current?.setView(v)} className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-slate-300 cursor-pointer hover:border-cyan-500">
+                <button key={v} onClick={() => sceneRef.current?.setView(v)} className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-xs text-slate-300 cursor-pointer hover:border-cyan-500">
                   {v === 'side' ? L('Profil', 'Side') : v === 'back' ? L('Dos', 'Back') : L('Axe aiguille', 'Needle axis')}
                 </button>
               ))}
-              <button onClick={() => setCut(!cut)} title={L('Coupe sagittale', 'Sagittal cut')} className={`px-1.5 py-0.5 rounded border text-[10px] flex items-center gap-1 cursor-pointer ${cut ? 'bg-cyan-700 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+              <button onClick={() => setCut(!cut)} title={L('Coupe sagittale', 'Sagittal cut')} className={`px-1.5 py-0.5 rounded border text-xs flex items-center gap-1 cursor-pointer ${cut ? 'bg-cyan-700 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
                 <Scissors className="w-3 h-3" /> {L('Coupe', 'Cut')}
               </button>
-              <button onClick={() => setLabels(!labels)} title={L('Étiquettes', 'Labels')} className={`px-1.5 py-0.5 rounded border text-[10px] flex items-center gap-1 cursor-pointer ${labels ? 'bg-cyan-700 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+              <button onClick={() => setLabels(!labels)} title={L('Étiquettes', 'Labels')} className={`px-1.5 py-0.5 rounded border text-xs flex items-center gap-1 cursor-pointer ${labels ? 'bg-cyan-700 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
                 <Tag className="w-3 h-3" />
               </button>
             </div>
@@ -182,7 +182,7 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
               </span>
               <div className="flex gap-1">
                 {(['AP', 'LAT', 'OBL'] as FluoroProjection[]).map((v) => (
-                  <button key={v} onClick={() => setFluoro(v)} className={`px-1.5 py-0.5 rounded text-[10px] font-mono cursor-pointer ${fluoro === v ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-400'}`}>
+                  <button key={v} onClick={() => setFluoro(v)} className={`px-1.5 py-0.5 rounded text-xs font-mono cursor-pointer ${fluoro === v ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-400'}`}>
                     {v === 'AP' ? 'F' : v === 'LAT' ? 'P' : 'OBL'}
                     <span className="sr-only">{v}</span>
                   </button>
@@ -191,26 +191,26 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
             </div>
             <div ref={fluoroRef} className="relative w-full h-[380px] bg-black">
               <div ref={fluoroLabelsRef} className="absolute inset-0 pointer-events-none" />
-              <div className="absolute bottom-2 right-3 text-[10px] font-mono text-yellow-300/90">
+              <div className="absolute bottom-2 right-3 text-xs font-mono text-yellow-300/90">
                 {fluoro === 'AP' ? L('Face', 'AP') : fluoro === 'LAT' ? L('Profil', 'Lateral') : L('Oblique 35°', 'Oblique 35°')}
               </div>
             </div>
             <div className="px-3 py-2 bg-oa-surface2 border-t border-slate-800 flex items-center gap-2 text-xs">
-              <span className="font-mono text-[10px] text-slate-300 shrink-0">{L('Seringue PDR', 'LOR syringe')}</span>
+              <span className="font-mono text-xs text-slate-300 shrink-0">{L('Seringue PDR', 'LOR syringe')}</span>
               <div className="flex-1 h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
                 <div
                   className={`h-full transition-all duration-200 ${info.resistance > 80 ? 'bg-amber-400' : info.resistance < 12 ? 'bg-emerald-400' : 'bg-cyan-500'}`}
                   style={{ width: `${info.resistance}%` }}
                 />
               </div>
-              <span className="font-mono text-[10px] w-8 text-right">{info.resistance}</span>
+              <span className="font-mono text-xs w-8 text-right">{info.resistance}</span>
             </div>
           </div>
         </div>
 
         {/* Depth ruler */}
         <div className={`bg-oa-surface border rounded-xl p-3 transition-colors ${lorFlash ? 'border-emerald-400' : 'border-slate-800'}`}>
-          <div className="flex justify-between items-baseline text-[11px] mb-1.5">
+          <div className="flex justify-between items-baseline text-xs mb-1.5">
             <span className="font-bold uppercase tracking-wider text-cyan-400">{L('Couches traversées sur cette trajectoire', 'Layers along this trajectory')}</span>
             {lorFlash && <span className="font-bold text-emerald-300 animate-pulse">{L('PERTE DE RÉSISTANCE', 'LOSS OF RESISTANCE')}</span>}
           </div>
@@ -225,20 +225,20 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
             ))}
             {res && <div className="absolute top-[-2px] bottom-[-2px] w-[3px] bg-white shadow" style={{ left: pct(res.reached) }} />}
           </div>
-          <div className="relative h-3 text-[9px] font-mono text-slate-500">
+          <div className="relative h-3 text-xs font-mono text-slate-500">
             {Array.from({ length: rulerMax / 10 + 1 }, (_, k) => (
               <span key={k} className="absolute -translate-x-1/2" style={{ left: `${((k * 10) / rulerMax) * 100}%` }}>
                 {k * 10}
               </span>
             ))}
           </div>
-          <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <Metric label={L('Profondeur atteinte', 'Depth reached')} value={res ? `${(res.reached * 1000).toFixed(0)} mm` : '—'} />
             <Metric label={L('Ligament jaune à', 'Flavum at')} value={res?.flavumAt != null ? `${(res.flavumAt * 1000).toFixed(0)} mm` : L('non atteint', 'not reached')} />
             <Metric label={L('Espace péridural à', 'Epidural space at')} value={res?.epiduralAt != null ? `${(res.epiduralAt * 1000).toFixed(0)} mm` : L('non atteint', 'not reached')} accent="text-emerald-300" />
             <Metric label={L('Os sur la trajectoire', 'Bone on this path')} value={res?.boneAt != null ? `${(res.boneAt * 1000).toFixed(0)} mm` : L('aucun', 'none')} accent="text-orange-300" />
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-400">
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400">
             {(['skin', 'fat', 'ligament', 'muscle', 'flavum', 'epidural', 'csf', ...(region === 'thoracic' ? (['cord'] as const) : [])] as SpineTissue[]).map((t) => (
               <span key={t} className="flex items-center gap-1">
                 <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: TISSUE_INFO[t].color }} />
@@ -290,7 +290,7 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
         <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-2.5">
           <div className="flex justify-between items-center">
             <h2 className="text-xs font-bold uppercase tracking-wider text-rose-300">{L('2. Aiguille de Tuohy 17 G', '2. Tuohy needle 17 G')}</h2>
-            <button onClick={() => resetNeedle(region, approach)} className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-white cursor-pointer">
+            <button onClick={() => resetNeedle(region, approach)} className="flex items-center gap-1 text-xs text-slate-400 hover:text-white cursor-pointer">
               <RotateCcw className="w-3 h-3" /> {L('Retirer', 'Withdraw')}
             </button>
           </div>
@@ -301,14 +301,14 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
             {slider(L('Progression', 'Advance'), depthMm, ' mm', 0, MAX_DEPTH_MM, 0.5, setDepthMm, 'text-rose-300')}
             <div className="flex gap-1 mt-1">
               {[-5, -1, -0.5, 0.5, 1, 5].map((d) => (
-                <button key={d} onClick={() => setDepthMm((v) => Math.max(0, Math.min(MAX_DEPTH_MM, Math.round((v + d) * 2) / 2)))} className="flex-1 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-[10px] cursor-pointer hover:border-rose-400">
+                <button key={d} onClick={() => setDepthMm((v) => Math.max(0, Math.min(MAX_DEPTH_MM, Math.round((v + d) * 2) / 2)))} className="flex-1 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-xs cursor-pointer hover:border-rose-400">
                   {d > 0 ? `+${d}` : d}
                 </button>
               ))}
             </div>
           </div>
           {suggested !== null && (
-            <p className="text-[10px] text-slate-500 leading-snug">
+            <p className="text-xs text-slate-500 leading-snug">
               {suggested
                 ? L('« Retirer » replace l’aiguille sur une trajectoire type qui atteint l’espace péridural pour cette anatomie (calculée sur les os réels). Modifiez-la pour sentir la différence.', '"Withdraw" puts the needle back on a typical trajectory that reaches the epidural space for this anatomy (traced on the real bones). Change it to feel the difference.')
                 : L('Aucune trajectoire proche n’atteint l’espace péridural à cette flexion : arrondissez le dos ou changez d’abord.', 'No nearby trajectory reaches the epidural space at this flexion: round the back more or change approach.')}
@@ -317,7 +317,7 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
           {slider(L('Opacité des os', 'Bone opacity'), Math.round(boneOpacity * 100), ' %', 20, 100, 5, (v) => setBoneOpacity(v / 100))}
         </div>
 
-        <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
+        <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs text-slate-300 leading-relaxed">
           <div className="font-bold text-amber-300 flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5" /> {L('À observer', 'Things to notice')}
           </div>
@@ -336,19 +336,19 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
               )}
             </p>
           )}
-          <p className="text-[10px] text-slate-500">
+          <p className="text-xs text-slate-500">
             {L(
               `Modèle de simulation : vertèbres réelles (BodyParts3D, un homme adulte, posture debout) ; ligament jaune, espace péridural, dure-mère et moelle placés à partir du canal mesuré, épaisseurs illustratives. Profondeur du canal mesurée ici : ${out ? out.canalDepthMm.toFixed(0) : '—'} mm. Résistances de la seringue illustratives.`,
               `Simulator model: real vertebrae (BodyParts3D, one adult male, standing posture); flavum, epidural space, dura and cord placed from the measured canal with illustrative thicknesses. Canal depth measured here: ${out ? out.canalDepthMm.toFixed(0) : '—'} mm. Syringe resistances are illustrative.`
             )}
           </p>
-          <p className="text-[10px] text-slate-400">
+          <p className="text-xs text-slate-400">
             {L(
               'Repère publié : distance peau–espace péridural médiane 4,7 cm (L3–L4 : 4,93 cm) chez 1000 parturientes (Harrison & Clowes, Anaesthesia 1985). Ne jamais se fier à une profondeur fixe.',
               'Published reference: median skin-to-epidural distance 4.7 cm (L3–L4: 4.93 cm) in 1000 parturients (Harrison & Clowes, Anaesthesia 1985). Never rely on a fixed depth.'
             )}
           </p>
-          <p className="text-[9px] text-slate-600">{anatomyCredit(locale !== 'en-INT')}</p>
+          <p className="text-xs text-slate-600">{anatomyCredit(locale !== 'en-INT')}</p>
         </div>
       </aside>
     </main>
@@ -358,7 +358,7 @@ export function NeuraxialSpineModule({ locale }: { locale: LocaleCode }) {
 function Metric({ label, value, accent = 'text-slate-100' }: { label: string; value: string; accent?: string }) {
   return (
     <div className="bg-slate-950/60 border border-slate-800 rounded-lg px-2 py-1.5">
-      <div className="text-[10px] text-slate-500">{label}</div>
+      <div className="text-xs text-slate-500">{label}</div>
       <div className={`font-mono font-semibold ${accent}`}>{value}</div>
     </div>
   );

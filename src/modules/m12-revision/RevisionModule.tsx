@@ -182,7 +182,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
                 ['Réussite sur 7 jours', stats.accuracy7d === null ? '—' : `${Math.round(stats.accuracy7d * 100)} %`],
               ].map(([k, v]) => (
                 <div key={k} className={`${PANE} p-3`}>
-                  <p className="text-[11px] text-slate-400">{k}</p>
+                  <p className="text-xs text-slate-400">{k}</p>
                   <p className="text-xl font-mono text-white">{v}</p>
                 </div>
               ))}
@@ -243,7 +243,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-slate-500">Rattachement aux jalons SMAAR et aux modules ISPITS (Agadir 2017, version actuelle non vérifiée) proposé par l’application, non officiel.</p>
+                <p className="text-xs text-slate-500">Rattachement aux jalons SMAAR et aux modules ISPITS (Agadir 2017, version actuelle non vérifiée) proposé par l’application, non officiel.</p>
               </div>
               <div className={`${PANE} p-4 space-y-2`}>
                 <h3 className="text-sm font-semibold text-white inline-flex items-center gap-1.5"><Timer className="w-4 h-4" /> Examen blanc</h3>
@@ -273,7 +273,7 @@ export function RevisionModule({ locale: _locale }: { locale: LocaleCode }) {
               </div>
             </div>
 
-            <div className="text-[11px] text-slate-500 space-y-1">
+            <div className="text-xs text-slate-500 space-y-1">
               <p>
                 Statut : aucune question n’a encore été relue par deux anesthésistes nommés (« non relue »). Le concours blanc
                 n’est pas étalonné sur des candidats : il donne un score et un niveau atteint, jamais un rang prévu.

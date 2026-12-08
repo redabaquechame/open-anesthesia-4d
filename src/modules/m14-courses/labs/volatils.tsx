@@ -54,7 +54,7 @@ export function WashinLab({ onSuccess }: LabProps) {
         Montée de l’anesthésie chez un adulte de 70 kg. Objectif de l’exercice : au moins {fmt(WASHIN_GOAL.brainMin, 1)} CAM au cerveau en {WASHIN_MINUTES} minutes, sans jamais dépasser {fmt(WASHIN_GOAL.faMax, 1)} CAM télé-expirée.
       </p>
       <Choice label="Agent" value={agent} set={change<LabAgent>((a) => { setAgent(a); setDial(0); })} options={AGENT_OPTIONS} />
-      <p className="text-[11px] text-slate-500">{macText(agent)}.</p>
+      <p className="text-xs text-slate-500">{macText(agent)}.</p>
       <Stepper label="Gaz frais" value={fgf} set={change(setFgf)} min={1} max={8} step={1} unit="L/min" />
       <Stepper label="Évaporateur" value={dial} set={change(setDial)} min={0} max={DIAL_MAX[agent]} step={DIAL_STEP[agent]} unit="%" digits={digits(agent)} />
       <button type="button" className={`${BTN} ${BTN_ON} min-h-11`} onClick={() => { const r = washinRun(agent, fgf, dial); setOut(r); if (r.success) onSuccess(); }}>Observer {WASHIN_MINUTES} minutes</button>

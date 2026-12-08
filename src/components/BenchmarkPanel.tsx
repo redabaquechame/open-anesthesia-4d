@@ -32,7 +32,7 @@ export function BenchmarkPanel() {
                   {all ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-300" /> : <XCircle className="w-4 h-4 mt-0.5 shrink-0 text-rose-300" />}
                   <span className="flex-1">
                     {b.title}
-                    <span className="block text-[11px] text-slate-500">
+                    <span className="block text-xs text-slate-500">
                       {b.module.replace('M', 'Module ')} · comparaison : {b.kind}
                     </span>
                   </span>

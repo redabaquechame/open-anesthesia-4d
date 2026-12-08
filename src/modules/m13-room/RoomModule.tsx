@@ -224,12 +224,12 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
             </div>
             <button type="button" onClick={start} className={`${BTN} ${BTN_ON} w-full sm:w-auto`}>{room.enter}</button>
             {roomId === 'machine' ? (
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Exercice sur une salle simulée. Les critères chiffrés viennent des vérifications SFAR et ASA 2008 citées ; la
                 formulation n’a pas encore été relue par des anesthésistes et ne remplace pas la fiche de votre établissement.
               </p>
             ) : (
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Exercice sur un box simulé. Les critères viennent des textes du cours « Soins infirmiers en réanimation »
                 (livret de Marrakech, SRLF, SFAR, HAS, SKR, BTS, ICS) ; aucune limite d’alarme chiffrée n’est donnée. La
                 formulation n’a pas encore été relue par des cliniciens et ne remplace pas la check-list de votre service.
@@ -325,7 +325,7 @@ export function RoomModule({ locale: _locale }: { locale: LocaleCode }) {
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /> Piège vital manqué : {result.missedVital.map(title).join(', ')}.
                 </p>
               )}
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Règle du simulateur, non validée : aucune anomalie vitale manquée et au moins {Math.round(PASS_SHARE * 100)} % de décisions justes.
               </p>
             </div>

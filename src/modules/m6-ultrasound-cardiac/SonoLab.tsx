@@ -586,7 +586,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
   const set = <K extends keyof Controls>(k: K, v: Controls[K]) => setC((p) => ({ ...p, [k]: v }));
   const slider = (k: keyof Controls, label: string, min: number, max: number, step: number, unit: string, accent = 'text-slate-200') => (
     <label className="block">
-      <div className="flex justify-between text-[11px]">
+      <div className="flex justify-between text-xs">
         <span>{label}</span>
         <span className={`font-mono ${accent}`}>
           {c[k] as number}
@@ -604,7 +604,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
           <div className="px-3 py-2 bg-oa-surface2 border-b border-slate-800 flex items-center justify-between text-xs">
             <span className="font-bold text-cyan-300">{fr ? 'Anatomie 3D réelle — région supraclaviculaire droite' : 'Real 3D anatomy — right supraclavicular region'}</span>
             <div className="flex gap-1">
-              <button onClick={() => stageRef.current?.rig.flyTo('probe')} className="px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-500 text-[10px] cursor-pointer">
+              <button onClick={() => stageRef.current?.rig.flyTo('probe')} className="px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-500 text-xs cursor-pointer">
                 {fr ? 'Vue sonde' : 'Probe view'}
               </button>
               <button onClick={() => stageRef.current?.rig.reset()} className="px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-500 cursor-pointer" aria-label={fr ? 'Réinitialiser la vue' : 'Reset view'}>
@@ -620,26 +620,26 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
             )}
           </div>
           {alert && (
-            <div className="px-3 py-1.5 bg-rose-950/90 border-t border-rose-500 text-[11px] font-bold text-rose-200 flex items-center gap-1.5">
+            <div className="px-3 py-1.5 bg-rose-950/90 border-t border-rose-500 text-xs font-bold text-rose-200 flex items-center gap-1.5">
               <AlertOctagon className="w-4 h-4 text-rose-400 shrink-0" />
               {alert}
             </div>
           )}
           {!alert && info && infoWarn && (
-            <div className="px-3 py-1.5 bg-amber-950/80 border-t border-amber-500 text-[11px] text-amber-100 flex items-start gap-1.5">
+            <div className="px-3 py-1.5 bg-amber-950/80 border-t border-amber-500 text-xs text-amber-100 flex items-start gap-1.5">
               <EyeOff className="w-4 h-4 text-amber-300 shrink-0" />
               <span>{info}</span>
             </div>
           )}
           {!alert && info && !infoWarn && (
-            <div className="px-3 py-1.5 bg-emerald-950/80 border-t border-emerald-600 text-[11px] text-emerald-200 flex items-start gap-1.5">
+            <div className="px-3 py-1.5 bg-emerald-950/80 border-t border-emerald-600 text-xs text-emerald-200 flex items-start gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>
                 {info} <span className="text-emerald-400/80">{fr ? '(repère pédagogique, pas une garantie)' : '(teaching cue, not a guarantee)'}</span>
               </span>
             </div>
           )}
-          <div className="px-3 py-1 text-[9px] text-slate-500 border-t border-slate-800">{anatomyCredit(locale !== 'en-INT')}. {fr ? 'Plexus et dôme pleural : schématiques.' : 'Plexus and pleural dome: schematic.'}</div>
+          <div className="px-3 py-1 text-xs text-slate-500 border-t border-slate-800">{anatomyCredit(locale !== 'en-INT')}. {fr ? 'Plexus et dôme pleural : schématiques.' : 'Plexus and pleural dome: schematic.'}</div>
         </div>
 
         <div className="bg-black border border-slate-800 rounded-xl overflow-hidden flex flex-col">
@@ -647,12 +647,12 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
             <span className="font-bold text-slate-100 flex items-center gap-1.5">
               <ScanLine className="w-3.5 h-3.5 text-cyan-400" /> {fr ? 'Image échographique calculée (linéaire 12 MHz)' : 'Computed ultrasound image (linear 12 MHz)'}
             </span>
-            <button onClick={() => set('labels', !c.labels)} className="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+            <button onClick={() => set('labels', !c.labels)} className="flex items-center gap-1 text-xs text-slate-300 cursor-pointer">
               {c.labels ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />} {fr ? 'Repères' : 'Labels'}
             </button>
           </div>
           <canvas ref={usRef} className="w-full h-[360px] block bg-black" />
-          <div className="px-3 py-1.5 bg-oa-surface2 border-t border-slate-800 text-[10px] text-slate-400 flex justify-between gap-2">
+          <div className="px-3 py-1.5 bg-oa-surface2 border-t border-slate-800 text-xs text-slate-400 flex justify-between gap-2">
             <span>{fr ? 'Ombre osseuse, renforcement postérieur et lignes A sont calculés, pas dessinés.' : 'Bone shadow, posterior enhancement and A-lines are computed, not drawn.'}</span>
             <span className={`font-mono shrink-0 ${needleVis > 0.5 ? 'text-emerald-300' : needleVis > 0.15 ? 'text-amber-300' : 'text-rose-300'}`}>
               {fr ? 'Aiguille' : 'Needle'} {Math.round(needleVis * 100)}%
@@ -668,12 +668,12 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
           {slider('tiltDeg', fr ? 'Bascule (sort l’aiguille du plan)' : 'Tilt (takes the needle out of plane)', -15, 15, 1, '°', 'text-amber-300')}
           {slider('compression', fr ? 'Compression (test veineux)' : 'Compression (vein test)', 0, 1, 0.05, '')}
           {slider('gainDb', fr ? 'Gain' : 'Gain', -12, 12, 1, ' dB')}
-          <label className="flex items-center justify-between text-[11px] cursor-pointer">
+          <label className="flex items-center justify-between text-xs cursor-pointer">
             <span>{fr ? 'Doppler couleur' : 'Colour Doppler'}</span>
             <input type="checkbox" checked={c.doppler} onChange={(e) => set('doppler', e.target.checked)} className="accent-cyan-500" />
           </label>
           {c.doppler && (
-            <div className="text-[10px] leading-relaxed text-slate-400 space-y-1">
+            <div className="text-xs leading-relaxed text-slate-400 space-y-1">
               <div>
                 {fr ? 'Angle faisceau / axe de l’artère' : 'Beam / artery-axis angle'} :{' '}
                 <span className="font-mono text-amber-300">{90 - Math.abs(c.tiltDeg)}°</span>
@@ -699,14 +699,14 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
           {slider('needleAngleDeg', fr ? 'Angle avec la peau' : 'Angle to the skin', 10, 60, 1, '°')}
           {slider('needleAdvanceMm', fr ? 'Progression' : 'Advance', 0, 45, 0.5, ' mm', 'text-cyan-300')}
           <div className="space-y-1.5">
-            <div className="flex justify-between text-[11px]">
+            <div className="flex justify-between text-xs">
               <span>{fr ? 'Pression d’ouverture si vous injectez ici' : 'Opening pressure if you inject here'}</span>
               <span className={`font-mono ${livePsi >= OIP_THRESHOLD_PSI ? 'text-rose-300 font-bold' : 'text-emerald-300'}`}>
                 ~{fr ? String(livePsi).replace('.', ',') : livePsi} psi
               </span>
             </div>
             {livePsi >= OIP_THRESHOLD_PSI && (
-              <p className="text-[10px] text-rose-200 bg-rose-950/60 border border-rose-500/50 rounded px-2 py-1">
+              <p className="text-xs text-rose-200 bg-rose-950/60 border border-rose-500/50 rounded px-2 py-1">
                 {fr
                   ? `≥ ${OIP_THRESHOLD_PSI} psi : contact aiguille-nerf probable. Ne pas injecter ; reculer légèrement l’aiguille.`
                   : `≥ ${OIP_THRESHOLD_PSI} psi: needle-nerve contact likely. Do not inject; withdraw the needle slightly.`}
@@ -719,7 +719,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
                 </button>
               ))}
             </div>
-            <div className="flex justify-between text-[11px] text-slate-400">
+            <div className="flex justify-between text-xs text-slate-400">
               <span>
                 {fr ? 'Injecté' : 'Injected'} <span className="font-mono text-cyan-300">{historyRef.current.totalMl} mL</span>
                 {depositedMl !== historyRef.current.totalMl && (
@@ -732,13 +732,13 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-slate-500 leading-relaxed">
+            <p className="text-xs text-slate-500 leading-relaxed">
               {fr
                 ? 'Le dépôt reste où il a été injecté, même si l’aiguille bouge. Pressions : moyennes de Gadsden 2014 (8,2 psi à 1 mm de la racine, 20,9 psi au contact) ; modèle du simulateur, pas une mesure.'
                 : 'The deposit stays where it was injected, even if the needle moves. Pressures: Gadsden 2014 means (8.2 psi at 1 mm from the root, 20.9 psi on contact); simulator model, not a measurement.'}
             </p>
           </div>
-          <p className="text-[10px] text-slate-400 leading-relaxed">
+          <p className="text-xs text-slate-400 leading-relaxed">
             {fr
               ? 'Une aiguille raide renvoie moins d’écho vers la sonde (réflexion spéculaire) ; une bascule de quelques degrés la sort du faisceau fin.'
               : 'A steep needle returns less echo to the probe (specular reflection); a few degrees of tilt moves it out of the thin beam.'}
@@ -747,16 +747,16 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
         <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-2">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400">{fr ? 'Relevé de la procédure' : 'Procedure record'}</h3>
-            <button onClick={newProcedure} className="h-7 px-2 rounded border border-slate-700 hover:border-cyan-500 text-[11px] flex items-center gap-1 cursor-pointer">
+            <button onClick={newProcedure} className="h-7 px-2 rounded border border-slate-700 hover:border-cyan-500 text-xs flex items-center gap-1 cursor-pointer">
               <RotateCcw className="w-3 h-3" /> {fr ? 'Nouvelle procédure' : 'New procedure'}
             </button>
           </div>
           {record.length === 0 ? (
-            <p className="text-[11px] text-slate-500">{fr ? 'Aucun incident enregistré.' : 'No incident recorded.'}</p>
+            <p className="text-xs text-slate-500">{fr ? 'Aucun incident enregistré.' : 'No incident recorded.'}</p>
           ) : (
             <ul className="space-y-1">
               {record.map((e) => (
-                <li key={e.kind} className="flex items-start gap-1.5 text-[11px]">
+                <li key={e.kind} className="flex items-start gap-1.5 text-xs">
                   <AlertOctagon className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${e.kind === 'boneContact' ? 'text-amber-400' : 'text-rose-400'}`} />
                   <span className="text-slate-200">
                     {fr ? EVENT_TEXT[e.kind][0] : EVENT_TEXT[e.kind][1]}
@@ -766,7 +766,7 @@ export function SonoLab({ locale }: { locale: LocaleCode }) {
               ))}
             </ul>
           )}
-          <p className="text-[10px] text-slate-500">
+          <p className="text-xs text-slate-500">
             {fr
               ? 'Un incident reste inscrit même après le retrait de l’aiguille : une ponction artérielle ne s’efface pas en reculant.'
               : 'An incident stays on the record after the needle is withdrawn: an arterial puncture is not undone by pulling back.'}

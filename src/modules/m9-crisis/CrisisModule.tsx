@@ -160,19 +160,19 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
     <main className="flex-1 max-w-[1600px] w-full mx-auto p-3 pb-16 md:pb-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
       {/* Scenario strip: choose, weight, speed, run controls */}
       <section className="lg:col-span-12 bg-oa-surface border border-oa-hairline rounded p-2 flex flex-col gap-2">
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+        <div className="flex gap-1.5 overflow-x-auto md:flex-wrap pb-0.5">
           {CRISES.map((c) => (
             <button
               key={c.id}
               onClick={() => reset(c.id, 'guided')}
-              className={`shrink-0 h-7 px-2.5 rounded border text-xs cursor-pointer ${mode === 'guided' && crisisId === c.id ? 'bg-oa-hover border-slate-400 text-white' : 'bg-oa-raised border-oa-hairline text-slate-300 hover:border-slate-500'}`}
+              className={`shrink-0 h-9 px-2.5 rounded border text-xs cursor-pointer ${mode === 'guided' && crisisId === c.id ? 'bg-oa-hover border-slate-400 text-white' : 'bg-oa-raised border-oa-hairline text-slate-300 hover:border-slate-500'}`}
             >
               {T(c.title)}
             </button>
           ))}
           <button
             onClick={startBlind}
-            className={`shrink-0 h-7 px-2.5 rounded border text-xs cursor-pointer flex items-center gap-1 ${mode === 'blind' ? 'bg-violet-500/20 border-violet-400 text-white' : 'bg-oa-raised border-oa-hairline text-slate-300 hover:border-slate-500'}`}
+            className={`shrink-0 h-9 px-2.5 rounded border text-xs cursor-pointer flex items-center gap-1 ${mode === 'blind' ? 'bg-violet-500/20 border-violet-400 text-white' : 'bg-oa-raised border-oa-hairline text-slate-300 hover:border-slate-500'}`}
           >
             <EyeOff className="w-3 h-3" /> {L('Cas à l’aveugle', 'Blind case')}
           </button>
@@ -187,12 +187,12 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
             <button onClick={() => setWeightKg((w) => Math.min(protocol.weightRange?.max ?? 150, w + 5))} className="w-7 h-7 rounded border border-oa-hairline bg-oa-raised hover:bg-oa-hover flex items-center justify-center cursor-pointer" aria-label={L('Plus 5 kg', 'Plus 5 kg')}>
               <Plus className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[10px] text-slate-500 ms-1">{protocol.weightRange ? L(protocol.weightRange.label.fr, protocol.weightRange.label.en) : L('Adulte uniquement', 'Adults only')}</span>
+            <span className="text-xs text-slate-500 ms-1">{protocol.weightRange ? L(protocol.weightRange.label.fr, protocol.weightRange.label.en) : L('Adulte uniquement', 'Adults only')}</span>
           </div>
           <div className="flex items-center gap-1" role="group" aria-label={L('Vitesse', 'Speed')}>
             <span className="text-slate-400 me-1">{L('Vitesse', 'Speed')}</span>
             {[1, 2, 4].map((sp) => (
-              <button key={sp} onClick={() => setSpeed(sp)} className={`h-7 w-9 rounded border font-mono text-[11px] cursor-pointer ${speed === sp ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline bg-oa-raised text-slate-400 hover:text-white'}`}>
+              <button key={sp} onClick={() => setSpeed(sp)} className={`h-7 w-9 rounded border font-mono text-xs cursor-pointer ${speed === sp ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline bg-oa-raised text-slate-400 hover:text-white'}`}>
                 ×{sp}
               </button>
             ))}
@@ -205,7 +205,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
               <span
                 role="timer"
                 aria-live="off"
-                className={`flex items-center gap-1 h-7 px-2 rounded border font-mono text-[11px] me-1 ${cycleDue ? 'border-amber-400 bg-amber-950/60 text-amber-200' : 'border-oa-hairline bg-oa-raised text-slate-200'}`}
+                className={`flex items-center gap-1 h-7 px-2 rounded border font-mono text-xs me-1 ${cycleDue ? 'border-amber-400 bg-amber-950/60 text-amber-200' : 'border-oa-hairline bg-oa-raised text-slate-200'}`}
                 title={L('Règle des recommandations : un choc, puis 2 min de massage avant l’analyse suivante.', 'Guideline rule: one shock, then 2 min of CPR before the next rhythm check.')}
               >
                 <span className="font-sans text-slate-400">{T(cycle.label)}</span> {fmtTime(Math.ceil(cycle.remainingSec))}
@@ -234,7 +234,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
         {/* Monitor (always sweeping, so the screen is never dead before Start) */}
         <div className="bg-black border border-oa-hairline rounded p-1.5">
           <PatientMonitor vitals={v} running={running} alarms={alarm} limits={LIMITS} rhythmLabel={rhythmText[v.rhythm]} fr={fr} />
-          <p className="mt-1.5 px-1 text-[10px] leading-snug text-amber-200/90" data-testid="m9-guided-label">
+          <p className="mt-1.5 px-1 text-xs leading-snug text-amber-200/90" data-testid="m9-guided-label">
             {L(
               'Scénario guidé : les constantes suivent un script (elles glissent vers des valeurs cibles fixées par le scénario selon vos actions). Ce n’est pas un modèle physiologique du patient.',
               'Guided scenario: vital signs follow a script (they move towards targets set by the scenario according to your actions). This is not a physiological model of the patient.',
@@ -248,12 +248,12 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
               { k: 'etco2', label: 'EtCO₂', color: '#ffd60a', series: trend.map((x) => x.etco2), min: 0, max: 100 },
             ].map((m) => (
               <div key={m.k} className="rounded border border-oa-hairline bg-oa-canvas px-1.5 pt-1">
-                <div className="text-[9px] text-slate-500">{m.label}</div>
+                <div className="text-xs text-slate-500">{m.label}</div>
                 <Spark data={m.series} color={m.color} min={m.min} max={m.max} />
               </div>
             ))}
           </div>
-          <p className="mt-1 px-0.5 text-[9px] text-slate-500">
+          <p className="mt-1 px-0.5 text-xs text-slate-500">
             {L(
               'ECG : modèle ECGSYN (McSharry et al., IEEE TBME 2003). PA, pléthysmographie, capnogramme et évolution des constantes : modèle du simulateur (illustratif). Gestes et doses : recommandations citées.',
               'ECG: ECGSYN model (McSharry et al., IEEE TBME 2003). ART, pleth, capnogram and vital-sign changes: simulator model (illustrative). Steps and doses: cited guidelines.',
@@ -267,7 +267,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
             {T(protocol.stem)}
           </div>
           {titleShown && protocol.localNotes && protocol.localNotes.length > 0 && (
-            <details className="text-[11px] border-t border-oa-hairline pt-2" open>
+            <details className="text-xs border-t border-oa-hairline pt-2" open>
               <summary className="cursor-pointer text-amber-200 font-semibold">{L('Contexte local', 'Local context')}</summary>
               <ul className="mt-1 space-y-1">
                 {[...protocol.localNotes]
@@ -281,7 +281,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
             </details>
           )}
           {titleShown && (protocol.shortages?.length ?? 0) > 0 && (
-            <details className="text-[11px] border-t border-oa-hairline pt-2">
+            <details className="text-xs border-t border-oa-hairline pt-2">
               <summary className="cursor-pointer text-amber-200 font-semibold">Si un médicament ou un matériel manque (CHU, CHR, CHP)</summary>
               <ShortageList p={protocol} compact />
             </details>
@@ -320,10 +320,10 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
       {/* MIDDLE: actions */}
       <section id="m9-actions" className="lg:col-span-4 bg-oa-surface border border-oa-hairline rounded p-3 flex flex-col gap-2 scroll-mt-2">
         <div className="text-sm font-semibold text-white">{L('Vos actions', 'Your actions')}</div>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-xs text-slate-400">
           {L('Choisissez dans l’ordre où vous les feriez. Certaines propositions sont des pièges.', 'Pick them in the order you would do them. Some options are traps.')}
         </p>
-        <p className="text-[10px] text-slate-500">
+        <p className="text-xs text-slate-500">
           {L('Bande de couleur = étiquette de seringue ISO 26825 (classes vérifiées seulement). Les pièges gardent la couleur de leur vraie classe.', 'Colour strip = ISO 26825 syringe label (verified classes only). Traps keep their real class colour.')}
         </p>
         <div className={`grid grid-cols-1 sm:grid-cols-2 gap-1.5 ${blindLocked ? 'opacity-40 pointer-events-none' : ''}`}>
@@ -340,7 +340,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
                 className={`text-start px-2 py-1.5 rounded border text-xs cursor-pointer disabled:cursor-default overflow-hidden ${iso ? `oa-drug ${iso.pattern === 'stripes' ? 'oa-drug-antagonist' : iso.pattern === 'blackbar' ? 'oa-drug-blackbar' : ''}` : ''} ${done ? 'bg-oa-hover border-slate-400 text-white' : 'bg-oa-raised border-oa-hairline text-slate-200 hover:border-slate-500'}`}
               >
                 <div>{T(b.label)}</div>
-                {b.dose && <div className="font-mono text-[10px] text-amber-300 mt-0.5">{b.dose}</div>}
+                {b.dose && <div className="font-mono text-xs text-amber-300 mt-0.5">{b.dose}</div>}
               </button>
             );
           })}
@@ -354,7 +354,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
           {run.log.length === 0 ? (
             <div className="text-slate-500">{L('Aucune action pour l’instant.', 'No actions yet.')}</div>
           ) : (
-            <ol className="space-y-0.5 max-h-64 overflow-y-auto font-mono text-[11px]">
+            <ol className="space-y-0.5 max-h-64 overflow-y-auto font-mono text-xs">
               {run.log.map((l, i) => (
                 <li key={i} className={l.kind === 'distractor' ? 'text-rose-300' : 'text-slate-300'}>
                   {fmtTime(l.tSec)} · {actionLabel(l.id)}
@@ -371,7 +371,7 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
               {L('Gestes clés faits', 'Key steps done')}: {debrief.criticalDone.length}/{debrief.criticalDone.length + debrief.criticalMissed.length} · {L('ordre', 'order')}{' '}
               {debrief.orderPairs > 0 ? `${Math.round(debrief.orderScore * 100)} %` : L('non évaluable (moins de deux gestes clés à comparer)', 'not judged (fewer than two key steps to compare)')}
             </div>
-            <p className="text-[10px] text-slate-500 -mt-1">
+            <p className="text-xs text-slate-500 -mt-1">
               {L(
                 'Ordre = part des paires de gestes clés faites dans l’ordre du texte de référence. Les gestes d’une même étape se font ensemble : leur ordre entre eux ne compte pas.',
                 'Order = share of pairs of key steps done in the reference text’s order. Steps of the same stage are done together: their order between them does not count.',
@@ -434,12 +434,12 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
               .map((id) => CLAIMS.find((c) => c.id === id))
               .filter((c) => c && c.status === 'illustrative' && c.id !== 'm9-dynamics')
               .map((c) => (
-                <p key={c!.id} className="text-[11px] text-amber-200/90 border border-amber-500/30 rounded px-2 py-1">
+                <p key={c!.id} className="text-xs text-amber-200/90 border border-amber-500/30 rounded px-2 py-1">
                   <span className="font-semibold">{L('Modèle du simulateur : ', 'Simulator model: ')}</span>
                   {fr ? (CLAIM_FR[c!.id]?.claim ?? c!.claim) : c!.claim}
                 </p>
               ))}
-            <div className="text-[11px] text-slate-300">
+            <div className="text-xs text-slate-300">
               <div className="font-bold text-slate-200">{L('Conduite de référence, étape par étape', 'Reference steps, stage by stage')}</div>
               <ol className="list-decimal ps-4 space-y-0.5">
                 {guidelinePhases(protocol).map((g, i) => (
@@ -463,11 +463,11 @@ export function CrisisModule({ locale }: { locale: LocaleCode }) {
               </div>
             )}
             {evidence && (
-              <a href={evidence.sourceUrl} target="_blank" rel="noreferrer" className="flex items-start gap-1.5 text-[11px] text-cyan-300 hover:underline mt-1">
+              <a href={evidence.sourceUrl} target="_blank" rel="noreferrer" className="flex items-start gap-1.5 text-xs text-cyan-300 hover:underline mt-1">
                 <BookOpen className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {evidence.sourceCitation}
               </a>
             )}
-            <p className="text-[10px] text-slate-500">
+            <p className="text-xs text-slate-500">
               {L(
                 'Outil pédagogique : suivez toujours le protocole de votre établissement.',
                 'Teaching tool: always follow your institution’s protocol.'
