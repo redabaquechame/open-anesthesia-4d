@@ -75,7 +75,7 @@ function initialModule(): ModuleId {
   const id = parseHash().module ?? '';
   return (MODULE_IDS as readonly string[]).includes(id) ? (id as ModuleId) : 'HOME';
 }
-type CognitiveMode = 'guided' | 'sandbox' | 'blind_crisis';
+type CognitiveMode = 'sandbox' | 'blind_crisis';
 
 const DEFAULT_PARAMS: MachineAndPatientParams = {
   driveType: 'ascending_bellows',
@@ -384,16 +384,19 @@ export default function App() {
     <div lang="fr" className={`min-h-screen flex flex-col bg-oa-canvas text-slate-100 ${isM1 ? '' : 'pb-16 md:pb-0'}`}>
       <UpdateToast fr={fr} />
       {/* Persistent educational safety notice (project rule: keep the disclaimer) */}
-      <div className="bg-oa-canvas border-b border-amber-500/20 px-3 min-h-6 py-1 leading-snug text-[11px] text-amber-200/90 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
-          <ShieldAlert className="w-3 h-3 shrink-0 text-amber-400" />
-          <span>{t('eduDisclaimer')}</span>
-          <span className="text-amber-300/80">• {BETA_NOTICE[locale]}</span>
+      {/* One line, always visible; the full wording opens on tap (UI audit 2026-12-08: the banner took 3 lines). */}
+      <details className="group bg-oa-canvas border-b border-amber-500/20 px-3 text-xs text-amber-200/90">
+        <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer min-h-7 py-1 flex items-center gap-1.5 min-w-0">
+          <ShieldAlert className="w-3.5 h-3.5 shrink-0 text-amber-400" aria-hidden />
+          <span className="truncate">{L('Outil pédagogique, pas un dispositif médical · contenu non relu par un clinicien', 'Educational tool, not a medical device · not yet reviewed by a clinician')}</span>
+          <span className="ms-auto shrink-0 text-amber-300/80 underline underline-offset-2 group-open:hidden">{L('Détails', 'Details')}</span>
+        </summary>
+        <div className="pb-2 ps-5 space-y-0.5 leading-snug">
+          <p>{t('eduDisclaimer')}</p>
+          <p>{BETA_NOTICE[locale]}</p>
+          <p className="text-slate-400">{L('Code Apache-2.0 • contenus tiers sous leurs licences • hors ligne', 'Apache-2.0 code • third-party content under respective licences • offline')}</p>
         </div>
-        <span className="hidden md:inline font-mono text-[10px] text-slate-500 shrink-0">
-          {L('Code Apache-2.0 • contenus tiers sous leurs licences • hors ligne', 'Apache-2.0 code • third-party content under respective licences • offline')}
-        </span>
-      </div>
+      </details>
 
       {/* One-row instrument bar */}
       <header className="relative md:sticky md:top-0 z-30 bg-oa-surface border-b border-oa-hairline h-11 px-2 sm:px-3">
@@ -445,7 +448,7 @@ export default function App() {
                     if (!items.length) return null;
                     return (
                       <div key={g.id}>
-                        <div className="px-2 pt-1 pb-0.5 text-[10px] uppercase tracking-wider text-slate-500">{fr ? g.title.fr : g.title.en}</div>
+                        <div className="px-2 pt-1 pb-0.5 text-xs uppercase tracking-wider text-slate-500">{fr ? g.title.fr : g.title.en}</div>
                         {items.map((m) => (
                           <button
                             key={m.id}
@@ -467,8 +470,8 @@ export default function App() {
           {/* Simulation status (M1 only) */}
           {isM1 && (
             <div className="hidden sm:flex items-center gap-1 ms-1">
-              <span className={`px-1.5 h-6 rounded border text-[10px] font-mono flex items-center ${paused ? 'border-amber-500/40 text-amber-300' : 'border-oa-hairline text-sig-ecg'}`}>
-                {paused ? L('PAUSE', 'PAUSED') : L('DIRECT 50 Hz', 'LIVE 50 Hz')}
+              <span className={`px-1.5 h-6 rounded border text-xs font-mono flex items-center ${paused ? 'border-amber-500/40 text-amber-300' : 'border-oa-hairline text-sig-ecg'}`}>
+                {paused ? L('En pause', 'Paused') : L('En direct', 'Live')}
               </span>
               <button
                 onClick={() => setPaused((p) => !p)}
@@ -480,7 +483,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setSlowMo((s) => !s)}
-                className={`h-7 px-2 rounded border text-[11px] font-mono cursor-pointer ${slowMo ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline bg-oa-raised text-slate-300 hover:bg-oa-hover'}`}
+                className={`h-7 px-2 rounded border text-xs font-mono cursor-pointer ${slowMo ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline bg-oa-raised text-slate-300 hover:bg-oa-hover'}`}
                 title={L('Vitesse de simulation', 'Simulation speed')}
               >
                 {slowMo ? '×0,25' : '×1'}
@@ -498,7 +501,7 @@ export default function App() {
           >
             <Search className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Chercher</span>
-            <kbd className="hidden lg:inline text-[10px] text-slate-500 font-mono">Ctrl K</kbd>
+            <kbd className="hidden lg:inline text-xs text-slate-500 font-mono">Ctrl K</kbd>
           </button>
 
           <button
@@ -525,7 +528,7 @@ export default function App() {
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setShowSettings(false)} />
                 <div className="absolute z-50 mt-1 end-0 w-72 bg-oa-surface border border-oa-border-strong rounded shadow-2xl p-2 text-xs flex flex-col gap-1.5">
-                  <div className="px-1 text-[10px] uppercase tracking-wider text-slate-500">{L('Affichage', 'Display')}</div>
+                  <div className="px-1 text-xs uppercase tracking-wider text-slate-500">{L('Affichage', 'Display')}</div>
                   <div className="flex items-center justify-between gap-2 px-1">
                     <span className="text-slate-300">{L('Qualité 3D', '3D quality')}</span>
                     <QualitySelect locale={locale} />
@@ -564,7 +567,7 @@ export default function App() {
                     </>
                   )}
                   <div className="h-px bg-oa-hairline my-0.5" />
-                  <div className="px-1 text-[10px] uppercase tracking-wider text-slate-500">{L('Outils', 'Tools')}</div>
+                  <div className="px-1 text-xs uppercase tracking-wider text-slate-500">{L('Outils', 'Tools')}</div>
                   {isM1 && (
                     <button onClick={() => { setShowChecklist(true); setShowSettings(false); }} className="text-start px-2 py-1.5 rounded flex items-center gap-2 text-slate-300 hover:bg-oa-raised cursor-pointer">
                       <CheckSquare className="w-3.5 h-3.5" />{L('Check-lists de l’appareil (SFAR, ASA)', 'Machine checklists (SFAR, ASA)')}
@@ -591,7 +594,7 @@ export default function App() {
                     </button>
                   )}
                   <div className="h-px bg-oa-hairline my-0.5" />
-                  <div className="px-2 text-[10px] text-slate-500 font-mono">{L('Gratuit • sans compte • hors ligne', 'Free • no account • offline')}</div>
+                  <div className="px-2 text-xs text-slate-500 font-mono">{L('Gratuit • sans compte • hors ligne', 'Free • no account • offline')}</div>
                 </div>
               </>
             )}
@@ -622,8 +625,8 @@ export default function App() {
               <div className="px-3 py-2 bg-oa-surface2/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-100">{L('Soufflet, valves et ballon', 'Bellows, valves and bag')}</span>
                 {/* Cognitive Mode Switcher */}
-                <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[11px]">
-                  {(['guided', 'sandbox', 'blind_crisis'] as CognitiveMode[]).map((mode) => (
+                <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-xs">
+                  {(['sandbox', 'blind_crisis'] as CognitiveMode[]).map((mode) => (
                     <button
                       key={mode}
                       onClick={() => {
@@ -634,7 +637,7 @@ export default function App() {
                         cogMode === mode ? 'bg-cyan-600 text-white font-semibold' : 'text-slate-400 hover:text-slate-200'
                       }`}
                     >
-                      {mode === 'guided' ? L('Guidé', 'Guided') : mode === 'sandbox' ? L('Libre', 'Sandbox') : L('ECOS à l’aveugle', 'Blind OSCE')}
+                      {mode === 'sandbox' ? L('Entraînement libre', 'Free practice') : L('ECOS à l’aveugle', 'Blind OSCE')}
                     </button>
                   ))}
                 </div>
@@ -679,7 +682,7 @@ export default function App() {
               )}
 
               {/* Safety Gas-Code Reminder Footer */}
-              <div className="px-3 py-1.5 bg-oa-surface2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <div className="px-3 py-1.5 bg-oa-surface2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span>{REGIONAL_GAS_STANDARDS[gasStandard].safetyBanner[locale]}</span>
               </div>
             </div>
@@ -688,7 +691,7 @@ export default function App() {
             <div id="m1-curves" className="space-y-1.5 shrink-0 scroll-mt-2">
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-semibold text-slate-300">
-                  {L('Moniteur synchronisé : pression, débit et capnogramme (équation du mouvement, 50 Hz)', 'Synchronised monitor: pressure, flow and capnogram (equation of motion, 50 Hz)')}
+                  {L('Courbes du patient : pression, débit et CO₂ expiré', 'Patient curves: pressure, flow and exhaled CO₂')}
                 </span>
                 <label className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
                   <input
@@ -697,7 +700,7 @@ export default function App() {
                     onChange={(e) => setShowEqZones(e.target.checked)}
                     className="rounded"
                   />
-                  {L('Colorer l’équation du mouvement (débit×R / V/C)', 'Colour the equation of motion (flow×R / V/C)')}
+                  {L('Colorer la part due à la résistance et à la compliance', 'Colour the resistance and compliance parts')}
                 </label>
               </div>
               <BedsideMonitorCanvas
@@ -720,7 +723,7 @@ export default function App() {
                 </h2>
                 <button
                   onClick={handleReset}
-                  className="text-[11px] text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" /> {L('Réinitialiser', 'Reset')}
                 </button>
@@ -744,11 +747,11 @@ export default function App() {
                   </option>
                 ))}
               </select>
-              <div className="text-[11px] text-cyan-300/90 bg-cyan-950/30 border border-cyan-500/20 rounded-lg px-2.5 py-1.5">
+              <div className="text-xs text-cyan-300/90 bg-cyan-950/30 border border-cyan-500/20 rounded-lg px-2.5 py-1.5">
                 {fr ? DRIVE_LABELS[params.driveType].tagFr : DRIVE_LABELS[params.driveType].tagEn}
               </div>
               {(params.driveType === 'ascending_bellows' || params.driveType === 'descending_bellows') && (
-                <label className="flex items-start gap-2 text-[11px] text-slate-300 min-h-8">
+                <label className="flex items-start gap-2 text-xs text-slate-300 min-h-8">
                   <input
                     type="checkbox"
                     className="mt-0.5"
@@ -766,7 +769,7 @@ export default function App() {
                   <button
                     key={vm}
                     onClick={() => setParams((p) => ({ ...p, ventMode: vm }))}
-                    className={`py-1.5 px-1 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                    className={`py-1.5 px-1 rounded-lg border text-xs font-medium cursor-pointer ${
                       params.ventMode === vm
                         ? 'bg-cyan-600 border-cyan-400 text-white'
                         : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
@@ -823,7 +826,7 @@ export default function App() {
                     presets={[1, 2, 3]}
                     onChange={(v) => setParams((p) => ({ ...p, ieExpiratoryPart: v }))}
                   />
-                  <div className="text-[10px] text-slate-400 self-end leading-snug">
+                  <div className="text-xs text-slate-400 self-end leading-snug">
                     {L('Ti', 'Ti')} {(60 / params.rrBpm / (1 + params.ieExpiratoryPart)).toFixed(2)} s · {L('Te', 'Te')}{' '}
                     {((60 / params.rrBpm) * params.ieExpiratoryPart / (1 + params.ieExpiratoryPart)).toFixed(2)} s
                     {params.ventMode === 'VCV' && (
@@ -838,7 +841,7 @@ export default function App() {
 
               <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
                 <div>
-                  <label className="text-[10px] text-slate-400 block mb-1">{L('Source d’O₂', 'O₂ supply')}</label>
+                  <label className="text-xs text-slate-400 block mb-1">{L('Source d’O₂', 'O₂ supply')}</label>
                   <select
                     value={params.o2Source}
                     onChange={(e) => setParams((p) => ({ ...p, o2Source: e.target.value as 'pipeline' | 'concentrator' }))}
@@ -849,7 +852,7 @@ export default function App() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-400 block mb-1">{L('Évaporateur (ISO 5360)', 'Vaporizer (ISO 5360)')}</label>
+                  <label className="text-xs text-slate-400 block mb-1">{L('Évaporateur (ISO 5360)', 'Vaporizer (ISO 5360)')}</label>
                   <select
                     value={agent}
                     onChange={(e) => {
@@ -955,13 +958,13 @@ export default function App() {
                       bronchospasmHeterogeneity: 0.9,
                     }))
                   }
-                  className="px-2 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-200 text-[11px] hover:bg-amber-500/25 cursor-pointer"
+                  className="px-2 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs hover:bg-amber-500/25 cursor-pointer"
                 >
                   {L('Bronchospasme (aileron de requin)', 'Bronchospasm (shark fin)')}
                 </button>
                 <button
                   onClick={() => setParams((p) => ({ ...DEFAULT_PARAMS, driveType: p.driveType, complianceMlPerCmH2O: 26 }))}
-                  className="px-2 py-1 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 text-[11px] hover:bg-cyan-500/25 cursor-pointer"
+                  className="px-2 py-1 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 text-xs hover:bg-cyan-500/25 cursor-pointer"
                 >
                   {L('Pneumopéritoine (C basse)', 'Pneumoperitoneum (low C)')}
                 </button>
@@ -976,7 +979,7 @@ export default function App() {
                       fgfAirLpm: 0,
                     }))
                   }
-                  className="px-2 py-1 rounded bg-purple-500/15 border border-purple-500/30 text-purple-200 text-[11px] hover:bg-purple-500/25 cursor-pointer"
+                  className="px-2 py-1 rounded bg-purple-500/15 border border-purple-500/30 text-purple-200 text-xs hover:bg-purple-500/25 cursor-pointer"
                 >
                   {L('Démo APL / CPAP', 'APL vs CPAP demo')}
                 </button>
@@ -990,7 +993,7 @@ export default function App() {
                       fgfAirLpm: 0,
                     }))
                   }
-                  className="px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-[11px] hover:bg-emerald-500/25 cursor-pointer"
+                  className="px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 text-xs hover:bg-emerald-500/25 cursor-pointer"
                 >
                   {L('Piège de l’argon à bas débit', 'Low-flow argon trap')}
                 </button>
@@ -1003,7 +1006,7 @@ export default function App() {
                 <h2 className="text-xs font-bold uppercase tracking-wider text-rose-400">{L('3. Pannes à déclencher', '3. Fault lab')}</h2>
                 <button
                   onClick={launchBlindMysteryFault}
-                  className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <EyeOff className="w-3 h-3" /> {L('Panne cachée', 'Hidden fault')}
                 </button>
@@ -1018,7 +1021,7 @@ export default function App() {
                       key={f.key}
                       disabled={hideLabel}
                       onClick={() => toggleFault(f.key)}
-                      className={`text-left px-2.5 py-1.5 rounded-lg border text-[11px] transition flex items-center justify-between cursor-pointer disabled:opacity-40 ${
+                      className={`text-left px-2.5 py-1.5 rounded-lg border text-xs transition flex items-center justify-between cursor-pointer disabled:opacity-40 ${
                         active && !hideLabel
                           ? 'bg-rose-500/20 border-rose-400 text-rose-100 font-semibold'
                           : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-600'
@@ -1096,7 +1099,7 @@ export default function App() {
                   <div className="font-semibold text-cyan-300">Bouteille d’O₂ de réserve : litres = contenance gravée × pression (bar)</div>
                   <div className="grid grid-cols-2 gap-2">
                     <label>
-                      <span className="text-[10px] text-slate-400">Contenance gravée (L)</span>
+                      <span className="text-xs text-slate-400">Contenance gravée (L)</span>
                       <input
                         type="number"
                         min={0}
@@ -1106,7 +1109,7 @@ export default function App() {
                       />
                     </label>
                     <label>
-                      <span className="text-[10px] text-slate-400">Pression au manomètre (bar)</span>
+                      <span className="text-xs text-slate-400">Pression au manomètre (bar)</span>
                       <input
                         type="number"
                         min={0}
@@ -1145,7 +1148,7 @@ export default function App() {
                         <div className="font-semibold text-slate-100">
                           #{item.number} {item.label[locale]}
                           {item.betweenCases && (
-                            <span className="ml-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
+                            <span className="ml-1.5 text-xs font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
                               Entre deux patients
                             </span>
                           )}
@@ -1160,11 +1163,11 @@ export default function App() {
                         <span className="font-bold text-cyan-300">
                           Mapleson {mc.id} ({mc.eponym})
                         </span>
-                        <span className="font-mono text-[10px] text-slate-400">
+                        <span className="font-mono text-xs text-slate-400">
                           Spontanée : rang {mc.spontaneousEfficiencyRank} · contrôlée : rang {mc.controlledEfficiencyRank}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-300">
+                      <div className="text-xs text-slate-300">
                         Débit de gaz frais : {mc.spontaneousFgfRule} en spontanée ; {mc.controlledFgfRule} en contrôlée
                       </div>
                       <p className="text-slate-400">{mc.clinicalNote[locale]}</p>
@@ -1202,16 +1205,16 @@ export default function App() {
                 <div key={ev.id} className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
                   <div className="flex justify-between gap-2">
                     <span className="font-bold text-cyan-300">{ev.title}</span>
-                    <span className="font-mono text-[10px] text-slate-400 shrink-0">{ev.moduleIds.join(', ')}</span>
+                    <span className="font-mono text-xs text-slate-400 shrink-0">{ev.moduleIds.join(', ')}</span>
                   </div>
                   {ev.equationLatex && (
-                    <div className="font-mono text-[11px] bg-slate-950 px-2 py-1.5 rounded text-amber-300 overflow-x-auto">
+                    <div className="font-mono text-xs bg-slate-950 px-2 py-1.5 rounded text-amber-300 overflow-x-auto">
                       {ev.equationLatex}
                     </div>
                   )}
                   <p className="text-slate-300 leading-relaxed">{ev.keyFinding}</p>
                   <p className="text-emerald-300/90">{tr ? 'À retenir' : 'Takeaway'} : {ev.clinicalTakeaway}</p>
-                  <div className="flex justify-between items-center pt-1 text-[10px] text-slate-400">
+                  <div className="flex justify-between items-center pt-1 text-xs text-slate-400">
                     <span>{ev.sourceCitation}</span>
                     <a href={ev.sourceUrl} target="_blank" rel="noreferrer" className="text-cyan-400 hover:underline shrink-0 ml-2">
                       Source
@@ -1250,7 +1253,7 @@ export default function App() {
                 readOnly
                 value={shareUrl}
                 aria-label="Lien du réglage"
-                className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-mono text-slate-300"
+                className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-slate-300"
               />
               <button
                 onClick={() => navigator.clipboard?.writeText(shareUrl)}

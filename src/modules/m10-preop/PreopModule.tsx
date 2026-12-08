@@ -89,29 +89,37 @@ function ScoreSection({
           >
             <div className="text-start md:max-w-[50%]">
               <div className="text-slate-200">{T(it.label)}</div>
-              {it.hint && <div className="text-[10px] text-slate-500">{T(it.hint)}</div>}
-              {cur === undefined && !wrong && <div className="text-[10px] text-amber-300/80 mt-0.5">{L('Sans réponse', 'Not answered')}</div>}
-              {wrong && <div className="text-[10px] text-rose-300 mt-0.5">{cur === undefined ? L('Sans réponse — attendu', 'Not answered — expected') : L('Réponse attendue', 'Expected')} : {T(it.options[answerKey![it.id]].label)}</div>}
+              {it.hint && <div className="text-xs text-slate-500">{T(it.hint)}</div>}
+              {cur === undefined && !wrong && <div className="text-xs text-amber-300/80 mt-0.5">{L('Sans réponse', 'Not answered')}</div>}
+              {wrong && <div className="text-xs text-rose-300 mt-0.5">{cur === undefined ? L('Sans réponse — attendu', 'Not answered — expected') : L('Réponse attendue', 'Expected')} : {T(it.options[answerKey![it.id]].label)}</div>}
             </div>
             <div className="flex flex-wrap gap-1 md:justify-end">
               {it.options.map((o, i) => (
                 <button
                   key={i}
                   onClick={() => onPick(it.id, i)}
-                  className={`px-1.5 py-0.5 rounded border text-[11px] cursor-pointer ${cur === i ? BTN_ON : BTN_OFF}`}
+                  className={`px-1.5 py-0.5 rounded border text-xs cursor-pointer ${cur === i ? BTN_ON : BTN_OFF}`}
                 >
                   {T(o.label)}
-                  {o.points !== 0 && !isClassification(def) && <span className="oa-num text-[10px] opacity-75" dir="ltr"> {o.points > 0 ? '+' : ''}{o.points}</span>}
+                  {o.points !== 0 && !isClassification(def) && <span className="oa-num text-xs opacity-75" dir="ltr"> {o.points > 0 ? '+' : ''}{o.points}</span>}
                 </button>
               ))}
             </div>
           </div>
         );
       })}
-      {!band && (
+      {!band && answeredCount(def, picks) === 0 && (
+        <div className={`${ROW} text-slate-300`}>
+          {L(
+            `Répondez aux ${def.items.length} item(s) : le résultat s’affiche quand tout est renseigné.`,
+            `Answer the ${def.items.length} item(s): the result appears once every item is answered.`
+          )}
+        </div>
+      )}
+      {!band && answeredCount(def, picks) > 0 && (
         <div className={`${ROW} text-amber-200 bg-amber-950/30`}>
           {L(
-            `Incomplet : ${def.items.length - answeredCount(def, picks)} item(s) sans réponse. Aucune classe n’est calculée tant que tout n’est pas renseigné (une donnée manquante n’est pas une donnée normale).`,
+            `Encore ${def.items.length - answeredCount(def, picks)} item(s) sans réponse. Aucune classe n’est calculée tant que tout n’est pas renseigné (une donnée manquante n’est pas une donnée normale).`,
             `Incomplete: ${def.items.length - answeredCount(def, picks)} item(s) not answered. No class is computed until every item is answered (missing information is not normal information).`
           )}
         </div>
@@ -122,10 +130,10 @@ function ScoreSection({
           <div className="text-slate-200">{T(band.risk)}</div>
         </div>
       )}
-      {def.limits && <div className={`${ROW} text-[10px] text-slate-400`}>{L('Limites', 'Limits')} : {T(def.limits)}</div>}
+      {def.limits && <div className={`${ROW} text-xs text-slate-400`}>{L('Limites', 'Limits')} : {T(def.limits)}</div>}
       {(claim?.source || ev) && (
         <div className={ROW}>
-          <a href={ev?.sourceUrl} target="_blank" rel="noreferrer" className="flex items-start gap-1 text-[10px] text-slate-400 hover:text-slate-200 hover:underline">
+          <a href={ev?.sourceUrl} target="_blank" rel="noreferrer" className="flex items-start gap-1 text-xs text-slate-400 hover:text-slate-200 hover:underline">
             <BookOpen className="w-3 h-3 shrink-0 mt-0.5" /> {ev?.sourceCitation ?? claim?.source}
           </a>
         </div>
@@ -266,7 +274,7 @@ export function PreopModule({ locale }: { locale: LocaleCode }) {
                       return (
                         <li key={i}>
                           {T(t.text)}
-                          {c?.source && <span className="block text-[10px] text-slate-500">{c.source}</span>}
+                          {c?.source && <span className="block text-xs text-slate-500">{c.source}</span>}
                         </li>
                       );
                     })}
@@ -364,11 +372,11 @@ export function PreopModule({ locale }: { locale: LocaleCode }) {
                     <span className="text-start">
                       <span className="text-slate-200">{T(r.intake)}</span>
                       <span className="oa-num text-amber-300" dir="ltr"> ≥ {r.hours} h</span>
-                      {r.note && <span className="block text-[10px] text-slate-500">{T(r.note)}</span>}
-                      {c?.source && <span className="block text-[10px] text-slate-600">{c.source}</span>}
+                      {r.note && <span className="block text-xs text-slate-500">{T(r.note)}</span>}
+                      {c?.source && <span className="block text-xs text-slate-600">{c.source}</span>}
                     </span>
                     <div className="flex items-center gap-1 shrink-0">
-                      <div className="inline-flex rounded border border-oa-hairline overflow-hidden text-[11px]" role="group" aria-label={L('Jour de la prise', 'Intake day')}>
+                      <div className="inline-flex rounded border border-oa-hairline overflow-hidden text-xs" role="group" aria-label={L('Jour de la prise', 'Intake day')}>
                         {([-1, 0] as const).map((off) => {
                           const activeDay = (lastIntakeDay[r.id] ?? 0) === off;
                           return (
@@ -421,7 +429,7 @@ export function PreopModule({ locale }: { locale: LocaleCode }) {
         </section>
       </div>
 
-      <p className="text-[10px] text-slate-500">
+      <p className="text-xs text-slate-500">
         {L(
           'Outil pédagogique, pas un dispositif médical : ne remplace pas le jugement clinique ni les protocoles locaux.',
           'Teaching tool, not a medical device: it does not replace clinical judgement or local protocols.'

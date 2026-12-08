@@ -109,7 +109,7 @@ export default function SearchDialog({ onClose, onOpen }: { onClose: () => void;
                   onMouseMove={() => setSel(i)}
                   className={`w-full min-h-12 text-start px-3 py-2 rounded flex items-start gap-3 cursor-pointer ${i === sel ? 'bg-oa-hover' : ''}`}
                 >
-                  <span className={`mt-0.5 shrink-0 w-[86px] text-center text-[11px] border rounded px-1 py-0.5 ${KIND_STYLE[e.kind]}`}>{e.kind}</span>
+                  <span className={`mt-0.5 shrink-0 w-[86px] text-center text-xs border rounded px-1 py-0.5 ${KIND_STYLE[e.kind]}`}>{e.kind}</span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-white">{e.title}</span>
                     <span className="text-[12px] text-oa-text-dim line-clamp-2">{e.sub}</span>

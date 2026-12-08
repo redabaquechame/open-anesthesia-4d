@@ -31,7 +31,7 @@ export function Badges({ q }: { q: Question }) {
   const review = reviewState(q);
   const names = [...new Set(review.current.map((r) => r.name))];
   return (
-    <div className="flex flex-wrap gap-1.5 text-[11px]">
+    <div className="flex flex-wrap gap-1.5 text-xs">
       <span className="px-1.5 py-0.5 rounded bg-oa-raised text-slate-300">{TOPIC_LABEL[q.topic]}</span>
       <span className="px-1.5 py-0.5 rounded bg-oa-raised text-slate-400">Niveau {q.level}</span>
       {q.vital && (
@@ -158,7 +158,7 @@ export function QuestionCard({
             {ok ? 'Bonne réponse' : picked === -1 ? 'Temps écoulé' : 'Réponse incorrecte'}
           </p>
           <p className="text-sm text-slate-200 leading-relaxed">{q.why}</p>
-          <div className="text-[11px] text-slate-500 space-y-0.5">
+          <div className="text-xs text-slate-500 space-y-0.5">
             {sourcesOf(q).map((s) => (
               <p key={s} className="flex gap-1">
                 <BookOpen className="w-3 h-3 shrink-0 mt-0.5" /> {s}

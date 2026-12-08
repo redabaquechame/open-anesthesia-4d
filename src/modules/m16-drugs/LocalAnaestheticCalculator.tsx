@@ -121,7 +121,7 @@ export function LocalAnaestheticCalculator() {
                 </ul>
               )}
                 {pregnant && p.id !== 'lidocaine' && (
-                  <p className="mt-1 text-[11px] font-medium text-amber-200">
+                  <p className="mt-1 text-xs font-medium text-amber-200">
                     Grossesse : {say('la-review-pregnancy').replace(/^L/, 'l')} La revue ne donne pas de chiffre : aucune réduction n’est appliquée ici.
                   </p>
                 )}
@@ -152,7 +152,7 @@ export function LocalAnaestheticCalculator() {
                 </label>
                 <div className="min-h-11 flex flex-col justify-center text-end">
                   <span className="oa-num text-sm text-white whitespace-nowrap">{fmt(p.mg)} mg</span>
-                  {weightOk && p.mg > 0 && <span className="oa-num text-[11px] text-oa-text-dim whitespace-nowrap">{Math.round(p.fraction * 100)} %</span>}
+                  {weightOk && p.mg > 0 && <span className="oa-num text-xs text-oa-text-dim whitespace-nowrap">{Math.round(p.fraction * 100)} %</span>}
                 </div>
               </div>
             </li>

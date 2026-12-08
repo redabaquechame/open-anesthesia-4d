@@ -29,7 +29,7 @@ function Coverage({ track, onOpen }: { track: Track; onOpen: (courseId: string) 
       <summary className="cursor-pointer text-sm text-white min-h-8">
         Couverture du programme : {covered}/{rows.length} {track === 'IAR' ? 'modules abordés' : 'jalons abordés'}
       </summary>
-      <p className="text-[11px] text-slate-500 mt-2">
+      <p className="text-xs text-slate-500 mt-2">
         {track === 'IAR' ? `${ISPITS_SOURCE_NOTE} ` : ''}Rattachement proposé par l’application, non officiel. « Abordé » ne veut pas dire traité en entier.
       </p>
       {groups.map((g) => (
@@ -92,7 +92,7 @@ export function Catalogue({ track, setTrack, progress, onOpen, onExport }: Props
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm font-semibold text-white">{c.title}</span>
                   <span className="block text-xs text-slate-400">{c.summary}</span>
-                  <span className="block text-[11px] text-slate-500 mt-1">{done}/{c.lessons.length} leçons maîtrisées</span>
+                  <span className="block text-xs text-slate-500 mt-1">{done}/{c.lessons.length} leçons maîtrisées</span>
                   <span className="block h-1 mt-1 rounded bg-oa-raised overflow-hidden" aria-hidden="true">
                     <span className="block h-full bg-emerald-500" style={{ width: `${(100 * done) / c.lessons.length}%` }} />
                   </span>
@@ -106,7 +106,7 @@ export function Catalogue({ track, setTrack, progress, onOpen, onExport }: Props
       <button type="button" className={`${BTN} ${BTN_OFF} min-h-11 inline-flex items-center gap-1.5`} onClick={onExport} disabled={Object.keys(progress.lessons).length === 0}>
         <Download className="w-4 h-4" /> Exporter mes résultats
       </button>
-      <p className="text-[11px] text-slate-500">
+      <p className="text-xs text-slate-500">
         {COURSES.length} cours en ligne, aucun encore relu par des anesthésistes ni évalué auprès d’apprenants : ils ne remplacent ni votre formation ni les protocoles de votre établissement. Le fichier exporté ne contient ni nom ni identifiant ; vous choisissez à qui le donner.
       </p>
     </>

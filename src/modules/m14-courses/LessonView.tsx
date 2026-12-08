@@ -32,11 +32,11 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           <li key={b.text} className="border-s-2 border-oa-border-strong ps-3">
             <p className="text-sm text-slate-100 leading-relaxed">{b.text}</p>
             <details className="mt-1">
-              <summary className="text-[11px] text-slate-500 cursor-pointer inline-flex items-center gap-1 min-h-8">
+              <summary className="text-xs text-slate-500 cursor-pointer inline-flex items-center gap-1 min-h-8">
                 <BookOpen className="w-3 h-3" /> {b.derived ? 'Raisonnement à partir des sources' : 'Source'}
                 {origins.length > 0 && <span className="text-slate-400"> · {origins.join(', ')}</span>}
               </summary>
-              <div className="text-[11px] text-slate-500 space-y-0.5 break-words">
+              <div className="text-xs text-slate-500 space-y-0.5 break-words">
                 <SourceList claims={claims} />
                 {claims.some((c) => c?.note) && <p>Réserves détaillées dans le panneau « Sources ».</p>}
               </div>
@@ -183,7 +183,7 @@ export function LessonView({ lesson, progress: lp, update, onTestDone, onNextLes
             ))}
           </div>
           <Blocks blocks={lesson.levels[depth]} />
-          <p className="text-[11px] text-slate-500">Jalons : {lesson.jalons.map((n) => JALON_TITLE.get(n)).join(' ; ')}.</p>
+          <p className="text-xs text-slate-500">Jalons : {lesson.jalons.map((n) => JALON_TITLE.get(n)).join(' ; ')}.</p>
           <Continue from="learn" />
         </div>
       )}
@@ -193,7 +193,7 @@ export function LessonView({ lesson, progress: lp, update, onTestDone, onNextLes
           <div className={`${PANE} p-4 space-y-2`}>
             <h3 className="text-sm font-semibold text-white">{lesson.worked.title}</h3>
             <ol className="space-y-1.5 list-decimal ps-5 text-sm text-slate-100">{lesson.worked.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <div className="text-[11px] text-slate-500 break-words"><SourceList claims={lesson.worked.claimIds.map((id) => CLAIM_BY_ID.get(id))} /></div>
+            <div className="text-xs text-slate-500 break-words"><SourceList claims={lesson.worked.claimIds.map((id) => CLAIM_BY_ID.get(id))} /></div>
           </div>
           <Continue from="example" />
         </div>

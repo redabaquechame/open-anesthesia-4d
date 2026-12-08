@@ -35,7 +35,7 @@ export function ReversalLab({ onSuccess }: LabProps) {
         ['Rapport T4/T1', view.ratio === null ? 'non mesurable' : fmt(view.ratio, 2)],
         ['Compte post-tétanique', view.ptc === null ? 'non indiqué' : String(view.ptc)],
       ]} />
-      <p className="text-[11px] text-slate-500">Adducteur du pouce. Le compte de réponses et le compte post-tétanique sont des règles illustratives du simulateur.</p>
+      <p className="text-xs text-slate-500">Adducteur du pouce. Le compte de réponses et le compte post-tétanique sont des règles illustratives du simulateur.</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Dose de sugammadex">
         {DOSE_CHOICES.map((d) => (
           <button key={d} type="button" disabled={choice !== null} onClick={() => decide(d)} className={`${BTN} min-h-11 ${choice !== null && d === EXPECTED[c.depth] ? 'bg-emerald-950/50 border-emerald-500 text-emerald-100' : choice === d ? 'bg-rose-950/50 border-rose-500 text-rose-100' : BTN_OFF}`}>

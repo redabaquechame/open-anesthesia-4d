@@ -96,14 +96,14 @@ function ResourceCard({ r, onNavigate }: { r: OfficialResource; onNavigate?: (m:
         <a href={r.url} target="_blank" rel="noreferrer" className="font-semibold text-slate-100 hover:text-white hover:underline">
           {r.title} <ExternalLink className="inline w-3 h-3" />
         </a>
-        <span className="shrink-0 oa-num text-[10px] text-slate-400">{r.year}</span>
+        <span className="shrink-0 oa-num text-xs text-slate-400">{r.year}</span>
       </div>
-      {r.originalTitle && <div className="text-[10px] italic text-slate-500">{r.originalTitle}</div>}
-      <div className="text-[11px] text-slate-400 mt-0.5">
+      {r.originalTitle && <div className="text-xs italic text-slate-500">{r.originalTitle}</div>}
+      <div className="text-xs text-slate-400 mt-0.5">
         {r.body}
         {r.citation && <> · {r.citation}</>}
       </div>
-      <div className="flex flex-wrap gap-1 mt-1 text-[10px]">
+      <div className="flex flex-wrap gap-1 mt-1 text-xs">
         <span className="px-1.5 rounded border border-slate-700 text-slate-300">{r.kind}</span>
         <span className={`px-1.5 rounded border ${READING_CLS[r.reading]}`}>lu : {r.reading}</span>
         <span className="px-1.5 rounded border border-slate-700 text-slate-400">accès : {r.access}</span>
@@ -119,7 +119,7 @@ function ResourceCard({ r, onNavigate }: { r: OfficialResource; onNavigate?: (m:
       {r.modules && r.modules.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-1.5">
           {r.modules.map((m) => (
-            <button key={m} onClick={() => onNavigate?.(m)} className="px-1.5 py-0.5 rounded bg-oa-raised border border-oa-border-strong text-slate-200 text-[10px] hover:bg-oa-hover cursor-pointer">
+            <button key={m} onClick={() => onNavigate?.(m)} className="px-1.5 py-0.5 rounded bg-oa-raised border border-oa-border-strong text-slate-200 text-xs hover:bg-oa-hover cursor-pointer">
               ▶ {MODULE_LABEL[m]}
             </button>
           ))}
@@ -249,7 +249,7 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
                     }}
                     className={chipCls(region === r.id)}
                   >
-                    {r.flag} {r.label} <span className="oa-num text-[10px] text-slate-400">({n})</span>
+                    {r.flag} {r.label} <span className="oa-num text-xs text-slate-400">({n})</span>
                   </button>
                 );
               })}
@@ -342,7 +342,7 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
                     ))}
                   </ul>
                 )}
-                <div className="text-[10px] text-slate-500">Droits : {programme.reuse}</div>
+                <div className="text-xs text-slate-500">Droits : {programme.reuse}</div>
               </section>
 
               <section className="bg-oa-surface border border-oa-hairline rounded text-xs">
@@ -356,9 +356,9 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
                       <div className="px-3 pt-3 pb-2 flex flex-col gap-1 bg-oa-raised/40">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h3 className="font-semibold text-slate-100 text-sm">
-                            {s.title} {s.duration && <span className="text-[11px] font-normal text-slate-400">· {s.duration}</span>}
+                            {s.title} {s.duration && <span className="text-xs font-normal text-slate-400">· {s.duration}</span>}
                           </h3>
-                          <span className="oa-num text-[11px] text-slate-400">
+                          <span className="oa-num text-xs text-slate-400">
                             {sd} / {s.items.length}
                           </span>
                         </div>
@@ -385,7 +385,7 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
                                 {ok ? <CheckCircle2 className="w-4 h-4 mt-px shrink-0 text-emerald-400" /> : <Circle className="w-4 h-4 mt-px shrink-0 text-slate-500" />}
                                 <span className="flex flex-col">
                                   <span className={ok ? 'text-slate-400 line-through decoration-slate-600' : 'text-slate-200'}>{i.text}</span>
-                                  {i.domain && <span className="text-[10px] text-slate-500">{domainName(i.domain)}</span>}
+                                  {i.domain && <span className="text-xs text-slate-500">{domainName(i.domain)}</span>}
                                 </span>
                               </button>
                               {((i.resources ?? []).length > 0 || (i.modules ?? []).length > 0) && (
@@ -393,7 +393,7 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
                                   {(i.resources ?? []).map((rid) => {
                                     const r = resourcesById.get(rid);
                                     return r ? (
-                                      <button key={rid} onClick={() => openResource(rid)} className="px-1.5 min-h-6 rounded border border-oa-hairline text-slate-400 text-[10px] hover:text-slate-200 hover:border-oa-border-strong cursor-pointer flex items-center gap-0.5">
+                                      <button key={rid} onClick={() => openResource(rid)} className="px-1.5 min-h-6 rounded border border-oa-hairline text-slate-400 text-xs hover:text-slate-200 hover:border-oa-border-strong cursor-pointer flex items-center gap-0.5">
                                         <FileText className="w-3 h-3" /> {r.body.split(/[ (/]/)[0]} <span className="oa-num">{r.year}</span>
                                       </button>
                                     ) : null;
@@ -404,9 +404,9 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
                                       onClick={() => onNavigate?.(m)}
                                       title={MODULE_LABEL[m]}
                                       aria-label={`${en ? 'Simulate' : 'Simuler'} : ${MODULE_LABEL[m]}`}
-                                      className="px-2 min-h-6 rounded border border-oa-border-strong bg-oa-raised text-slate-100 text-[11px] hover:bg-oa-hover hover:border-slate-400 cursor-pointer flex items-center gap-1.5"
+                                      className="px-2 min-h-6 rounded border border-oa-border-strong bg-oa-raised text-slate-100 text-xs hover:bg-oa-hover hover:border-slate-400 cursor-pointer flex items-center gap-1.5"
                                     >
-                                      <span className="oa-num text-[10px] text-slate-400">{MODULE_LABEL[m].split(' ')[0]}</span>
+                                      <span className="oa-num text-xs text-slate-400">{MODULE_LABEL[m].split(' ')[0]}</span>
                                       {en ? 'Simulate →' : 'Simuler →'}
                                     </button>
                                   ))}
@@ -470,7 +470,7 @@ export function ParcoursModule({ locale, onNavigate }: { locale: LocaleCode; onN
         </>
       )}
 
-      <p className="text-[10px] text-slate-500 px-1">
+      <p className="text-xs text-slate-500 px-1">
         Outil pédagogique libre : ne remplace ni les textes officiels, ni le portfolio, ni l’évaluation de votre faculté ou de votre collège. Les intitulés sont reformulés ; reportez-vous toujours au document original.
       </p>
     </main>

@@ -73,7 +73,7 @@ export function BloodGasLab({ onSuccess }: LabProps) {
           <button type="button" className={`${BTN} ${BTN_ON} min-h-11`} onClick={() => { setS(newSeed()); setDisorder(null); setGap(null); }}>Cas suivant</button>
         </>
       )}
-      <p className="text-[11px] text-slate-500">
+      <p className="text-xs text-slate-500">
         Règles de lecture : SRLF/SFMU 2019 (R1.1 et R1.3). Le pH affiché est calculé par l’équation de Henderson–Hasselbalch
         (modèle du simulateur, pas une mesure). Cas fictifs.
       </p>

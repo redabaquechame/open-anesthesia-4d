@@ -162,7 +162,7 @@ function CardView({ d, onBack, onPractice }: { d: DrugCard; onBack: () => void; 
           {ma.map((r, i) => (
             <li key={i} className="text-sm border-s-2 border-amber-400/70 ps-3">
               {r.text}
-              {!r.sourced && <span className="ms-1 text-[11px] text-amber-300">(à vérifier)</span>}
+              {!r.sourced && <span className="ms-1 text-xs text-amber-300">(à vérifier)</span>}
             </li>
           ))}
         </ul>
@@ -189,7 +189,7 @@ function CardView({ d, onBack, onPractice }: { d: DrugCard; onBack: () => void; 
               return (
                 <li key={id} className="text-sm border-s-2 border-oa-hairline ps-3">
                   {r.text}
-                  {!r.sourced && <span className="ms-1 text-[11px] text-amber-300">(à vérifier)</span>}
+                  {!r.sourced && <span className="ms-1 text-xs text-amber-300">(à vérifier)</span>}
                   {quote && (
                     <details className="mt-1 text-[12px] text-oa-text-dim">
                       <summary className="cursor-pointer text-oa-text-muted">Texte du RCP</summary>
@@ -227,7 +227,7 @@ function CardView({ d, onBack, onPractice }: { d: DrugCard; onBack: () => void; 
               {url && (
                 <>
                   {' '}
-                  <a href={url} target="_blank" rel="noreferrer" className="underline">Ouvrir</a>
+                  <a href={url} target="_blank" rel="noreferrer" className="underline inline-flex items-center min-h-8 px-1">Ouvrir la source</a>
                 </>
               )}
             </li>

@@ -546,11 +546,11 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
           <div className="px-3 py-2 bg-oa-surface2 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs">
             <span className="font-bold text-cyan-300">
               {L(
-                'Jonction neuromusculaire 4D (ACh vert | rocuronium rouge | sugammadex or)',
-                '4D Cellular Neuromuscular Junction (ACh Green | Rocuronium Red | Sugammadex Gold)'
+                'Jonction neuromusculaire : acétylcholine en vert, rocuronium en rouge, sugammadex en or',
+                'Neuromuscular junction: acetylcholine green, rocuronium red, sugammadex gold'
               )}
             </span>
-            <div className="flex items-center gap-1.5 font-mono text-[11px]">
+            <div className="flex items-center gap-1.5 font-mono text-xs">
               <SimSpeedControl fr={fr} speeds={[1, 10, 25]} speed={speedX} onSpeed={setSpeedX} paused={paused} onTogglePause={() => setPaused((x) => !x)} simTimeSec={state.elapsedSec} />
               <button onClick={() => { simRef.current = freshNmj(L('Retour à l’état de base.', 'Reset to baseline.')); clockRef.current.reset(); }} title={L('Réinitialiser', 'Reset')} aria-label={L('Réinitialiser', 'Reset')} className="h-7 px-2 rounded bg-slate-800 text-slate-200 cursor-pointer">
                 <RotateCcw className="w-3 h-3" />
@@ -559,12 +559,12 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
           </div>
           <div className="relative">
             <div ref={viewportRef} className="relative w-full h-[340px] sm:h-[380px] lg:h-[440px] touch-none" />
-            <div className="absolute top-2 left-2 z-10 pointer-events-none rounded-md border border-amber-400/50 bg-slate-950/85 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+            <div className="absolute top-2 left-2 z-10 pointer-events-none rounded-md border border-amber-400/50 bg-slate-950/85 px-2 py-0.5 text-xs font-semibold text-amber-200">
               {L('Schéma, pas à l’échelle', 'Schematic, not to scale')}
             </div>
           </div>
           {compactLabels && (
-            <ol className="px-3 py-2 bg-slate-950 border-t border-slate-800 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-slate-300 list-none">
+            <ol className="px-3 py-2 bg-slate-950 border-t border-slate-800 grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs text-slate-300 list-none">
               {NMJ_PART_NAMES.map(([nameFr, nameEn], i) => (
                 <li key={i}><span className="font-mono font-bold text-cyan-300">{i + 1}</span> {L(nameFr, nameEn)}</li>
               ))}
@@ -580,13 +580,13 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
           <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="font-bold text-sky-300">{L('Face / muscle sourcilier (corrugator supercilii)', 'Facial / Corrugator Supercilii')}</span>
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200">{L('INTUBATION UNIQUEMENT', 'INTUBATION ONLY')}</span>
+              <span className="font-mono text-xs px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200">{L('INTUBATION UNIQUEMENT', 'INTUBATION ONLY')}</span>
             </div>
             <div className="flex items-end gap-3 h-24 bg-slate-950 rounded-lg p-3 border border-slate-800">
               {state.eyelidTwitches.map((h, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
                   <div className="w-full bg-sky-400 rounded-t transition-all" style={{ height: `${Math.max(4, h * 100)}%` }} />
-                  <span className="text-[10px] font-mono text-slate-400 mt-1">T{i + 1}</span>
+                  <span className="text-xs font-mono text-slate-400 mt-1">T{i + 1}</span>
                 </div>
               ))}
             </div>
@@ -599,14 +599,14 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
           <div className={`bg-oa-surface border rounded-xl p-3 space-y-2 ${thumbSafeToExtubate ? 'border-emerald-500/40' : 'border-rose-500/50'}`}>
             <div className="flex justify-between items-center text-xs">
               <span className="font-bold text-emerald-300">{L('Nerf ulnaire / adducteur du pouce', 'Ulnar / Adductor Pollicis')}</span>
-              <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${thumbSafeToExtubate ? 'bg-emerald-500/20 text-emerald-200' : 'bg-rose-500/25 text-rose-200'}`}>
+              <span className={`font-mono text-xs px-1.5 py-0.5 rounded ${thumbSafeToExtubate ? 'bg-emerald-500/20 text-emerald-200' : 'bg-rose-500/25 text-rose-200'}`}>
                 {thumbSafeToExtubate
                   ? L('RÉCUPÉRATION NEUROMUSCULAIRE : TOF ≥ 0,90', 'NEUROMUSCULAR RECOVERY: TOF ≥ 0.90')
                   : L('BLOC RÉSIDUEL — NE PAS EXTUBER', 'RESIDUAL BLOCK — DO NOT EXTUBATE')}
               </span>
             </div>
             {thumbSafeToExtubate && (
-              <div className="text-[11px] text-slate-300 leading-snug">
+              <div className="text-xs text-slate-300 leading-snug">
                 {L(
                   'Condition nécessaire, pas suffisante. Avant d’extuber, vérifier aussi : ventilation spontanée adéquate, voies aériennes perméables, état de conscience. Ce module ne simule que la jonction neuromusculaire.',
                   'Necessary, not sufficient. Before extubation also check: adequate spontaneous breathing, patent airway, level of consciousness. This module only simulates the neuromuscular junction.'
@@ -617,7 +617,7 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
               {state.thumbTwitches.map((h, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
                   <div className={`w-full rounded-t transition-all ${thumbSafeToExtubate ? 'bg-emerald-400' : 'bg-rose-400'}`} style={{ height: `${Math.max(4, h * 100)}%` }} />
-                  <span className="text-[10px] font-mono text-slate-400 mt-1">T{i + 1}</span>
+                  <span className="text-xs font-mono text-slate-400 mt-1">T{i + 1}</span>
                 </div>
               ))}
             </div>
@@ -635,7 +635,7 @@ export function NmjTofModule({ locale }: { locale: LocaleCode }) {
             <Syringe className="w-3.5 h-3.5" /> {L('1. Curares (agents bloquants neuromusculaires)', '1. Synthetic Neuromuscular Agents')}
           </h2>
           <label className="block">
-            <div className="flex justify-between text-[11px]">
+            <div className="flex justify-between text-xs">
               <span>{L('Poids de l’avatar virtuel', 'Virtual Avatar Weight')}</span>
               <span className="font-mono text-cyan-300">{avatarWeightKg} kg</span>
             </div>

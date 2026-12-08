@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { ChevronDown, CircleHelp, FlaskConical } from 'lucide-react';
+import { ChevronDown, CircleHelp, FlaskConical, Target } from 'lucide-react';
 import type { LocaleCode } from '../standards/clinicalStandards';
 import { guideFor } from '../standards/moduleGuides';
 import { scopeFor } from '../standards/moduleScope';
 import { ReviewStatusChip } from './ReviewPanel';
 
 /**
- * Slim module bar: title, one-line purpose, evidence status and a "Guide" button.
- * DESIGN.md §1.1: the how-to stays closed so the instrument is above the fold; it opens on demand
- * and the choice is remembered per module on this device.
+ * Slim module bar: title, evidence status and a "Guide" button; on simulators, the goal and the first
+ * thing to do. DESIGN.md §1.1: the how-to stays closed so the instrument is above the fold; it opens on
+ * demand and the choice is remembered per module on this device. The model's limits (« Pas encore
+ * modélisé ») live inside the Guide (UI audit 2026-12-08: they took 3–4 lines on every screen).
  */
 export function ModuleGuidePanel({
   moduleId,
@@ -45,23 +46,23 @@ export function ModuleGuidePanel({
   return (
     <section className="w-full border-b border-oa-hairline bg-oa-canvas" aria-label={fr ? 'Mode d’emploi du module' : 'Module guide'}>
       <div className="max-w-[1600px] mx-auto px-3 min-h-9 py-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <h2 className="text-[13px] font-semibold text-white min-w-0">{T(g.title)}</h2>
+        <h2 className="text-sm font-semibold text-white min-w-0">{T(g.title)}</h2>
         {scope?.status === 'prototype' && (
           <span
-            className="shrink-0 h-5 px-1.5 rounded border border-amber-500/60 bg-amber-950/50 text-amber-200 text-[11px] font-semibold flex items-center gap-1"
+            className="shrink-0 h-5 px-1.5 rounded border border-amber-500/60 bg-amber-950/50 text-amber-200 text-xs font-semibold flex items-center gap-1"
             title={fr ? 'Pas encore revu par des cliniciens nommés' : 'Not yet reviewed by named clinicians'}
           >
             <FlaskConical className="w-3 h-3" aria-hidden />
             {fr ? 'Prototype' : 'Prototype'}
           </span>
         )}
-        <span className="hidden lg:inline text-xs text-slate-500 truncate">{T(g.purpose)}</span>
+        {!g.start && <span className="hidden lg:inline text-xs text-slate-400 truncate">{T(g.purpose)}</span>}
         <div className="ms-auto flex items-center gap-1.5 shrink-0">
           <ReviewStatusChip moduleTab={moduleId} locale={locale} onOpen={onOpenReview} />
           <button
             onClick={toggle}
             aria-expanded={open}
-            className={`h-6 px-2 rounded border text-[11px] flex items-center gap-1 cursor-pointer ${open ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline text-slate-300 hover:border-slate-500'}`}
+            className={`h-8 px-2.5 rounded border text-xs flex items-center gap-1 cursor-pointer ${open ? 'border-slate-400 bg-oa-hover text-white' : 'border-oa-hairline text-slate-300 hover:border-slate-500'}`}
           >
             <CircleHelp className="w-3.5 h-3.5" />
             {fr ? 'Guide' : 'Guide'}
@@ -69,17 +70,32 @@ export function ModuleGuidePanel({
           </button>
         </div>
       </div>
-      {scope?.status === 'prototype' && (
-        <p className="max-w-[1600px] mx-auto px-3 pb-1.5 -mt-1 text-[12px] leading-snug text-amber-200/90">
-          <span className="font-semibold">{fr ? 'Pas encore modélisé : ' : 'Not modelled yet: '}</span>
-          {T(scope.notModelled)}
-        </p>
+      {g.start && (
+        <div className="max-w-[1600px] mx-auto px-3 pb-2 text-[13px] leading-snug flex flex-col lg:flex-row lg:items-baseline gap-x-6 gap-y-0.5">
+          <p className="text-slate-200 flex items-baseline gap-1.5">
+            <Target className="w-3.5 h-3.5 shrink-0 text-cyan-400 translate-y-0.5" aria-hidden />
+            <span>
+              <span className="font-semibold">{fr ? 'Objectif : ' : 'Goal: '}</span>
+              {T(g.start.goal)}
+            </span>
+          </p>
+          <p className="text-cyan-200 ps-5 lg:ps-0">
+            <span className="font-semibold">{fr ? 'Commencez par : ' : 'Start with: '}</span>
+            {T(g.start.first)}
+          </p>
+        </div>
       )}
       {open && (
         <div className="max-w-[1600px] mx-auto px-3 pb-3 pt-2 grid gap-4 md:grid-cols-3 text-xs text-slate-300 border-t border-oa-hairline">
-          <p className="md:col-span-3 text-slate-400">{T(g.purpose)}</p>
+          <p className="md:col-span-3 text-slate-300">{T(g.purpose)}</p>
+          {scope?.status === 'prototype' && (
+            <p className="md:col-span-3 text-amber-200/90">
+              <span className="font-semibold">{fr ? 'Limites du simulateur : ' : 'Simulator limits: '}</span>
+              {T(scope.notModelled)}
+            </p>
+          )}
           <div>
-            <h3 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1.5">{fr ? 'Ce que vous apprenez' : 'What you learn'}</h3>
+            <h3 className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1.5">{fr ? 'Ce que vous apprenez' : 'What you learn'}</h3>
             <ul className="space-y-1 list-disc ps-4">
               {g.learn.map((x, i) => (
                 <li key={i}>{T(x)}</li>
@@ -87,7 +103,7 @@ export function ModuleGuidePanel({
             </ul>
           </div>
           <div>
-            <h3 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1.5">{fr ? 'Comment l’utiliser' : 'How to use it'}</h3>
+            <h3 className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1.5">{fr ? 'Comment l’utiliser' : 'How to use it'}</h3>
             <ol className="space-y-1 list-decimal ps-4">
               {g.steps.map((x, i) => (
                 <li key={i}>{T(x)}</li>
@@ -95,7 +111,7 @@ export function ModuleGuidePanel({
             </ol>
           </div>
           <div>
-            <h3 className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1.5">{fr ? 'À savoir' : 'Good to know'}</h3>
+            <h3 className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1.5">{fr ? 'À savoir' : 'Good to know'}</h3>
             <ul className="space-y-1 list-disc ps-4">
               {g.watch.map((x, i) => (
                 <li key={i}>{T(x)}</li>

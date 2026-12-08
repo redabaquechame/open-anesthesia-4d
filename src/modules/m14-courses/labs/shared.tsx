@@ -39,7 +39,7 @@ export function ReadingGrid({ items }: { items: [string, string][] }) {
     <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2" aria-live="polite">
       {items.map(([label, value]) => (
         <div key={label} className="bg-oa-raised border border-oa-hairline rounded px-2 py-1.5">
-          <dt className="text-[11px] text-slate-400">{label}</dt>
+          <dt className="text-xs text-slate-400">{label}</dt>
           <dd className="font-mono text-white">{value}</dd>
         </div>
       ))}

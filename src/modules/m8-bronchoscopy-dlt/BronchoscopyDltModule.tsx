@@ -138,10 +138,10 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
   const lungName = (s: 'left' | 'right') => (s === 'left' ? L('poumon gauche', 'left lung') : L('poumon droit', 'right lung'));
 
   const btn = (on: boolean, extra = '') =>
-    `px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${on ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'} ${extra}`;
+    `px-2 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${on ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'} ${extra}`;
   const slider = (label: string, value: number, shown: string, min: number, max: number, step: number, set: (v: number) => void, color = 'text-slate-200') => (
     <label className="block">
-      <div className="flex justify-between text-[11px]">
+      <div className="flex justify-between text-xs">
         <span>{label}</span>
         <span className={`font-mono ${color}`}>{shown}</span>
       </div>
@@ -151,7 +151,7 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
   const marker = (angle: number | null, text: string, cls: string) =>
     angle == null ? null : (
       <span
-        className={`absolute -translate-x-1/2 -translate-y-1/2 font-mono text-[11px] font-bold ${cls}`}
+        className={`absolute -translate-x-1/2 -translate-y-1/2 font-mono text-xs font-bold ${cls}`}
         style={{ left: `${50 + Math.cos(angle) * 41}%`, top: `${50 - Math.sin(angle) * 41}%` }}
       >
         {text}
@@ -175,11 +175,11 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
             <div className="px-3 py-2 bg-oa-surface2 border-b border-slate-800 flex flex-wrap items-center gap-1.5 text-xs">
               <span className="font-bold text-cyan-300 mr-auto">{L('Arbre trachéobronchique réel', 'Real tracheobronchial tree')}</span>
               {(['front', 'carina', 'left'] as AirwayView[]).map((v) => (
-                <button key={v} onClick={() => sceneRef.current?.setView(v)} className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-slate-300 cursor-pointer hover:border-cyan-500">
+                <button key={v} onClick={() => sceneRef.current?.setView(v)} className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-xs text-slate-300 cursor-pointer hover:border-cyan-500">
                   {v === 'front' ? L('Face', 'Front') : v === 'carina' ? L('Carène', 'Carina') : L('Profil G', 'Left side')}
                 </button>
               ))}
-              <button onClick={() => setLabels(!labels)} title={L('Étiquettes', 'Labels')} className={`px-1.5 py-0.5 rounded border text-[10px] flex items-center gap-1 cursor-pointer ${labels ? 'bg-cyan-700 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
+              <button onClick={() => setLabels(!labels)} title={L('Étiquettes', 'Labels')} className={`px-1.5 py-0.5 rounded border text-xs flex items-center gap-1 cursor-pointer ${labels ? 'bg-cyan-700 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}`}>
                 <Tag className="w-3 h-3" />
               </button>
             </div>
@@ -189,7 +189,7 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
                   {status === 'loading' ? L('Chargement de l’anatomie…', 'Loading anatomy…') : L('Impossible de charger le modèle 3D.', 'Could not load the 3D model.')}
                 </div>
               )}
-              <div className="absolute bottom-2 left-2 right-2 z-10 w-fit flex flex-wrap gap-x-2 gap-y-0.5 px-1.5 py-1 rounded-md bg-slate-950/80 text-[10px] text-slate-300 pointer-events-none">
+              <div className="absolute bottom-2 left-2 right-2 z-10 w-fit flex flex-wrap gap-x-2 gap-y-0.5 px-1.5 py-1 rounded-md bg-slate-950/80 text-xs text-slate-300 pointer-events-none">
                 <Legend color="#f4a9b0" text={L('lobe ventilé', 'ventilated lobe')} />
                 <Legend color="#f5b04a" text={L('partiellement obstrué', 'partly obstructed')} />
                 <Legend color="#6f7f99" text={L('non ventilé (collabé)', 'not ventilated (collapsing)')} />
@@ -204,7 +204,7 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
               <span className="font-bold text-amber-300 flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5" /> {L('Fibroscope', 'Bronchoscope')}
               </span>
-              <span className="text-[10px] text-slate-400 truncate pl-2">{whereText}</span>
+              <span className="text-xs text-slate-400 truncate pl-2">{whereText}</span>
             </div>
             <div
               ref={scopeRef}
@@ -216,7 +216,7 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
               <div className="absolute inset-0 pointer-events-none z-10">
                 {marker(overlay?.anteriorAngle ?? null, L('A', 'A'), 'text-amber-200/90')}
                 {marker(overlay?.leftAngle ?? null, L('G', 'L'), 'text-sky-300/90')}
-                <span className="absolute bottom-1.5 right-2 text-[9px] font-mono text-slate-500">W/S · A/D · Q/E</span>
+                <span className="absolute bottom-1.5 right-2 text-xs font-mono text-slate-500">W/S · A/D · Q/E</span>
               </div>
             </div>
           </div>
@@ -235,7 +235,7 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
         {/* Measurements + monitor */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
           <div className="md:col-span-3 bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-2">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <Metric label={L('Ballonnet ↔ carène', 'Cuff top ↔ carina')} value={out ? (out.toCarina >= 0 ? `${mm(out.toCarina)} ${L('sous', 'below')}` : `${mm(-out.toCarina)} ${L('au-dessus', 'above')}`) : '—'} accent={out && out.toCarina < 0 ? 'text-rose-300' : 'text-emerald-300'} />
               <Metric label={side === 'left' ? L('Extrémité ↔ éperon LSG/LIG', 'Tip ↔ LUL/LLL carina') : L('Extrémité ↔ orifice LSD', 'Tip ↔ RUL orifice')} value={out ? mm(out.toSecondaryCarina) : '—'} accent={out && out.toSecondaryCarina < 0 ? 'text-rose-300' : 'text-slate-100'} />
               <Metric label={L('Marge de sécurité (Benumof)', 'Margin of safety (Benumof)')} value={out ? mm(out.marginOfSafety) : '—'} />
@@ -243,8 +243,8 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
               <Metric label={L('Pression ballonnet (modèle)', 'Cuff pressure (model)')} value={out ? `${out.cuffPressure.toFixed(0)} cmH2O` : '—'} accent={out && out.cuffPressure > 30 ? 'text-rose-300' : 'text-slate-100'} />
               <Metric label={L('Isolation pulmonaire', 'Lung isolation')} value={out ? { complete: L('complète', 'complete'), partial: L('partielle', 'partial'), none: L('aucune', 'none') }[out.isolation] : '—'} accent={out?.isolation === 'complete' ? 'text-emerald-300' : 'text-amber-300'} />
             </div>
-            <table className="w-full text-[11px] font-mono">
-              <thead className="text-slate-500 text-[10px]">
+            <table className="w-full text-xs font-mono">
+              <thead className="text-slate-500 text-xs">
                 <tr>
                   <th className="text-left font-normal">{L('Lobe', 'Lobe')}</th>
                   <th className="text-left font-normal">{L('Lumière', 'Lumen')}</th>
@@ -281,14 +281,14 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
           <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-400">{L('1. Patient et sonde', '1. Patient and tube')}</h2>
           <div className="grid grid-cols-2 gap-1.5">
             {(['male', 'female', 'shortLeft', 'specimen'] as D.AnatomyVariant[]).map((a) => (
-              <button key={a} className={btn(anatomy === a, 'text-[10px]')} onClick={() => setAnatomy(a)}>
+              <button key={a} className={btn(anatomy === a, 'text-xs')} onClick={() => setAnatomy(a)}>
                 {fr ? ANATOMY_LABEL[a].fr : ANATOMY_LABEL[a].en}
               </button>
             ))}
           </div>
           {slider(L('Taille du patient', 'Patient height'), heightCm, `${heightCm} cm`, 150, 195, 1, setHeightCm)}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-slate-400 mr-auto">{L('Sonde gauche', 'Left DLT')}</span>
+            <span className="text-xs text-slate-400 mr-auto">{L('Sonde gauche', 'Left DLT')}</span>
             {([35, 37, 39, 41] as D.DltSize[]).map((s) => (
               <button key={s} className={btn(size === s, 'font-mono')} onClick={() => setSize(s)}>
                 {s} Fr
@@ -299,12 +299,12 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
             {slider(L('Profondeur aux incisives', 'Depth at the incisors'), depthCm, `${depthCm.toFixed(1)} cm`, 24, 34, 0.1, setDepthCm, 'text-cyan-300')}
             <div className="flex gap-1 mt-1">
               {[-1, -0.5, -0.1, 0.1, 0.5, 1].map((d) => (
-                <button key={d} onClick={() => setDepthCm((v) => Math.max(24, Math.min(34, Math.round((v + d) * 10) / 10)))} className="flex-1 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-[10px] cursor-pointer hover:border-cyan-400">
+                <button key={d} onClick={() => setDepthCm((v) => Math.max(24, Math.min(34, Math.round((v + d) * 10) / 10)))} className="flex-1 py-1 rounded bg-slate-900 border border-slate-700 font-mono text-xs cursor-pointer hover:border-cyan-400">
                   {d > 0 ? `+${d}` : d}
                 </button>
               ))}
             </div>
-            <button onClick={() => setDepthCm(Math.round(brodsky * 10) / 10)} className="mt-1.5 w-full py-1 rounded-lg border border-cyan-700 bg-cyan-950/50 text-cyan-200 text-[11px] cursor-pointer hover:border-cyan-400">
+            <button onClick={() => setDepthCm(Math.round(brodsky * 10) / 10)} className="mt-1.5 w-full py-1 rounded-lg border border-cyan-700 bg-cyan-950/50 text-cyan-200 text-xs cursor-pointer hover:border-cyan-400">
               {L(`Placer selon Brodsky : ${brodsky.toFixed(1)} cm`, `Place per Brodsky: ${brodsky.toFixed(1)} cm`)}
             </button>
           </div>
@@ -328,13 +328,13 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
             <>
               <div className="grid grid-cols-2 gap-1.5">
                 {(['right', 'left'] as const).map((s) => (
-                  <button key={s} className={btn(upSide === s, 'text-[10px]')} onClick={() => setUpSide(s)}>
+                  <button key={s} className={btn(upSide === s, 'text-xs')} onClick={() => setUpSide(s)}>
                     {s === 'right' ? L('Côté droit en haut', 'Right side up') : L('Côté gauche en haut', 'Left side up')}
                   </button>
                 ))}
               </div>
               {slider(L('Retrait de la sonde au retournement', 'Tube pulled back on turning'), migrationMm, `${migrationMm.toFixed(1)} mm`, 0, 20, 0.1, setMigrationMm, 'text-violet-300')}
-              <p className="text-[10px] text-slate-500 leading-snug">
+              <p className="text-xs text-slate-500 leading-snug">
                 {L('Yoon 2005 (100 patients, sonde gauche) : déplacement 6,3 ± 5,5 mm mesuré orifice trachéal ↔ carène (2,4 ± 3,6 mm côté bronchique) ; > 5 mm chez 48 %. Toujours recontrôler au fibroscope après le retournement.', 'Yoon 2005 (100 patients, left DLT): displacement 6.3 ± 5.5 mm measured tracheal opening ↔ carina (2.4 ± 3.6 mm on the bronchial side); > 5 mm in 48%. Always re-check with the bronchoscope after turning.')}
               </p>
             </>
@@ -347,7 +347,7 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
           </h2>
           <div className="grid grid-cols-3 gap-1.5">
             {(['none', 'tracheal', 'bronchial'] as D.Clamp[]).map((c) => (
-              <button key={c} className={btn(clamp === c, 'text-[10px] leading-tight')} onClick={() => setClamp(c)}>
+              <button key={c} className={btn(clamp === c, 'text-xs leading-tight')} onClick={() => setClamp(c)}>
                 {c === 'none' ? L('Deux poumons', 'Both lungs') : c === 'tracheal' ? L(`Clamp trachéal → ${lungName(lungOf('bronchial'))}`, `Clamp tracheal → ${lungName(lungOf('bronchial'))}`) : L(`Clamp bronchique → ${lungName(lungOf('tracheal'))}`, `Clamp bronchial → ${lungName(lungOf('tracheal'))}`)}
               </button>
             ))}
@@ -366,13 +366,13 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
             <h2 className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
               <Gauge className="w-3.5 h-3.5" /> {L('4. Fibroscope', '4. Bronchoscope')}
             </h2>
-            <button onClick={() => setScope({ lumen: scope.lumen, advanceMm: 0, steer: scope.steer, flexDeg: 0, twistDeg: 0 })} className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-white cursor-pointer">
+            <button onClick={() => setScope({ lumen: scope.lumen, advanceMm: 0, steer: scope.steer, flexDeg: 0, twistDeg: 0 })} className="flex items-center gap-1 text-xs text-slate-400 hover:text-white cursor-pointer">
               <RotateCcw className="w-3 h-3" /> {L('Au bout de la lumière', 'To lumen tip')}
             </button>
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             {(['tracheal', 'bronchial'] as const).map((l) => (
-              <button key={l} className={btn(scope.lumen === l, 'text-[10px]')} onClick={() => nudge({ lumen: l, advanceMm: 0 })}>
+              <button key={l} className={btn(scope.lumen === l, 'text-xs')} onClick={() => nudge({ lumen: l, advanceMm: 0 })}>
                 {l === 'tracheal' ? L('Par la lumière trachéale', 'Through tracheal lumen') : L('Par la lumière bronchique', 'Through bronchial lumen')}
               </button>
             ))}
@@ -380,7 +380,7 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
           {scope.lumen === 'tracheal' && (
             <div className="grid grid-cols-2 gap-1.5">
               {(['right', 'left'] as const).map((s) => (
-                <button key={s} className={btn(scope.steer === s, 'text-[10px]')} onClick={() => nudge({ steer: s })}>
+                <button key={s} className={btn(scope.steer === s, 'text-xs')} onClick={() => nudge({ steer: s })}>
                   {s === 'right' ? L('Au-delà : bronche droite', 'Beyond: right bronchus') : L('Au-delà : bronche gauche', 'Beyond: left bronchus')}
                 </button>
               ))}
@@ -389,12 +389,12 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
           {slider(L('Avancer (depuis l’orifice de la lumière)', 'Advance (from the lumen opening)'), scope.advanceMm, `${scope.advanceMm > 0 ? '+' : ''}${scope.advanceMm} mm`, -60, 90, 0.5, (v) => nudge({ advanceMm: v }), 'text-amber-300')}
           {slider(L('Béquillage', 'Tip flexion'), scope.flexDeg, `${scope.flexDeg}°`, -60, 60, 1, (v) => nudge({ flexDeg: v }))}
           {slider(L('Rotation', 'Rotation'), scope.twistDeg, `${scope.twistDeg}°`, -180, 180, 5, (v) => nudge({ twistDeg: v }))}
-          <p className="text-[10px] text-slate-500 leading-snug">
+          <p className="text-xs text-slate-500 leading-snug">
             {L('Repère : par la lumière trachéale, la carène doit être nette et seul le bord supérieur du ballonnet bleu visible dans la bronche gauche. A = antérieur (anneaux cartilagineux), la paroi postérieure membraneuse n’a pas d’anneaux.', 'Landmark: through the tracheal lumen the carina should be sharp, with only the top edge of the blue cuff visible in the left bronchus. A = anterior (cartilage rings); the posterior membranous wall has no rings.')}
           </p>
         </div>
 
-        <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
+        <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs text-slate-300 leading-relaxed">
           <div className="font-bold text-amber-300 flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5" /> {L('Pourquoi une sonde gauche', 'Why a left-sided tube')}
           </div>
@@ -404,13 +404,13 @@ export function BronchoscopyDltModule({ locale }: { locale: LocaleCode }) {
               `Left main bronchus here: ${out ? mm(out.landmarks.leftMain) : '—'}; right main bronchus to the RUL orifice: ${out ? mm(out.landmarks.rul[0]) : '—'}. A left DLT's margin of safety (Benumof) is the left main length minus the 30 mm between the top of the cuff and the tip. A left main bronchus < 40 mm carries more desaturation during one-lung ventilation (Yao 2019).`
             )}
           </p>
-          <p className="text-[10px] text-slate-500">
+          <p className="text-xs text-slate-500">
             {L(
               'Modèle de simulation : voies aériennes réelles (BodyParts3D, un homme adulte) recalées sur les moyennes de Benumof 1987 ; profondeur de Brodsky 1991 ; saturation de Severinghaus 1979. Compliance, résistances, shunt de base, poids de gravité et de VPH, tailles des lumières (À VÉRIFIER) et volumes lobaires sont illustratifs.',
               'Simulator model: real airway (BodyParts3D, one adult male) rescaled to the Benumof 1987 averages; Brodsky 1991 depth; Severinghaus 1979 saturation. Compliance, resistances, baseline shunt, gravity and HPV weights, lumen sizes (VERIFY) and lobe volumes are illustrative.'
             )}
           </p>
-          <p className="text-[9px] text-slate-600">{anatomyCredit(locale !== 'en-INT')}</p>
+          <p className="text-xs text-slate-600">{anatomyCredit(locale !== 'en-INT')}</p>
         </div>
       </aside>
     </main>
@@ -429,7 +429,7 @@ function Legend({ color, text }: { color: string; text: string }) {
 function Metric({ label, value, accent = 'text-slate-100' }: { label: string; value: string; accent?: string }) {
   return (
     <div className="bg-slate-950/60 border border-slate-800 rounded-lg px-2 py-1.5">
-      <div className="text-[10px] text-slate-500">{label}</div>
+      <div className="text-xs text-slate-500">{label}</div>
       <div className={`font-mono font-semibold ${accent}`}>{value}</div>
     </div>
   );
@@ -546,7 +546,7 @@ function OlvMonitor({ out, rr, peep, fr }: { out: D.DltOutputs | null; rr: numbe
   const spo2Color = spo2 == null ? 'text-slate-400' : spo2 < 90 ? 'text-rose-400' : spo2 < 94 ? 'text-amber-300' : 'text-cyan-300';
   return (
     <div className="flex flex-col h-full gap-1.5">
-      <div className="flex justify-between text-[10px] font-mono text-yellow-300">
+      <div className="flex justify-between text-xs font-mono text-yellow-300">
         <span>Paw (cmH2O)</span>
         <span className="text-slate-500">0–60</span>
       </div>
@@ -561,7 +561,7 @@ function OlvMonitor({ out, rr, peep, fr }: { out: D.DltOutputs | null; rr: numbe
         <Vital label="Qs/Qt" value={g ? `${(g.shunt * 100).toFixed(0)}%` : '—'} color="text-slate-100" big />
         <Vital label={L('VA (L/min)', 'VA (L/min)')} value={g ? g.va.toFixed(1) : '—'} color="text-slate-100" />
       </div>
-      <p className="text-[9px] text-slate-500 leading-snug">
+      <p className="text-xs text-slate-500 leading-snug">
         <span className="block font-semibold text-amber-200">
           {L(
             'Valeurs à l’équilibre : le volume courant et la fréquence changent la PaCO2 (PaCO2 = 0,863 × VCO2 / VA) et, par elle, la PaO2. Le délai réel pour atteindre l’équilibre (plusieurs minutes pour le CO2) n’est pas simulé.',
@@ -580,7 +580,7 @@ function OlvMonitor({ out, rr, peep, fr }: { out: D.DltOutputs | null; rr: numbe
 function Vital({ label, value, color, big }: { label: string; value: string; color: string; big?: boolean }) {
   return (
     <div className="bg-slate-950/70 border border-slate-800 rounded px-1 py-1">
-      <div className="text-[9px] text-slate-500">{label}</div>
+      <div className="text-xs text-slate-500">{label}</div>
       <div className={`${big ? 'text-lg' : 'text-sm'} font-bold leading-tight ${color}`}>{value}</div>
     </div>
   );

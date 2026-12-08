@@ -127,7 +127,7 @@ export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCo
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm font-semibold text-white">{i + 1}. {l.title}</span>
                         <span className="block text-xs text-slate-400">{l.objectives.join(' · ')}</span>
-                        <span className="block text-[11px] text-slate-500 mt-1">
+                        <span className="block text-xs text-slate-500 mt-1">
                           {s.mastered ? 'Maîtrisée' : s.started ? 'En cours' : 'Pas commencée'} · jalons SMAAR {l.jalons.join(', ')} (proposition non officielle)
                         </span>
                       </span>
@@ -136,7 +136,7 @@ export function CourseModule({ locale: _locale, onNavigate }: { locale: LocaleCo
                 );
               })}
             </ol>
-            <p className="text-[11px] text-slate-500">Cours non encore relu par des anesthésistes : il ne remplace ni votre formation ni les protocoles de votre établissement.</p>
+            <p className="text-xs text-slate-500">Cours non encore relu par des anesthésistes : il ne remplace ni votre formation ni les protocoles de votre établissement.</p>
           </>
         )}
 

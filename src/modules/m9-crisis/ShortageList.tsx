@@ -35,7 +35,7 @@ export function ShortageList({ p, compact = false }: { p: CrisisProtocol; compac
               </p>
             )}
             {!compact && (
-              <p className="mt-1 text-[11px] text-oa-text-muted">
+              <p className="mt-1 text-xs text-oa-text-muted">
                 Sources :{' '}
                 {[...sources].map(([src, url], i) => (
                   <span key={src}>

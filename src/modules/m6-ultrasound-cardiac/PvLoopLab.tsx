@@ -86,7 +86,7 @@ export function PvLoopLab({ locale }: { locale: LocaleCode }) {
         </div>
         <canvas ref={loopRef} className="w-full h-[340px] block rounded-lg bg-oa-canvas" />
         <canvas ref={traceRef} className="w-full h-[150px] block rounded-lg bg-oa-canvas" />
-        <p className="text-[10px] text-slate-500 leading-relaxed">
+        <p className="text-xs text-slate-500 leading-relaxed">
           {fr
             ? 'Modèle de simulateur : ventricule à élastance variable (Suga & Sagawa), valves par la relation de Bernoulli simplifiée, post-charge en Windkessel à 3 éléments (Westerhof). Paramètres illustratifs réglés sur des valeurs adultes de manuel.'
             : 'Simulator model: time-varying elastance ventricle (Suga & Sagawa), valves from the simplified Bernoulli relation, 3-element Windkessel afterload (Westerhof). Parameters are illustrative, tuned to textbook adult values.'}
@@ -113,7 +113,7 @@ export function PvLoopLab({ locale }: { locale: LocaleCode }) {
           </button>
         </div>
 
-        <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 text-[11px]">
+        <div className="bg-oa-surface border border-slate-800 rounded-xl p-3 text-xs">
           <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">{fr ? 'Résultats du modèle' : 'Model output'}</h3>
           {metric('EDV / ESV', `${result.edv.toFixed(0)} / ${result.esv.toFixed(0)} mL`)}
           {metric(fr ? 'VES total / antérograde' : 'Total / forward SV', `${result.totalSv.toFixed(0)} / ${result.forwardSv.toFixed(0)} mL`, result.forwardSv < result.totalSv * 0.8)}
@@ -131,7 +131,7 @@ export function PvLoopLab({ locale }: { locale: LocaleCode }) {
           {SHOCK_MATRIX.map((row) => (
             <div key={row.type.en} className="p-2 rounded-lg bg-slate-900 border border-slate-800">
               <div className={`font-bold ${row.color}`}>{fr ? row.type.fr : row.type.en}</div>
-              <div className="text-[11px] text-slate-300">{fr ? row.firstLine.fr : row.firstLine.en}</div>
+              <div className="text-xs text-slate-300">{fr ? row.firstLine.fr : row.firstLine.en}</div>
             </div>
           ))}
         </div>
