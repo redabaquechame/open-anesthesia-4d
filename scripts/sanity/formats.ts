@@ -8,7 +8,7 @@ import { FORMAT_ITEMS, PROGRESSIVE_CASES } from '../../src/revision/formats/item
 import { ESSAY_SUBJECTS, FMPC_PLAN_URGENCE } from '../../src/revision/formats/essays';
 import { QROC_MAX_WORDS, normaliseAnswer, scoreCase, scoreMtf, scoreOrdering, scoreQrm, scoreQroc, wordCount } from '../../src/revision/formats/scoring';
 import type { CaseStep, FormatItem } from '../../src/revision/formats/types';
-import { FLAW_CHECKS, allOrNoneOfTheAbove, type FlawKind } from '../../src/revision/flaws';
+import { CLINICAL_CASE_FLOOR, FLAW_CHECKS, allOrNoneOfTheAbove, isClinicalCase, type FlawKind } from '../../src/revision/flaws';
 import { FLAW_BASELINE } from '../../src/revision/flawBaseline';
 
 type Check = (name: string, ok: boolean, detail: string) => void;
@@ -93,4 +93,14 @@ export function runFormatChecks(check: Check) {
     check(`Flaws (${kind}): no new flawed question; fixed ones leave the baseline`, added.length === 0 && fixed.length === 0,
       added.length ? `new: ${added.join(', ')}` : fixed.length ? `fixed, remove from flawBaseline.ts: ${fixed.join(', ')}` : `${flagged.length} left to rewrite`);
   }
+
+  // Clinical-case share (ratchet): may rise, never fall below the floor in flaws.ts.
+  const caseProbe: [string, boolean][] = [['Homme de 58 ans, colectomie.', true], ['Un blessé arrive au PMCA.', true],
+    ['Une parturiente à 38 SA.', true], ['Chez le patient âgé, la CAM :', false], ['Selon la SFAR 2024, quand ?', false]];
+  const caseMiss = caseProbe.filter(([s, want]) => isClinicalCase({ stem: s }) !== want).map(([s]) => s);
+  check('Flaws: clinical-case detector reads specific patients only', caseMiss.length === 0, caseMiss.join(' | ') || 'ok');
+  const cases = QUESTIONS.filter(isClinicalCase).length;
+  const share = cases / QUESTIONS.length;
+  check('Flaws: clinical-case stems at or above the floor', share >= CLINICAL_CASE_FLOOR,
+    `${cases} / ${QUESTIONS.length} = ${(100 * share).toFixed(1)} % (floor ${(100 * CLINICAL_CASE_FLOOR).toFixed(0)} %, target 60 %)`);
 }
