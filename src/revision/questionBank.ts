@@ -19,6 +19,7 @@ import { AIRWAY_ITEMS } from './banks/airway';
 import { CRISES_ITEMS } from './banks/crises';
 import { PHARMACO_ITEMS } from './banks/pharmaco';
 import { REA_ITEMS } from './banks/rea';
+import { SOINS_REA_ITEMS } from './banks/soinsRea';
 import { TERRAIN_ITEMS } from './banks/terrain';
 import { DOULEUR_ITEMS } from './banks/douleur';
 import { PATHOLOGIES_ITEMS } from './banks/pathologies';
@@ -603,4 +604,4 @@ const ITEMS: Q[] = [
     answer: 0, why: 'Enfant : liquides clairs 1 h, lait maternel 3 h, lait infantile ou non humain 4 h.' },
 ];
 
-export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS, ...CRISES_ITEMS, ...PHARMACO_ITEMS, ...REA_ITEMS, ...TERRAIN_ITEMS, ...DOULEUR_ITEMS, ...PATHOLOGIES_ITEMS, ...QUALITE_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic], ispits: TOPIC_ISPITS[q.topic] }));
+export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS, ...CRISES_ITEMS, ...PHARMACO_ITEMS, ...REA_ITEMS, ...SOINS_REA_ITEMS, ...TERRAIN_ITEMS, ...DOULEUR_ITEMS, ...PATHOLOGIES_ITEMS, ...QUALITE_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic], ispits: TOPIC_ISPITS[q.topic] }));

@@ -4,7 +4,7 @@
  * Imports the full claim text: call it from a dynamic import only.
  */
 import { ALL_CLAIM_FR, ALL_CLAIMS } from './allClaims';
-import type { ClinicalClaim } from './claimRegistry';
+import { BORROWED_CLAIMS, type ClinicalClaim } from './claimRegistry';
 
 
 export async function roomClaims(tab: string): Promise<{ claims: ClinicalClaim[]; fr: typeof ALL_CLAIM_FR }> {
@@ -18,6 +18,10 @@ export async function roomClaims(tab: string): Promise<{ claims: ClinicalClaim[]
   } else if (tab === 'M15') {
     const { ROUTINE_SHEETS } = await import('../modules/m15-protocols/routineSheets');
     ids = new Set(ROUTINE_SHEETS.flatMap((s) => s.sections.flatMap((x) => x.lines.flatMap((l) => ('claim' in l ? [l.claim] : [])))));
+  } else if (tab === 'M13') {
+    // Machine room (core claims) and ICU box room (claims of the « Soins infirmiers en réanimation » course).
+    const { BOX_CHECKS } = await import('../lesson/boxRea');
+    ids = new Set([...BORROWED_CLAIMS.M13, ...BOX_CHECKS.flatMap((c) => c.claimIds)]);
   } else if (tab === 'M16') {
     const { LA_CALC_CLAIMS } = await import('../modules/m16-drugs/laLimits');
     ids = new Set([...ALL_CLAIMS.filter((c) => c.id.startsWith('rx-')).map((c) => c.id), ...LA_CALC_CLAIMS]);

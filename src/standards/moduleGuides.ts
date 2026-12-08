@@ -146,10 +146,10 @@ export const MODULE_GUIDES: ModuleGuide[] = [
   {
     id: 'M13',
     group: 'or',
-    title: { fr: 'Chambre des erreurs : vérifier la machine', en: 'Room of errors: machine checkout' },
+    title: { fr: 'Chambre des erreurs : vérifier la machine et le box', en: 'Room of errors: machine and ICU bed-space checks' },
     purpose: {
-      fr: 'S’entraîner à trouver, avant l’induction, les anomalies qui peuvent tuer : réserve d’O2, aspiration, évacuation des gaz, déconnexion.',
-      en: 'Practise finding, before induction, the faults that can kill: O2 reserve, suction, scavenging, disconnection.',
+      fr: 'S’entraîner à trouver les anomalies qui peuvent tuer : avant l’induction sur la machine d’anesthésie (réserve d’O2, aspiration, évacuation des gaz, déconnexion), ou à l’installation d’un patient de réanimation (BAVU, alarmes, chariot d’urgence, trachéotomie, drain, seringue de noradrénaline).',
+      en: 'Practise finding the faults that can kill: before induction on the anaesthesia machine (O2 reserve, suction, scavenging, disconnection), or when an ICU patient is installed (bag-valve device, alarms, emergency trolley, tracheostomy, chest drain, norepinephrine syringe).',
     },
     learn: [
       { fr: 'L’ordre d’une vérification complète en six postes', en: 'The order of a full checkout in six stations' },
@@ -157,7 +157,7 @@ export const MODULE_GUIDES: ModuleGuide[] = [
       { fr: 'Les anomalies vitales qui interdisent d’induire', en: 'The vital faults that forbid induction' },
     ],
     steps: [
-      { fr: 'Choisissez le mode : guidé, autonome ou examen.', en: 'Choose the mode: guided, solo or exam.' },
+      { fr: 'Choisissez la salle (machine ou box de réanimation) et le mode : guidé, autonome ou examen.', en: 'Choose the room (machine or ICU bed space) and the mode: guided, solo or exam.' },
       { fr: 'Parcourez les six postes et décidez pour chaque contrôle : conforme ou non conforme.', en: 'Walk the six stations and decide for each check: pass or fail.' },
       { fr: 'Terminez et lisez le débriefing : anomalies trouvées, manquées et fausses alertes.', en: 'Finish and read the debrief: faults found, missed and false alarms.' },
     ],

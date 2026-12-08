@@ -10,6 +10,7 @@ import { EXERCISES_NEEDED, gain, lessonState, MASTERY_SHARE, recordExercise, tes
 import { QUESTIONS } from '../../revision/questionBank';
 import { BTN, BTN_OFF, BTN_ON, JALON_TITLE, PANE, QuestionCard } from '../../revision/QuestionCard';
 import { rngFor } from '../../lesson/roomOfErrors';
+import { pushRoute } from '../../utils/hashRoute';
 import { Lab } from './labs';
 import { SourceList } from '../../components/SourceList';
 import { ORIGIN_LABEL, originOf } from '../../standards/provenance';
@@ -212,7 +213,13 @@ export function LessonView({ lesson, progress: lp, update, onTestDone, onNextLes
             <div className={`${PANE} p-4 space-y-2`}>
               <h4 className="text-sm font-semibold text-white">Dans le simulateur</h4>
               <p className="text-sm text-slate-300">{lesson.task.text}</p>
-              <button type="button" className={`${BTN} ${BTN_OFF} min-h-11`} onClick={() => onNavigate?.(lesson.task!.module)}>
+              <button type="button" className={`${BTN} ${BTN_OFF} min-h-11`} onClick={() => {
+                const t = lesson.task!;
+                if (t.item) {
+                  pushRoute(t.module, t.item);
+                  window.scrollTo({ top: 0 });
+                } else onNavigate?.(t.module);
+              }}>
                 Ouvrir : {MODULE_GUIDES.find((g) => g.id === lesson.task!.module)?.title.fr}
               </button>
             </div>

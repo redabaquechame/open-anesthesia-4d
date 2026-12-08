@@ -28,7 +28,7 @@ const lang = (l: LocaleCode): 'fr' | 'en' => (l.startsWith('fr') ? 'fr' : 'en');
 
 /** The curriculum's claims are loaded only when its screen is open: they stay out of the first download. */
 // Rooms whose claims live outside the core registry (see roomClaims.ts).
-const LAZY_ROOMS = new Set(['M12', 'M14', 'M15', 'M16']);
+const LAZY_ROOMS = new Set(['M12', 'M13', 'M14', 'M15', 'M16']);
 
 function useModuleClaims(tab: string) {
   const [curriculum, setCurriculum] = useState<{ tab: string; claims: ClinicalClaim[]; fr: typeof CLAIM_FR } | null>(null);

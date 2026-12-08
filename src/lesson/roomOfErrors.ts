@@ -32,7 +32,8 @@ export interface Observation {
 
 export interface Check {
   id: string;
-  station: StationId;
+  /** A station of the room the check belongs to (StationId here, BoxStationId in boxRea.ts). */
+  station: string;
   title: string;
   /** What the learner does. */
   action: string;
@@ -292,8 +293,8 @@ export interface Scenario {
   observations: Record<string, Observation>;
 }
 
-/** Scenario `seed`: 3 to 5 faults, at least two of them vital. */
-export function buildScenario(seed: number): Scenario {
+/** Scenario `seed`: 3 to 5 faults, at least two of them vital. `checks` defaults to this machine room. */
+export function buildScenario(seed: number, checks: Check[] = CHECKS): Scenario {
   const r = rngFor(seed);
   const shuffle = <T>(xs: T[]) => {
     const a = [...xs];
@@ -304,11 +305,11 @@ export function buildScenario(seed: number): Scenario {
     return a;
   };
   const n = int(r, 3, 5);
-  const vital = shuffle(CHECKS.filter((c) => c.vital)).slice(0, 2);
-  const others = shuffle(CHECKS.filter((c) => !vital.includes(c))).slice(0, n - vital.length);
+  const vital = shuffle(checks.filter((c) => c.vital)).slice(0, 2);
+  const others = shuffle(checks.filter((c) => !vital.includes(c))).slice(0, n - vital.length);
   const faults = [...vital, ...others].map((c) => c.id);
   const observations: Record<string, Observation> = {};
-  for (const c of CHECKS) observations[c.id] = faults.includes(c.id) ? c.faulty(r) : c.normal(r);
+  for (const c of checks) observations[c.id] = faults.includes(c.id) ? c.faulty(r) : c.normal(r);
   return { seed, faults, observations };
 }
 
@@ -328,10 +329,10 @@ export interface Result {
 
 export const PASS_SHARE = 0.8;
 
-export function grade(s: Scenario, d: Decisions): Result {
+export function grade(s: Scenario, d: Decisions, checks: Check[] = CHECKS): Result {
   const found: string[] = [], missed: string[] = [], falseAlarms: string[] = [], unanswered: string[] = [];
   let correct = 0;
-  for (const c of CHECKS) {
+  for (const c of checks) {
     const faulty = s.faults.includes(c.id);
     const said = d[c.id];
     if (said === undefined) {
@@ -343,7 +344,7 @@ export function grade(s: Scenario, d: Decisions): Result {
     if (faulty) (said ? missed : found).push(c.id);
     else if (!said) falseAlarms.push(c.id);
   }
-  const missedVital = missed.filter((id) => CHECKS.find((c) => c.id === id)!.vital);
-  const passed = unanswered.length === 0 && missedVital.length === 0 && correct / CHECKS.length >= PASS_SHARE;
-  return { correct, total: CHECKS.length, found, missed, missedVital, falseAlarms, unanswered, passed };
+  const missedVital = missed.filter((id) => checks.find((c) => c.id === id)!.vital);
+  const passed = unanswered.length === 0 && missedVital.length === 0 && correct / checks.length >= PASS_SHARE;
+  return { correct, total: checks.length, found, missed, missedVital, falseAlarms, unanswered, passed };
 }
