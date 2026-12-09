@@ -1,22 +1,26 @@
 /**
- * Course « Liquides, électrolytes et équilibre acide-base », part A (4 lessons, in French): solutés, remplissage
- * périopératoire de l’adulte, remplissage en réanimation, enfant. ISPITS IAR03 (« Les solutés », si-tc3 here),
- * IAR23 (apports liquidiens de l’enfant) and IAR24 (déséquilibres hydro-électrolytiques); résidanat FMPC 2021
- * biology items 9-13 and the shock items; EDN item 267. Parts B (électrolytes) and C (acide-base, anurie, résorption,
- * épreuves) follow. The ICU lessons « Gaz du sang » and « Liquides et électrolytes » stay in the réanimation course.
+ * Course « Liquides, électrolytes et équilibre acide-base », parts A and B (7 lessons, in French). Part A: solutés,
+ * remplissage périopératoire de l’adulte, remplissage en réanimation, enfant. Part B: sodium, potassium, calcium-
+ * magnésium-phosphore. ISPITS IAR03 (« Les solutés », si-tc3 here), IAR23 (apports liquidiens de l’enfant) and IAR24
+ * (déséquilibres hydro-électrolytiques); résidanat FMPC 2021 biology items 9-13, urgences items 37, 40 and 41 and the
+ * shock items; EDN item 267. Part C (acide-base, anurie, résorption, épreuves) follows. The ICU lessons « Gaz du
+ * sang » and « Liquides et électrolytes » stay in the réanimation course.
  *
- * Every block cites claims with status « sourced » (src/standards/courseClaims/liquides.ts; two shared claims from
+ * Every block cites claims with status « sourced » (src/standards/courseClaims/liquides.ts, plus shared claims of
  * the réanimation and terrain courses). Moroccan texts come first (AMMPS list, Ministry of Health guides 2016 and
- * 2018, SMMU/SMAAR 2023), then French texts (SFAR/SFMU 2021, SFAR 2024, SFAR/ADARPEF 2023, HAS 2025, ANSM), then
- * European and international texts (ESICM 2024-2025, ERAS 2018, NICE NG29, WHO plans). Where they disagree, the
- * lesson says so. Not yet reviewed by clinicians: the screen says so.
+ * 2018, SMMU/SMAAR 2023, AMAREN 2018, CNR/SMAAR 2024), then French texts (SFAR/SFMU 2021, SFAR 2024, SFAR/ADARPEF
+ * 2023, HAS 2025, ANSM), then European, UK and international texts (ESICM 2024-2025, ERAS 2018, NICE NG29, WHO
+ * plans, European hyponatraemia guideline 2014, Society for Endocrinology 2016, UK Kidney Association, Resuscitation
+ * Council UK 2025). No French guideline exists for the electrolyte disorders of part B. Hypernatraemia (no
+ * guideline anywhere) and the details of hypokalaemia replacement rest on open-access reviews, labelled as reviews.
+ * Where texts disagree, the lesson says so. Not yet reviewed by clinicians: the screen says so.
  */
 import type { Course } from '../types';
 
 export const LIQUIDES_COURSE: Course = {
   id: 'liquides',
-  title: 'Liquides, électrolytes et équilibre acide-base : les solutés et le remplissage',
-  summary: 'Savoir ce que contient chaque soluté et ce qui est vendu au Maroc, remplir un adulte au bloc opératoire selon son risque, remplir puis s’arrêter en réanimation, et réhydrater ou remplir un enfant : à partir des textes marocains (liste AMMPS, guides du ministère de la Santé, SMMU/SMAAR) et français (SFAR, SFMU, HAS, ANSM), comparés à l’ESICM, à la NICE et aux plans de l’OMS. Les troubles du sodium, du potassium, du calcium et de l’équilibre acide-base suivent dans les parties B et C ; le cours de réanimation garde ses leçons « Gaz du sang » et « Liquides et électrolytes ».',
+  title: 'Liquides, électrolytes et équilibre acide-base : solutés, remplissage et électrolytes',
+  summary: 'Savoir ce que contient chaque soluté et ce qui est vendu au Maroc, remplir un adulte au bloc opératoire selon son risque, remplir puis s’arrêter en réanimation, et réhydrater ou remplir un enfant, puis corriger le sodium, le potassium et le calcium : à partir des textes marocains (liste AMMPS, guides du ministère de la Santé, SMMU/SMAAR) et français (SFAR, SFMU, HAS, ANSM), comparés à l’ESICM, à la NICE et aux plans de l’OMS. Puis les troubles du sodium, du potassium, du calcium, du magnésium et du phosphore, avec les produits réellement vendus au Maroc ; l’équilibre acide-base suit dans la partie C ; le cours de réanimation garde ses leçons « Gaz du sang » et « Liquides et électrolytes ».',
   tracks: ['IAR', 'MAR'],
   ispits: ['si-tc3', 'iar23', 'iar24'],
   lessons: [
@@ -199,6 +203,142 @@ export const LIQUIDES_COURSE: Course = {
       exercises: ['lqHollidaySegar', 'lqPlanC', 'lqPedBolus'],
       mastery: ['q-lq-ped-bolus', 'q-lq-ped-holliday', 'q-lq-ped-maroc-choc', 'q-lq-ped-planb', 'q-lq-ped-planc', 'q-lq-ped-iso', 'q-lq-ped-map', 'q-lq-ped-sepsis-has'],
       reflect: ['Quel soluté d’entretien votre service pédiatrique prescrit-il, et quelle natrémie en résulte ?', 'Où est la SRO dans votre service, et qui montre aux parents comment la donner ?'],
+    },
+    // ── 5 ───────────────────────────────────────────────────────────────
+    {
+      id: 'lq-sodium',
+      title: 'Hyponatrémie et hypernatrémie',
+      objectives: [
+        'Classer une hyponatrémie par son chiffre et, surtout, par ses symptômes',
+        'Traiter une hyponatrémie avec symptômes sévères : 150 mL de salé à 3 %, + 5 mmol/L, limites de correction',
+        'Reconnaître une hypernatrémie, le patient à risque, et choisir le soluté et la vitesse de correction',
+        'Corriger la natrémie d’un patient hyperglycémique (formule AMAREN)',
+      ],
+      jalons: [2],
+      pretest: ['q-lq-na-severe-tx', 'q-lq-hyperna-shock'],
+      levels: {
+        essentiel: [
+          { text: 'Hyponatrémie : natrémie < 135 mmol/L ; légère 130-135, modérée 125-129, profonde < 125 mmol/L (recommandation européenne 2014, reprise par la Society for Endocrinology en 2016). Aiguë si elle s’est installée en moins de 48 heures, chronique au-delà ou si l’on ne sait pas.', claimIds: ['rea-eje-hypona-def', 'lq-sfe-hypona'] },
+          { text: 'Ce sont les symptômes qui décident, pas le chiffre. Sévères : vomissements, arrêt cardiorespiratoire, convulsions, coma (Glasgow ≤ 8). Modérément sévères : nausées sans vomissements, confusion, céphalées. Des symptômes sévères sont peu probables au-dessus de 130 mmol/L : chercher alors une autre cause.', claimIds: ['lq-sfe-hypona', 'rea-eje-hypona-def'] },
+          { text: 'Symptômes sévères, quelle que soit la cause : 150 mL de salé hypertonique à 3 % IV en 20 minutes, natrémie contrôlée à 20 minutes, à répéter deux fois au plus jusqu’à + 5 mmol/L. Ensuite, ne pas dépasser + 10 mmol/L les premières 24 heures puis + 8 mmol/L par 24 heures (Society for Endocrinology : 10 mmol/L en 24 h ou 18 en 48 h), sous peine de myélinolyse osmotique.', claimIds: ['rea-eje-hypona-treatment', 'lq-sfe-hypona'] },
+          { text: 'Hypernatrémie (revue, il n’existe pas de recommandation) : natrémie > 145 mmol/L, sévère au-delà de 155. C’est un manque d’eau. Elle touche ceux qui ne peuvent pas boire quand ils ont soif : patient intubé, troubles de conscience, nourrisson, sujet âgé. En choc, remplir d’abord au NaCl 0,9 % ou au balancé, quelle que soit la natrémie.', claimIds: ['lq-rev-hyperna'] },
+        ],
+        clinique: [
+          { text: 'Après l’urgence, la cause : l’osmolalité et le sodium urinaires sont au centre du diagnostic étiologique (Society for Endocrinology 2016). Doser la natrémie à 6 et 12 heures puis chaque jour (recommandation européenne 2014).', claimIds: ['lq-sfe-hypona', 'rea-eje-hypona-treatment'] },
+          { text: 'Hyperglycémie : le glucose attire l’eau hors des cellules et abaisse la natrémie mesurée. Protocole AMAREN : Na⁺ corrigée = Na⁺ mesurée + 1,6 × (glycémie en g/L − 1). Une natrémie « normale » chez un patient très hyperglycémique cache donc une hypernatrémie vraie.', claimIds: ['rea-ma-amaren-formulas'] },
+          { text: 'Au Maroc, aucun salé à 3 % n’est vendu prêt à l’emploi (liste AMMPS). Le service le prépare à partir des ampoules de NaCl 10 % (1 g et 17 mEq par ampoule de 10 mL) : suivre le protocole écrit du service, faire recompter et étiqueter. Aucun texte marocain ouvert ne donne de recette.', claimIds: ['lq-ma-ammps-solutes', 'lq-ma-ampoules'] },
+          { text: 'Hypernatrémie (revue) : chronique ou d’ancienneté inconnue, baisser de moins de 0,5 mmol/L/h (12 mmol/L par jour), limite tirée de l’enfant ; aiguë par surcharge sodée (salé hypertonique, bicarbonate), 1 à 2 mmol/L/h. Après le remplissage éventuel, apporter de l’eau : glucosé 5 % ou soluté hypotonique, et traiter la cause (fièvre, diarrhée, diurèse osmotique, diabète insipide).', claimIds: ['lq-rev-hyperna'] },
+        ],
+        preuves: [
+          { text: '150 mL de NaCl 3 % contiennent 150 × 30 g/L = 4,5 g de NaCl, soit 4,5 g ÷ 58,44 = 77 mmol de sodium, le contenu de 4,5 ampoules de NaCl 10 % de 10 mL. Un litre de NaCl 3 % apporte 513 mmol de sodium, contre 154 pour le NaCl 0,9 %.', claimIds: ['rea-eje-hypona-treatment', 'lq-ma-ampoules'], derived: true },
+          { text: 'Hypernatrémie : aucune recommandation n’existe, en France, en Europe ou au Maroc. La leçon s’appuie sur une revue coréenne en accès libre (2023), signalée comme telle. Elle montre que la limite de 0,5 mmol/L/h vient de l’enfant et qu’une correction trop lente (< 6 mmol/L par jour) est associée à plus de décès chez l’adulte de réanimation. Les formules de déficit en eau qu’elle cite ne sont pas enseignées ici : leurs articles d’origine ne sont pas en accès libre.', claimIds: ['lq-rev-hyperna'] },
+          { text: 'Les deux limites de correction de l’hyponatrémie se recoupent : 10 + 8 = 18 mmol/L en 48 heures (Europe 2014) et 18 mmol/L en 48 heures (Society for Endocrinology 2016). Une remontée de 1,5 à 2 mmol/L par heure, entretenue 24 heures, ferait 36 à 48 mmol/L : bien au-delà des deux limites.', claimIds: ['rea-eje-hypona-treatment', 'lq-sfe-hypona'], derived: true },
+        ],
+      },
+      worked: {
+        title: 'Femme de 68 ans, natrémie 116 mmol/L, convulsion',
+        steps: [
+          'Convulsion = symptôme sévère : salé hypertonique à 3 %, 150 mL IV en 20 minutes, quelle que soit la cause, sous la responsabilité d’un senior.',
+          'Natrémie à 20 minutes en lançant le deuxième bolus de 150 mL ; deux répétitions au plus, objectif + 5 mmol/L (121 mmol/L).',
+          'Dès l’amélioration : arrêter l’hypertonique. Plafond à 24 h : 116 + 10 = 126 mmol/L ; à 48 h : 116 + 18 = 134 mmol/L.',
+          'Natrémie à 6 et 12 heures, puis chaque jour ; osmolalité et sodium urinaires pour la cause.',
+        ],
+        claimIds: ['rea-eje-hypona-treatment', 'lq-sfe-hypona'],
+      },
+      exercises: ['lqNaLimit', 'lqNa3pct', 'lqNaCorrected'],
+      mastery: ['q-lq-na-severe-tx', 'q-lq-hyperna-shock', 'q-lq-na-classify', 'q-lq-na-target', 'q-lq-na-limit48', 'q-lq-na-decide', 'q-lq-na-diag', 'q-lq-na-3pct', 'q-lq-hyperna-def', 'q-lq-hyperna-rate', 'q-lq-hyperna-risk', 'q-lq-na-glucose'],
+      reflect: ['Votre service a-t-il un protocole écrit pour préparer le salé à 3 % ? Qui le prépare et qui recompte ?', 'Comment repérez-vous une hypernatrémie chez un patient intubé qui ne peut pas réclamer à boire ?'],
+    },
+    // ── 6 ───────────────────────────────────────────────────────────────
+    {
+      id: 'lq-potassium',
+      title: 'Hyperkaliémie et hypokaliémie',
+      objectives: [
+        'Classer une hyperkaliémie (5,5 / 6,0 / 6,5 mmol/L) et reconnaître l’urgence électrique',
+        'Protéger le cœur avec le calcium disponible au Maroc, puis faire rentrer et éliminer le potassium',
+        'Adapter la conduite à l’enfant, au crush syndrome et à l’acidocétose',
+        'Corriger une hypokaliémie sans danger : voie, dilution, débit maximal, magnésium',
+      ],
+      jalons: [2],
+      pretest: ['q-lq-k-ecg-ca', 'q-lq-hypok-severe'],
+      levels: {
+        essentiel: [
+          { text: 'Hyperkaliémie légère 5,5-5,9, modérée 6,0-6,4, sévère ≥ 6,5 mmol/L ; ECG continu au moins dès 6,5 ou devant des signes ECG (UK Kidney Association).', claimIds: ['rea-ukka-severity-calcium'] },
+          { text: 'Signes ECG = protéger le cœur d’abord : calcium IV. Au Maroc, aucun chlorure de calcium injectable n’est vendu (liste AMMPS) : c’est le gluconate de calcium 10 %, 30 mL en 10 minutes, dose équivalente aux 10 mL de chlorure (6,8 mmol). Le calcium ne baisse pas la kaliémie.', claimIds: ['lq-ma-ammps-electrolytes', 'rea-ukka-severity-calcium', 'lq-rcuk25-k'] },
+          { text: 'Faire rentrer le potassium : 10 unités d’insuline rapide avec 25 g de glucose IV dans l’hyperkaliémie modérée et sévère ; si la glycémie de départ est < 7 mmol/L, glucosé 10 % 50 mL/h pendant 5 heures ; salbutamol nébulisé 10-20 mg en complément, jamais seul dans l’hyperkaliémie sévère. Puis éliminer le potassium : dialyse si l’hyperkaliémie sévère résiste.', claimIds: ['lq-rcuk25-k', 'rea-ukka-shift'] },
+          { text: 'Hypokaliémie (revue, pas de recommandation française ou européenne) : < 3,5 mEq/L ; sévère et menaçante < 2,5. Faiblesse, paralysie, iléus, ondes U et T aplaties, troubles du rythme. Entre 2,5 et 3,5, l’oral peut suffire ; sous 2,5 ou si symptômes, voie IV sous ECG continu.', claimIds: ['lq-rev-hypok'] },
+        ],
+        clinique: [
+          { text: 'Enfant (guide marocain des urgences pédiatriques 2018) : ECG si K⁺ > 6 ; arrêt de tout apport ; salbutamol ; Kayexalate 1 g/kg per os ou en intrarectal (baisse d’environ 1 mEq/L). Si K⁺ > 7 avec signes ECG : gluconate de calcium 10 % 1 mL/kg en 5 minutes, bicarbonate 1-2 mEq/kg (1 mEq = 6 mL de bicarbonate à 1,4 %), glucosé 30 % 1 mL/kg avec insuline rapide 0,1 UI/kg.', claimIds: ['lq-ma-ped-hyperk'] },
+          { text: 'Crush syndrome (SMMU/SMAAR 2023) : la kaliémie monte vite, parfois dès l’arrivée. Insuline 10 U dans 100 mL de glucosé 30 % ; calcium seulement s’il y a des signes ECG ; l’alcalinisation ne baisse pas la kaliémie en urgence ; pas de succinylcholine pour l’intubation ; épuration extrarénale si K⁺ ≥ 6,5 ou troubles du rythme.', claimIds: ['lq-ma-smmu-crush-k'] },
+          { text: 'Acidocétose (protocole AMAREN) : pas d’insuline si K⁺ < 3,5 mmol/L, réhydratation seule et protocole hypokaliémie ; K⁺ > 5,5 : attendre 1 heure et refaire l’ionogramme ; 4 < K⁺ < 5 : 2 g de KCl par litre perfusé, après avoir vérifié la diurèse.', claimIds: ['lq-ma-amaren-k', 'rea-ma-amaren-insulin'] },
+          { text: 'Hypokaliémie sévère (revue) : 40 mmol de KCl dans 1 L de NaCl 0,9 %, 10 mmol/h en règle, 20 mmol/h au maximum ; le NaCl 0,9 % plutôt que le glucosé 5 %, qui fait rentrer le potassium dans les cellules. Doser et corriger le magnésium, sans quoi la kaliémie remonte mal (aussi Resuscitation Council UK 2025).', claimIds: ['lq-rev-hypok', 'lq-rcuk25-k'] },
+        ],
+        preuves: [
+          { text: 'Les textes marocains écrivent « chlorure de calcium », qui n’est pas vendu au Maroc : SMMU/SMAAR 2023 (10 mL en 10 minutes) et la fiche médicament du guide pédiatrique. Le Resuscitation Council UK 2025 prévoit justement le cas : à défaut de chlorure, 30 mL de gluconate de calcium 10 % en 10 minutes. Le gluconate Proamp contient aussi du glucoheptonate : lire la notice.', claimIds: ['lq-ma-ammps-electrolytes', 'lq-ma-smmu-crush-k', 'lq-rcuk25-k'] },
+          { text: 'Bicarbonate : le guide pédiatrique marocain le propose si K⁺ > 7 avec signes ECG ; SMMU/SMAAR 2023 note que l’alcalinisation ne baisse pas la kaliémie en urgence ; l’UK Kidney Association ne le donne pas en routine ; le Resuscitation Council UK le garde pour l’arrêt cardiaque hyperkaliémique (50 mmol).', claimIds: ['lq-ma-ped-hyperk', 'lq-ma-smmu-crush-k', 'rea-ukka-shift', 'lq-rcuk25-k'] },
+          { text: 'Résines : l’UK Kidney Association n’utilise plus le Resonium en routine et le Resuscitation Council UK 2025 cite le cyclosilicate de zirconium sodique, alors que le guide pédiatrique marocain garde le Kayexalate (1 g/kg, commercialisé au Maroc).', claimIds: ['rea-ukka-shift', 'lq-rcuk25-k', 'lq-ma-ped-hyperk', 'lq-ma-ammps-electrolytes'] },
+          { text: '40 mmol de KCl = 40 ÷ 13,4 ≈ 3 ampoules de KCl 10 % de 10 mL (30 mL). À 10 mmol/h, le litre qui les contient passe à 250 mL/h en 4 heures ; à 20 mmol/h, en 2 heures. L’affiche AMAREN ne donne pas de palier entre 3,5 et 4 ni entre 5 et 5,5 mmol/L : le prescripteur doit trancher.', claimIds: ['lq-rev-hypok', 'lq-ma-ampoules', 'lq-ma-amaren-k'], derived: true },
+        ],
+      },
+      worked: {
+        title: 'Homme de 52 ans, dialysé, K⁺ 7,2 mmol/L, QRS larges, à Fès',
+        steps: [
+          'Signes ECG : calcium d’abord. Pas de chlorure de calcium au Maroc : gluconate de calcium 10 %, 30 mL IV en 10 minutes, sous scope.',
+          'Insuline rapide 10 unités avec 25 g de glucose (par exemple 83 mL de glucosé 30 % ou 250 mL de glucosé 10 %) ; salbutamol nébulisé 10-20 mg en complément.',
+          'Glycémie de départ < 7 mmol/L : glucosé 10 % à 50 mL/h pendant 5 heures ; glycémie régulière jusqu’à 6 heures.',
+          'Kaliémie à 1, 2, 4, 6 et 24 heures ; dialyse rapide, car c’est elle qui élimine le potassium.',
+        ],
+        claimIds: ['lq-ma-ammps-electrolytes', 'rea-ukka-severity-calcium', 'rea-ukka-shift', 'lq-rcuk25-k'],
+      },
+      exercises: ['lqKclInfusion', 'lqPedHyperK'],
+      mastery: ['q-lq-k-ecg-ca', 'q-lq-hypok-severe', 'q-lq-k-insulin', 'q-lq-k-salbutamol', 'q-lq-k-crush-bicarb', 'q-lq-k-crush-sux', 'q-lq-k-eer', 'q-lq-k-child', 'q-lq-k-dka', 'q-lq-hypok-fluid', 'q-lq-hypok-mg', 'q-lq-hypok-ecg'],
+      reflect: ['Où sont rangés le gluconate de calcium et l’insuline rapide dans votre salle ? Combien de temps faut-il pour les avoir ?', 'Votre service a-t-il une règle écrite de débit maximal de KCl sur voie périphérique ?'],
+    },
+    // ── 7 ───────────────────────────────────────────────────────────────
+    {
+      id: 'lq-calcium',
+      title: 'Calcium, magnésium, phosphore et syndrome de renutrition',
+      objectives: [
+        'Reconnaître une hypocalcémie aiguë (après thyroïdectomie, transfusion massive) et la traiter au gluconate',
+        'Reconnaître une hypercalcémie grave et la traiter d’abord par le sérum salé',
+        'Penser au magnésium quand le calcium ou le potassium ne remontent pas',
+        'Prévenir et dépister le syndrome de renutrition et l’hypophosphatémie en réanimation',
+      ],
+      jalons: [2],
+      pretest: ['q-lq-ca-thyroid', 'q-lq-phos-refeed'],
+      levels: {
+        essentiel: [
+          { text: 'Hypocalcémie aiguë (Society for Endocrinology 2016) : symptômes en général sous 1,9 mmol/L de calcémie corrigée, selon la vitesse de la baisse : paresthésies autour de la bouche et des doigts, Trousseau, Chvostek, tétanie, laryngospasme, QT long, troubles du rythme, convulsions. Cause hospitalière la plus fréquente : la thyroïdectomie totale ; aussi pancréatite, rhabdomyolyse, transfusion massive.', claimIds: ['lq-sfe-hypoca'] },
+          { text: 'Forme sévère (< 1,9 mmol/L et/ou symptômes) = urgence : 10 à 20 mL de gluconate de calcium 10 % dans 50 à 100 mL de glucosé 5 %, IV en 10 minutes sous ECG, à répéter jusqu’à disparition des symptômes, puis perfusion. Le chlorure de calcium ne passe que par voie centrale, et il n’est pas vendu au Maroc.', claimIds: ['lq-sfe-hypoca', 'lq-ma-ammps-electrolytes'] },
+          { text: 'Hypercalcémie (Society for Endocrinology 2016) : > 3,5 mmol/L = correction urgente (troubles du rythme, coma). Polyurie, soif, nausées, constipation, confusion, QT court. D’abord du NaCl 0,9 % IV, 4 à 6 litres en 24 heures ; puis bisphosphonate IV si besoin.', claimIds: ['lq-sfe-hyperca'] },
+          { text: 'Syndrome de renutrition (CNR/SMAAR 2024) : quand on renourrit un patient dénutri ou à jeun depuis longtemps, phosphate, potassium et magnésium chutent ; tout patient de réanimation est à risque, et le glucosé 5 % de dilution des médicaments peut suffire. Électrolytes au moins une fois par jour les 3 premiers jours, thiamine 200 à 300 mg IV si haut risque.', claimIds: ['lq-ma-refeeding'] },
+        ],
+        clinique: [
+          { text: 'Si la phosphatémie, normale à l’admission (> 0,70 mmol/L), passe sous 0,65 mmol/L ou baisse de plus de 0,16 mmol/L : électrolytes et thiamine IV, ECG, ionogrammes répétés, 0 à 500 kcal/j pendant 48 heures puis 25, 50, 75 et 100 % de la cible sur 72 heures (CNR/SMAAR 2024). L’hypophosphatémie peut aussi faire échouer un sevrage ventilatoire.', claimIds: ['lq-ma-refeeding'] },
+          { text: 'Magnésium : un déficit empêche de corriger le calcium et le potassium. Hypocalcémie liée à une hypomagnésémie : magnésium IV 24 mmol par 24 heures, soit 6 g de sulfate de magnésium dans 500 mL (Society for Endocrinology) ; hypokaliémie : corriger le magnésium en même temps (Resuscitation Council UK 2025).', claimIds: ['lq-sfe-hypoca', 'lq-rcuk25-k'] },
+          { text: 'Hypercalcémie : 90 % des cas sont une hyperparathyroïdie primaire ou un cancer. Surveiller la surcharge chez l’insuffisant rénal et le sujet âgé ; le furosémide ne sert qu’en cas de surcharge, il ne baisse pas la calcémie. Acide zolédronique 4 mg en 15 minutes : effet maximal en 2 à 4 jours.', claimIds: ['lq-sfe-hyperca'] },
+          { text: 'Au Maroc (liste AMMPS) : gluconate de calcium Proamp 10 %, sulfate de magnésium Proamp à 0,15 g/mL (15 %), Phocytan (glucose-1-phosphate, 0,66 mmol/mL) sont commercialisés ; ni chlorure de calcium ni phosphate de potassium injectables.', claimIds: ['lq-ma-ammps-electrolytes'] },
+        ],
+        preuves: [
+          { text: '6 g de sulfate de magnésium = 6 ÷ 0,15 = 40 mL de la solution marocaine à 15 %, soit 4 ampoules de 10 mL (la Society for Endocrinology utilise une solution à 20 % : 30 mL). Le volume change avec la concentration : lire l’étiquette.', claimIds: ['lq-sfe-hypoca', 'lq-ma-ammps-electrolytes'], derived: true },
+          { text: 'Aucun texte ouvert ne donne de dose de phosphate IV : la leçon n’en enseigne pas. Elle ne donne pas non plus de formule de calcémie corrigée, faute d’article d’origine ouvert ; les seuils de la Society for Endocrinology s’entendent en calcémie ajustée sur l’albumine, comme le laboratoire la rend.', claimIds: ['lq-ma-refeeding', 'lq-sfe-hypoca'] },
+          { text: 'Le crush syndrome (SMMU/SMAAR 2023) associe hyperkaliémie, hyperphosphorémie, hypocalcémie et acidose : une hypocalcémie y est fréquente, mais le calcium n’y est recommandé que devant des signes ECG d’hyperkaliémie.', claimIds: ['lq-ma-smmu-crush-k'] },
+        ],
+      },
+      worked: {
+        title: 'Femme de 41 ans, lendemain de thyroïdectomie totale, fourmillements des lèvres, calcémie 1,72 mmol/L',
+        steps: [
+          'Symptômes et calcémie < 1,9 mmol/L : hypocalcémie sévère, urgence.',
+          'Gluconate de calcium 10 %, 10 à 20 mL dans 50 à 100 mL de glucosé 5 %, IV en 10 minutes sous ECG ; répéter si les symptômes persistent.',
+          'Puis 100 mL de gluconate 10 % (10 ampoules) dans 1 L de sérum salé ou de glucosé 5 %, à 50-100 mL/h, à adapter à la calcémie.',
+          'Doser le magnésium ; le traitement de fond (alfacalcidol ou calcitriol) relève du médecin.',
+        ],
+        claimIds: ['lq-sfe-hypoca'],
+      },
+      exercises: ['lqMgSO4'],
+      mastery: ['q-lq-ca-thyroid', 'q-lq-phos-refeed', 'q-lq-ca-cacl2', 'q-lq-ca-transfusion', 'q-lq-hyperca-urgent', 'q-lq-hyperca-furo', 'q-lq-hyperca-cause', 'q-lq-phos-g5', 'q-lq-phos-wean', 'q-lq-mg-hypoca'],
+      reflect: ['Après une thyroïdectomie, qui surveille les signes d’hypocalcémie dans votre service, et à quelle heure est dosée la calcémie ?', 'Quels patients de votre réanimation remplissent les critères de risque de renutrition aujourd’hui ?'],
     },
   ],
 };

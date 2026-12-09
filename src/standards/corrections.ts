@@ -14,6 +14,11 @@ export const CORRECTIONS_HISTORY_URL = 'https://github.com/redabaquechame/open-a
 
 export const CORRECTIONS: Correction[] = [
   {
+    date: '2026-12-09',
+    modules: ['M14', 'M12'],
+    what: 'Cours « Liquides, électrolytes et équilibre acide-base », partie B (résidanat items 37, 40 et 41 ; ISPITS IAR24), trois leçons : hyponatrémie et hypernatrémie, hyperkaliémie et hypokaliémie, calcium-magnésium-phosphore et syndrome de renutrition. Aucune recommandation française n’existe sur ces troubles : textes marocains d’abord (guide des urgences pédiatriques 2018, SMMU/SMAAR 2023, protocole AMAREN 2018, CNR/SMAAR 2024, liste AMMPS revue le 9 décembre), puis Society for Endocrinology 2016, recommandation européenne 2014, UK Kidney Association et Resuscitation Council UK 2025 ; l’hypernatrémie et la correction de l’hypokaliémie reposent sur deux revues en accès libre, signalées comme telles. Les leçons signalent que le chlorure de calcium cité par des textes marocains n’est pas vendu au Maroc (le gluconate à 30 mL le remplace) et que l’affiche AMAREN n’a pas de palier entre 3,5 et 4 ni entre 5 et 5,5 mmol/L de potassium. Aucune formule tirée d’un article non libre (déficit en eau, Adrogué-Madias, calcémie corrigée) ni dose de phosphate IV n’est enseignée. 11 affirmations sourcées, 34 questions, 6 exercices de calcul. Pas encore relu par un clinicien.',
+  },
+  {
     date: '2026-12-08',
     modules: ['M14', 'M12'],
     what: 'Nouveau cours « Liquides, électrolytes et équilibre acide-base », partie A (ISPITS IAR03, IAR23 et IAR24), quatre leçons : les solutés et ce qui est vendu au Maroc (liste AMMPS, guide du nouveau-né du ministère de la Santé, SFAR/SFMU 2021, ANSM, ESICM 2024, NICE), le remplissage périopératoire de l’adulte (SFAR 2024, ERAS 2018), le remplissage en réanimation et aux urgences (HAS 2025, ESICM 2025, SMMU/SMAAR 2023) et l’enfant (SFAR 2024, SFAR/ADARPEF 2023, HAS 2025, NICE NG29, guide marocain des urgences pédiatriques 2018, plans de l’OMS). Les écarts entre textes sont montrés : bolus de l’enfant à 20 mL/kg au Maroc et 10 mL/kg en France et au Royaume-Uni, plan B à 100 ou 75 mL/kg, classement du Ringer lactate, cible de PAM du traumatisé crânien (80 ou 90 mmHg dans le même texte marocain). 32 questions et 8 exercices de calcul.',
