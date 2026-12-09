@@ -34,6 +34,7 @@ Generated 2026-12-08. One checklist per module; each takes about an hour.
 | [Cours — Études marocaines utilisées dans l’enseignement](cours-etudes-maroc.md) | 8 | 8 | 0 | 0 |
 | [Cours — Réanimation : gaz du sang, choc, sepsis, SDRA, intoxications](cours-rea.md) | 73 | 73 | 0 | 0 |
 | [Cours — Soins infirmiers en réanimation : box, voies aériennes, drains, pousse-seringues](cours-soins-rea.md) | 24 | 24 | 0 | 0 |
+| [Cours — Liquides, électrolytes et équilibre acide-base : les solutés et le remplissage](cours-liquides.md) | 30 | 30 | 0 | 0 |
 | [Cours — Anesthésie selon le terrain et chez l’enfant](cours-terrain.md) | 52 | 52 | 0 | 0 |
 | [Cours — Évaluer et traiter la douleur](cours-douleur.md) | 61 | 61 | 0 | 0 |
 | [Cours — Pathologies médicales, infectieuses et chirurgicales](cours-pathologies.md) | 49 | 49 | 0 | 0 |

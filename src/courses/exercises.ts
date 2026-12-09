@@ -11,6 +11,7 @@ import { AIRWAY_EXERCISES } from './airway/exercises';
 import { CRISES_EXERCISES } from './crises/exercises';
 import { REA_EXERCISES } from './rea/exercises';
 import { SOINS_REA_EXERCISES } from './soins-rea/exercises';
+import { LIQUIDES_EXERCISES } from './liquides/exercises';
 import { TERRAIN_EXERCISES } from './terrain/exercises';
 import { DOULEUR_EXERCISES } from './douleur/exercises';
 import { PATHOLOGIES_EXERCISES } from './pathologies/exercises';
@@ -25,6 +26,7 @@ export const EXERCISES: Record<string, Exercise> = {
   ...CRISES_EXERCISES,
   ...REA_EXERCISES,
   ...SOINS_REA_EXERCISES,
+  ...LIQUIDES_EXERCISES,
   ...TERRAIN_EXERCISES,
   ...DOULEUR_EXERCISES,
   ...PATHOLOGIES_EXERCISES,

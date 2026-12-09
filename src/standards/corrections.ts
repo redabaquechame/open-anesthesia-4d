@@ -16,6 +16,11 @@ export const CORRECTIONS: Correction[] = [
   {
     date: '2026-12-08',
     modules: ['M14', 'M12'],
+    what: 'Nouveau cours « Liquides, électrolytes et équilibre acide-base », partie A (ISPITS IAR03, IAR23 et IAR24), quatre leçons : les solutés et ce qui est vendu au Maroc (liste AMMPS, guide du nouveau-né du ministère de la Santé, SFAR/SFMU 2021, ANSM, ESICM 2024, NICE), le remplissage périopératoire de l’adulte (SFAR 2024, ERAS 2018), le remplissage en réanimation et aux urgences (HAS 2025, ESICM 2025, SMMU/SMAAR 2023) et l’enfant (SFAR 2024, SFAR/ADARPEF 2023, HAS 2025, NICE NG29, guide marocain des urgences pédiatriques 2018, plans de l’OMS). Les écarts entre textes sont montrés : bolus de l’enfant à 20 mL/kg au Maroc et 10 mL/kg en France et au Royaume-Uni, plan B à 100 ou 75 mL/kg, classement du Ringer lactate, cible de PAM du traumatisé crânien (80 ou 90 mmHg dans le même texte marocain). 32 questions et 8 exercices de calcul.',
+  },
+  {
+    date: '2026-12-08',
+    modules: ['M14', 'M12'],
     what: 'Relecture à l’aveugle de 30 affirmations tirées au hasard : 28 exactes, une incomplète. Endocardite (ESC 2023) : il manquait la recommandation de classe IIb, niveau C : chez le patient à haut risque, une antibioprophylaxie systémique peut être envisagée avant un geste invasif respiratoire, digestif, génito-urinaire, cutané ou musculo-squelettique ; elle est ajoutée au cours et à la source, relue sur le PDF publié. Transfusion en réanimation (ESICM 2020) : la force de chaque recommandation est maintenant écrite ; seuls 7 g/dL en réanimation générale, 7,5 g/dL après chirurgie cardiaque et l’absence de plaquettes au-dessus de 100 × 10⁹/L sont des recommandations fortes ; le sepsis, le sevrage, le syndrome coronarien aigu, les plaquettes sous 10 × 10⁹/L et le plasma sont des suggestions conditionnelles (texte intégral relu). Après une mise à jour, l’application installe la nouvelle version dès l’ouverture, et le bouton « Actualiser » recharge la page à coup sûr.',
   },
   {

@@ -11,9 +11,9 @@ type Check = (name: string, ok: boolean, detail: string) => void;
 
 /**
  * Blocks with a French or Moroccan source, per course (added 3 Dec 2026; déroulement raised to 15, airway to 19 and crises to 23 the same day).
- * Raise a number when a course is re-based on French texts; never lower it. soins-rea added 8 Dec 2026 (29 of 37 blocks).
+ * Raise a number when a course is re-based on French texts; never lower it. soins-rea added 8 Dec 2026 (29 of 37 blocks); liquides the same day (36 of 44).
  */
-const FLOOR: Record<string, number> = { machine: 11, volatils: 16, iv: 12, deroulement: 15, airway: 19, crises: 24, rea: 38, 'soins-rea': 29, terrain: 45, douleur: 69, pathologies: 28, qualite: 55 };
+const FLOOR: Record<string, number> = { machine: 11, volatils: 16, iv: 12, deroulement: 15, airway: 19, crises: 24, rea: 38, 'soins-rea': 29, liquides: 36, terrain: 45, douleur: 69, pathologies: 28, qualite: 55 };
 
 export function runProvenanceChecks(check: Check) {
   const courses = courseProvenance();

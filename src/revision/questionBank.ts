@@ -24,6 +24,7 @@ import { TERRAIN_ITEMS } from './banks/terrain';
 import { DOULEUR_ITEMS } from './banks/douleur';
 import { PATHOLOGIES_ITEMS } from './banks/pathologies';
 import { QUALITE_ITEMS } from './banks/qualite';
+import { LIQUIDES_ITEMS } from './banks/liquides';
 
 export type Topic =
   | 'machine'
@@ -40,6 +41,7 @@ export type Topic =
   | 'conduite'
   | 'pharmaco'
   | 'rea'
+  | 'liquides'
   | 'terrain'
   | 'pediatrie'
   | 'douleur'
@@ -85,6 +87,7 @@ export const TOPIC_JALONS: Record<Topic, number[]> = {
   conduite: [7, 8, 9],
   pharmaco: [6],
   rea: [2, 4],
+  liquides: [2, 8],
   terrain: [1, 7, 8],
   pediatrie: [1, 8, 10],
   douleur: [5, 12, 13],
@@ -110,6 +113,7 @@ export const TOPIC_ISPITS: Record<Topic, IspitsId[]> = {
   conduite: ['iar15'],
   pharmaco: ['iar18'],
   rea: ['iar24', 'iar27'],
+  liquides: ['si-tc3', 'iar24'],
   terrain: ['iar22', 'iar23'],
   pediatrie: ['iar22', 'iar23'],
   douleur: ['iar28'],
@@ -134,6 +138,7 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   conduite: 'Conduite de l’anesthésie',
   pharmaco: 'Pharmacologie (fiches médicaments)',
   rea: 'Réanimation',
+  liquides: 'Liquides, électrolytes, acide-base',
   terrain: 'Anesthésie selon le terrain',
   pediatrie: 'Enfant',
   douleur: 'Douleur',
@@ -604,4 +609,4 @@ const ITEMS: Q[] = [
     answer: 0, why: 'Enfant : liquides clairs 1 h, lait maternel 3 h, lait infantile ou non humain 4 h.' },
 ];
 
-export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS, ...CRISES_ITEMS, ...PHARMACO_ITEMS, ...REA_ITEMS, ...SOINS_REA_ITEMS, ...TERRAIN_ITEMS, ...DOULEUR_ITEMS, ...PATHOLOGIES_ITEMS, ...QUALITE_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic], ispits: TOPIC_ISPITS[q.topic] }));
+export const QUESTIONS: Question[] = [...ITEMS, ...VOLATILS_ITEMS, ...IV_ITEMS, ...DEROULEMENT_ITEMS, ...AIRWAY_ITEMS, ...CRISES_ITEMS, ...PHARMACO_ITEMS, ...REA_ITEMS, ...SOINS_REA_ITEMS, ...LIQUIDES_ITEMS, ...TERRAIN_ITEMS, ...DOULEUR_ITEMS, ...PATHOLOGIES_ITEMS, ...QUALITE_ITEMS].map((q) => ({ ...q, jalons: q.jalons ?? TOPIC_JALONS[q.topic], ispits: TOPIC_ISPITS[q.topic] }));
