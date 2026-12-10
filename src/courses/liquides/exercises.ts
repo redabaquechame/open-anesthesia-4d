@@ -1,7 +1,9 @@
 /**
- * Calculation exercises of the « Liquides, électrolytes et équilibre acide-base » course, part A. They are arithmetic
- * on the figures of the cited texts (Moroccan newborn guide 2016, SFAR 2024 adult and paediatric, ERAS 2018,
- * ESICM 2025, NICE NG29, WHO plans published by MSF); the numbers are drawn at random and are never a prescription.
+ * Calculation exercises of the « Liquides, électrolytes et équilibre acide-base » course, parts A and B. They are
+ * arithmetic on the figures of the cited texts (Moroccan newborn guide 2016 and paediatric emergencies guide 2018,
+ * AMAREN 2018, AMMPS list, SFAR 2024 adult and paediatric, ERAS 2018, ESICM 2025, NICE NG29, WHO plans published by
+ * MSF, European hyponatraemia guideline 2014, Society for Endocrinology 2016, a 2018 hypokalaemia review); the
+ * numbers are drawn at random and are never a prescription.
  */
 import { fmt, int, pick } from '../helpers';
 import type { Exercise } from '../types';
@@ -140,6 +142,93 @@ export const LIQUIDES_EXERCISES: Record<string, Exercise> = {
         answer: ml, unit: 'mL', tolerance: 2,
         formula: 'Bolus = 10 × poids, plafonné à 250 mL, en moins de 10 minutes',
         solution: `10 × ${kg} = ${10 * kg} mL${10 * kg > 250 ? ', plafonné à 250 mL' : ''} : ${ml} mL en moins de 10 minutes, puis réévaluer.`,
+      };
+    },
+  },
+  // ── Part B : électrolytes ─────────────────────────────────────────────
+  lqNaLimit: {
+    id: 'lqNaLimit', title: 'Hyponatrémie : le plafond de correction', claimIds: ['rea-eje-hypona-treatment', 'lq-sfe-hypona'],
+    draw: (r) => {
+      const na = int(r, 104, 127);
+      const at48 = r() < 0.4;
+      const max = na + (at48 ? 18 : 10);
+      return {
+        question: `Hyponatrémie chronique, natrémie de départ ${na} mmol/L. Quelle natrémie ne faut-il pas dépasser ${at48 ? 'à 48 heures' : 'à 24 heures'} ?`,
+        answer: max, unit: 'mmol/L', tolerance: 0.5,
+        formula: at48 ? 'Plafond à 48 h = départ + 18 (10 + 8 selon l’Europe 2014 ; 18 selon la Society for Endocrinology 2016)' : 'Plafond à 24 h = départ + 10',
+        solution: `${na} + ${at48 ? 18 : 10} = ${max} mmol/L. Au-delà, arrêter l’hypertonique et demander un avis expérimenté.`,
+      };
+    },
+  },
+  lqNa3pct: {
+    id: 'lqNa3pct', title: 'Salé à 3 % : combien de NaCl ?', claimIds: ['rea-eje-hypona-treatment', 'lq-ma-ampoules'],
+    draw: (r) => {
+      const vol = pick(r, [100, 150, 250, 300, 500]);
+      const grams = vol * 0.03;
+      return {
+        question: `Combien d’ampoules de NaCl 10 % de 10 mL (1 g chacune) contiennent autant de NaCl que ${vol} mL de NaCl 3 % ?`,
+        answer: grams, unit: 'ampoules', tolerance: 0.05,
+        formula: 'g de NaCl = volume (mL) × 0,03 ; une ampoule de 10 mL de NaCl 10 % = 1 g',
+        solution: `${vol} × 0,03 = ${fmt(grams, 1)} g de NaCl, soit ${fmt(grams, 1)} ampoule(s) (${fmt(grams * 10, 0)} mL de NaCl 10 %). Ce n’est pas une recette : suivre le protocole écrit du service pour la dilution.`,
+      };
+    },
+  },
+  lqNaCorrected: {
+    id: 'lqNaCorrected', title: 'Natrémie corrigée de l’hyperglycémique (AMAREN)', claimIds: ['rea-ma-amaren-formulas'],
+    draw: (r) => {
+      const na = int(r, 122, 140);
+      const gly = pick(r, [2, 3, 4, 5, 6, 7, 8, 10]);
+      const corr = na + 1.6 * (gly - 1);
+      return {
+        question: `Acidocétose : natrémie mesurée ${na} mmol/L, glycémie ${gly} g/L. Natrémie corrigée selon le protocole AMAREN, en mmol/L ?`,
+        answer: corr, unit: 'mmol/L', tolerance: 0.2,
+        formula: 'Na⁺ corrigée = Na⁺ mesurée + 1,6 × (glycémie en g/L − 1)',
+        solution: `${na} + 1,6 × (${gly} − 1) = ${fmt(corr, 1)} mmol/L${corr > 145 ? ' : une hypernatrémie vraie, cachée par l’hyperglycémie' : ''}.`,
+      };
+    },
+  },
+  lqKclInfusion: {
+    id: 'lqKclInfusion', title: 'KCl IV : le débit de la poche', claimIds: ['lq-rev-hypok'],
+    draw: (r) => {
+      const mmol = pick(r, [20, 30, 40]);
+      const rate = pick(r, [10, 20]);
+      const mlh = 1000 * rate / mmol;
+      return {
+        question: `Hypokaliémie sévère : ${mmol} mmol de KCl dans 1 L de NaCl 0,9 %. Débit de la poche, en mL/h, pour apporter ${rate} mmol/h (revue : 10 en règle, 20 au maximum) ?`,
+        answer: mlh, unit: 'mL/h', tolerance: 1,
+        formula: 'mL/h = 1 000 × (mmol/h) ÷ mmol dans la poche',
+        solution: `1 000 × ${rate} ÷ ${mmol} = ${fmt(mlh, 0)} mL/h ; la poche passe en ${fmt(mmol / rate, 1)} h. ECG continu et kaliémies répétées.`,
+      };
+    },
+  },
+  lqPedHyperK: {
+    id: 'lqPedHyperK', title: 'Hyperkaliémie de l’enfant : calcium et bicarbonate', claimIds: ['lq-ma-ped-hyperk'],
+    draw: (r) => {
+      const kg = int(r, 3, 40);
+      const bica = r() < 0.5;
+      const ml = bica ? 6 * kg : kg;
+      return {
+        question: bica
+          ? `Enfant de ${kg} kg, K⁺ 7,4 mmol/L avec signes ECG. Volume de bicarbonate à 1,4 % pour 1 mEq/kg (guide marocain : 1 mEq = 6 mL), en mL ?`
+          : `Enfant de ${kg} kg, K⁺ 7,4 mmol/L avec signes ECG. Volume de gluconate de calcium 10 % à 1 mL/kg (guide marocain), en mL ?`,
+        answer: ml, unit: 'mL', tolerance: 0.5,
+        formula: bica ? 'mL = 6 × poids (1 mEq/kg ; 1 mEq = 6 mL de bicarbonate 1,4 %)' : 'mL = 1 × poids, IV en 5 minutes',
+        solution: bica
+          ? `6 × ${kg} = ${ml} mL de bicarbonate 1,4 %, IV en 5 à 10 minutes.`
+          : `${kg} mL de gluconate de calcium 10 %, IV en 5 minutes, sous scope.`,
+      };
+    },
+  },
+  lqMgSO4: {
+    id: 'lqMgSO4', title: 'Sulfate de magnésium : des grammes aux mL', claimIds: ['lq-ma-ammps-electrolytes', 'lq-sfe-hypoca'],
+    draw: (r) => {
+      const g = pick(r, [1, 1.5, 2, 3, 4, 6]);
+      const ml = g / 0.15;
+      return {
+        question: `Prescription : ${fmt(g, 1)} g de sulfate de magnésium. Combien de mL de la solution marocaine à 0,15 g/mL (15 %) ?`,
+        answer: ml, unit: 'mL', tolerance: 0.2,
+        formula: 'mL = grammes ÷ 0,15',
+        solution: `${fmt(g, 1)} ÷ 0,15 = ${fmt(ml, 1)} mL (ampoules de 10 mL). Avec une solution à 20 %, le volume serait de ${fmt(g / 0.2, 1)} mL : lire l’étiquette.`,
       };
     },
   },
