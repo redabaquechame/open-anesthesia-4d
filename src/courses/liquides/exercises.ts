@@ -1,5 +1,5 @@
 /**
- * Calculation exercises of the « Liquides, électrolytes et équilibre acide-base » course, parts A and B. They are
+ * Calculation exercises of the « Liquides, électrolytes et équilibre acide-base » course, parts A, B and C. They are
  * arithmetic on the figures of the cited texts (Moroccan newborn guide 2016 and paediatric emergencies guide 2018,
  * AMAREN 2018, AMMPS list, SFAR 2024 adult and paediatric, ERAS 2018, ESICM 2025, NICE NG29, WHO plans published by
  * MSF, European hyponatraemia guideline 2014, Society for Endocrinology 2016, a 2018 hypokalaemia review); the
@@ -229,6 +229,92 @@ export const LIQUIDES_EXERCISES: Record<string, Exercise> = {
         answer: ml, unit: 'mL', tolerance: 0.2,
         formula: 'mL = grammes ÷ 0,15',
         solution: `${fmt(g, 1)} ÷ 0,15 = ${fmt(ml, 1)} mL (ampoules de 10 mL). Avec une solution à 20 %, le volume serait de ${fmt(g / 0.2, 1)} mL : lire l’étiquette.`,
+      };
+    },
+  },
+  // ── Partie C : acide-base, rein, résorption ─────────────────────────────────────────────────────
+  lqAlkComp: {
+    id: 'lqAlkComp', title: 'Alcalose métabolique : PaCO₂ attendue', claimIds: ['lq-rev-alk-def'],
+    draw: (r) => {
+      const hco3 = int(r, 30, 44);
+      const pa = 40 + 0.6 * (hco3 - 24);
+      return {
+        question: `Vomissements depuis 3 jours, pH 7,52, HCO₃⁻ ${hco3} mmol/L. PaCO₂ attendue si la compensation respiratoire est adaptée (revue de 2021), en mmHg ?`,
+        answer: pa, unit: 'mmHg', tolerance: 2,
+        formula: 'PaCO₂ attendue = 40 + 0,6 × (HCO₃⁻ − 24)',
+        solution: `40 + 0,6 × (${hco3} − 24) = ${fmt(pa, 1)} mmHg. Une PaCO₂ nettement plus basse signe une alcalose respiratoire associée ; nettement plus haute, une acidose respiratoire associée. Elle dépasse rarement 55 mmHg.`,
+      };
+    },
+  },
+  lqRespComp: {
+    id: 'lqRespComp', title: 'Trouble respiratoire : bicarbonates attendus', claimIds: ['lq-rev-resp'],
+    draw: (r) => {
+      const chronic = r() < 0.5;
+      const paco2 = int(r, 50, 80, 2);
+      const hco3 = 24 + (chronic ? 0.4 : 0.1) * (paco2 - 40);
+      return {
+        question: `${chronic ? 'BPCO connue, état stable' : 'Surdosage morphinique de survenue brutale'}, PaCO₂ ${paco2} mmHg. Bicarbonates attendus si la compensation est adaptée (acidose respiratoire ${chronic ? 'chronique' : 'aiguë'}), en mmol/L ?`,
+        answer: hco3, unit: 'mmol/L', tolerance: 1,
+        formula: chronic ? 'HCO₃⁻ = 24 + 0,4 × (PaCO₂ − 40)' : 'HCO₃⁻ = 24 + 0,1 × (PaCO₂ − 40)',
+        solution: `24 + ${chronic ? '0,4' : '0,1'} × (${paco2} − 40) = ${fmt(hco3, 1)} mmol/L. ${chronic ? 'La compensation rénale prend des jours : elle n’existe pas encore dans une forme aiguë.' : 'Forme aiguë : le rein n’a pas eu le temps de compenser, les bicarbonates bougent peu.'}`,
+      };
+    },
+  },
+  lqUrineRate: {
+    id: 'lqUrineRate', title: 'Diurèse en mL/kg/h et critère KDIGO', claimIds: ['lq-sfar15-def', 'lq-kdigo-def'],
+    draw: (r) => {
+      const kg = int(r, 50, 100, 5);
+      const ml = int(r, 60, 260, 10);
+      const rate = ml / kg / 6;
+      return {
+        question: `Patient de ${kg} kg en postopératoire : ${ml} mL d’urines en 6 heures. Diurèse en mL/kg/h ?`,
+        answer: rate, unit: 'mL/kg/h', tolerance: 0.03,
+        formula: 'mL/kg/h = volume ÷ poids ÷ heures',
+        solution: `${ml} ÷ ${kg} ÷ 6 = ${fmt(rate, 2)} mL/kg/h. ${rate < 0.5 ? 'Moins de 0,5 mL/kg/h pendant 6 h : critère KDIGO d’IRA (stade 1 si cela dure 6 à 12 h).' : 'Au moins 0,5 mL/kg/h : pas de critère de diurèse sur ces 6 heures ; la créatinine reste à suivre.'}`,
+      };
+    },
+  },
+  lqCvvhDose: {
+    id: 'lqCvvhDose', title: 'Épuration continue : débit d’effluent', claimIds: ['lq-srlf15-eer', 'lq-ma-smmu-crush-aki'],
+    draw: (r) => {
+      const kg = int(r, 50, 110, 5);
+      const dose = pick(r, [20, 25, 30, 35]);
+      const mlh = kg * dose;
+      return {
+        question: `Patient de ${kg} kg en hémofiltration continue, prescription ${dose} mL/kg/h d’effluent. Débit d’effluent en mL/h ?`,
+        answer: mlh, unit: 'mL/h', tolerance: 10,
+        formula: 'mL/h = poids × dose (mL/kg/h)',
+        solution: `${kg} × ${dose} = ${mlh} mL/h. SRLF/SFAR 2015 : au moins 20 à 25 mL/kg/h, sans augmenter pour un sepsis seul ; SMMU/SMAAR 2023 (crush) : 20 à 35 mL/kg/h.`,
+      };
+    },
+  },
+  lqHysteroDeficit: {
+    id: 'lqHysteroDeficit', title: 'Hystéroscopie : calculer le déficit', claimIds: ['lq-bsge16-limits', 'lq-cngof13-hysteroscopy'],
+    draw: (r) => {
+      const glycine = r() < 0.5;
+      const inMl = int(r, 3000, 9000, 250);
+      const deficit = glycine ? int(r, 300, 1300, 50) : int(r, 800, 2800, 100);
+      const outMl = inMl - deficit;
+      const limit = glycine ? 1000 : 2500;
+      return {
+        question: `Hystéroscopie opératoire au ${glycine ? 'glycocolle 1,5 % (monopolaire)' : 'sérum physiologique (bipolaire)'} chez une femme de 38 ans sans antécédent : ${inMl} mL entrés, ${outMl} mL recueillis. Déficit en mL ?`,
+        answer: deficit, unit: 'mL', tolerance: 10,
+        formula: 'Déficit = entrées − sorties',
+        solution: `${inMl} − ${outMl} = ${deficit} mL. BSGE/ESGE 2016 : arrêt à ${limit} mL ${glycine ? 'd’hypotonique' : 'd’isotonique'} chez la femme jeune en bonne santé (${glycine ? '750' : '1 500'} mL chez la femme âgée ou fragile) ; CNGOF 2013 : discuter l’arrêt au-delà de ${glycine ? '1 L de glycocolle' : '2 L de sérum physiologique'}. ${deficit >= limit ? 'Limite atteinte : arrêter.' : 'Sous la limite : poursuivre la surveillance toutes les 10 min.'}`,
+      };
+    },
+  },
+  lqTurpSaline: {
+    id: 'lqTurpSaline', title: 'TURP syndrome : débit de NaCl 3 %', claimIds: ['lq-rev-turp'],
+    draw: (r) => {
+      const kg = int(r, 55, 95, 5);
+      const rate = pick(r, [1.2, 1.5, 2, 2.4]);
+      const mlh = kg * rate;
+      return {
+        question: `Homme de ${kg} kg, natrémie 116 mmol/L et convulsion après une résection de prostate au glycocolle. NaCl 3 % à ${fmt(rate, 1)} mL/kg/h (revue de 2016) : débit en mL/h ?`,
+        answer: mlh, unit: 'mL/h', tolerance: 2,
+        formula: 'mL/h = poids × mL/kg/h',
+        solution: `${kg} × ${fmt(rate, 1)} = ${fmt(mlh, 0)} mL/h, jusqu’à l’amélioration des symptômes ; natrémie surveillée, jamais plus de 12 mmol/L en 24 h. BSGE/ESGE (hystéroscopie) et le cas de Fès utilisent plutôt des bolus de 100 mL.`,
       };
     },
   },
