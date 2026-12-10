@@ -356,6 +356,85 @@ export const FORMAT_ITEMS: FormatItem[] = [
     ],
     why: 'SMAAR 2023 : déclenchement si TASH > 18 ; T30, T60, T90 ; cibles PAS 80 mmHg (120 si traumatisme crânien grave), Hb 7–9 g/dL, plaquettes > 100 000, fibrinogène > 2 g/L.',
   },
+  // ── Liquides, partie C : acide-base, IRA, syndrome de résorption ────────────────────────────
+  {
+    kind: 'qrm', id: 'qrm-lq-alk-ucl', topic: 'liquides', level: 2,
+    claimIds: ['lq-rev-alk-causes', 'lq-rev-alk-tx'],
+    stem: 'Femme de 34 ans, vomissements depuis 4 jours : pH 7,51, HCO₃⁻ 36 mmol/L, K⁺ 2,8 mmol/L, chlore urinaire 8 mmol/L. Parmi ces propositions, lesquelles sont exactes (revue de 2021) ?',
+    props: [
+      { text: 'Il s’agit d’une alcalose chlore-sensible', mark: 'vrai' },
+      { text: 'Le traitement repose sur le NaCl 0,9 % et le chlorure de potassium', mark: 'indispensable' },
+      { text: 'Il faut doser et corriger le magnésium', mark: 'vrai' },
+      { text: 'Le chlore urinaire bas évoque un hyperaldostéronisme primaire', mark: 'faux' },
+      { text: 'Une perfusion de bicarbonate de sodium est indiquée', mark: 'inacceptable' },
+    ],
+    why: 'Chlore urinaire < 20 mmol/L : contraction volémique, alcalose chlore-sensible (vomissements). Traitement : sérum salé isotonique et KCl, magnésium. L’hyperaldostéronisme donne un chlore urinaire ≥ 20. Le bicarbonate aggrave l’alcalose.',
+  },
+  {
+    kind: 'qrm', id: 'qrm-lq-ira-ttt', topic: 'liquides', level: 2,
+    claimIds: ['lq-sfar15-haemo', 'lq-sfar15-drugs', 'lq-sfar15-nephrotox'],
+    stem: 'Homme de 68 ans, hypertendu, IRA stade 2 en réanimation, sans surcharge. Quelles mesures sont conformes à la SFAR/SRLF 2015 ?',
+    props: [
+      { text: 'Viser une PAM supérieure à 70 mmHg', mark: 'vrai' },
+      { text: 'Utiliser la noradrénaline en première ligne si un vasopresseur est nécessaire', mark: 'vrai' },
+      { text: 'Arrêter les AINS et les IEC', mark: 'vrai' },
+      { text: 'Furosémide en continu pour relancer la diurèse', mark: 'faux' },
+      { text: 'Hydroxyéthylamidon pour le remplissage', mark: 'inacceptable' },
+    ],
+    why: 'SFAR/SRLF 2015 : PAM ≥ 60–70, > 70 chez l’hypertendu ; noradrénaline en première ligne ; pas d’AINS, IEC ni ARA II chez le patient à risque ; pas de diurétique pour traiter l’IRA ; pas d’HEA.',
+  },
+  {
+    kind: 'qroc', id: 'qroc-lq-anurie', topic: 'liquides', level: 1,
+    claimIds: ['lq-uro-anurie'],
+    stem: 'Seuil de diurèse sur 24 h qui définit l’anurie (cours du Collège français des urologues) ?',
+    unit: 'en mL/24 h', accept: ['100', '100 mL', '< 100', '<100', '100 ml/24h', 'moins de 100'],
+    why: 'Anurie : diurèse < 100 mL/24 h ; oligo-anurie : 100 à 500 mL/24 h. Éliminer d’abord un globe vésical.',
+  },
+  {
+    kind: 'qroc', id: 'qroc-lq-hysteroglycine', topic: 'liquides', level: 1, vital: true,
+    claimIds: ['lq-bsge16-limits'],
+    stem: 'Hystéroscopie au glycocolle chez une femme jeune en bonne santé : déficit auquel la BSGE/ESGE 2016 impose l’arrêt ?',
+    unit: 'en mL', accept: ['1000', '1 000', '1000 mL', '1 000 mL', '1 L', '1 litre'], partial: ['750'],
+    why: 'BSGE/ESGE 2016 : 1 000 mL d’hypotonique (750 mL chez la femme âgée ou fragile) ; 2 500 mL d’isotonique (1 500 mL).',
+  },
+  {
+    kind: 'mtf', id: 'mtf-lq-resorption', topic: 'liquides', level: 2,
+    claimIds: ['lq-bsge16-media', 'lq-bsge16-tx', 'lq-rev-turp'],
+    stem: 'Syndrome de résorption : vrai ou faux ?',
+    statements: [
+      { text: 'Le sérum physiologique utilisé en bipolaire ne donne pas d’hyponatrémie', true: true },
+      { text: 'Le glycocolle peut être utilisé avec le bistouri bipolaire', true: false },
+      { text: 'Sous rachianesthésie, des troubles visuels peuvent être le premier signe', true: true },
+      { text: 'Une natrémie à 117 mmol/L avec convulsions se traite par restriction hydrique seule', true: false },
+      { text: 'La BSGE/ESGE vise une remontée de 6 mmol/L en 24 h, jusqu’à 130', true: true },
+    ],
+    why: 'BSGE/ESGE 2016 : sérum physiologique avec le bipolaire, glycocolle seulement en monopolaire ; symptômes ou Na < 120 : NaCl 3 % 100 mL en 10 min jusqu’à trois fois, + 6 mmol/L en 24 h jusqu’à 130. Revue de 2016 : troubles visuels chez le patient éveillé.',
+  },
+  {
+    kind: 'mtf', id: 'mtf-lq-acidebase', topic: 'liquides', level: 2,
+    claimIds: ['lq-srlf19-def', 'rea-acid-bicarb', 'lq-rev-alk-def', 'lq-rev-resp'],
+    stem: 'Équilibre acide-base : vrai ou faux ?',
+    statements: [
+      { text: 'SRLF/SFMU 2019 : acidose métabolique si HCO₃⁻ < 20 mmol/L', true: true },
+      { text: 'Le bicarbonate est recommandé dans l’acidocétose dès que le pH est < 7,20', true: false },
+      { text: 'Dans l’alcalose métabolique, la PaCO₂ attendue est 40 + 0,6 × (HCO₃⁻ − 24)', true: true },
+      { text: 'Dans l’acidose respiratoire aiguë, les HCO₃⁻ montent de 0,4 × la hausse de PaCO₂', true: false },
+      { text: 'Des bicarbonates élevés peuvent compenser une acidose respiratoire chronique', true: true },
+    ],
+    why: 'SRLF/SFMU 2019 : HCO₃⁻ < 20 ; pas de bicarbonate dans l’acidocétose (R3.8). Revues : alcalose 0,6 ; acidose respiratoire aiguë 0,1, chronique 0,4.',
+  },
+  {
+    kind: 'ordre', id: 'ordre-lq-anurie', topic: 'liquides', level: 1,
+    claimIds: ['lq-uro-anurie', 'lq-srlf15-eer'],
+    stem: 'Anurie postopératoire : remettez la démarche dans l’ordre.',
+    steps: [
+      'Éliminer un globe vésical (sonder s’il y en a un)',
+      'Kaliémie et gaz du sang : chercher une urgence vitale',
+      'Échographie rénovésicale à la recherche d’un obstacle',
+      'Dériver au-dessus de l’obstacle s’il y en a un',
+    ],
+    why: 'Cours du Collège français des urologues : le globe vésical est le diagnostic différentiel ; échographie en premier réflexe ; dérivation au-dessus de l’obstacle. Épuration sans délai si hyperkaliémie, acidose ou OAP menaçants (SRLF/SFAR 2015).',
+  },
 ];
 
 export const PROGRESSIVE_CASES: ProgressiveCase[] = [
@@ -511,6 +590,55 @@ export const PROGRESSIVE_CASES: ProgressiveCase[] = [
           stem: 'Après 20 min de réanimation sans reprise :',
           options: ['Poursuivre : la récupération peut prendre plus d’une heure', 'Arrêter : au-delà de 20 min, c’est sans espoir', 'Arrêter l’émulsion lipidique', 'Passer à la vasopressine'], answer: 0,
           why: 'QRH 3-10 : récupération parfois > 1 heure ; envisager la circulation extracorporelle.',
+        },
+      },
+    ],
+  },
+  {
+    kind: 'dp', id: 'dp-lq-turp', topic: 'liquides', level: 2,
+    title: 'Résection de prostate sous rachianesthésie',
+    intro: 'Homme de 74 ans, 70 kg, hypertendu. Résection transurétrale d’une prostate de 75 g, résecteur monopolaire, irrigation au glycocolle 1,5 %, sous rachianesthésie.',
+    steps: [
+      {
+        q: {
+          kind: 'qru', id: 'dp-lq-turp-1', topic: 'liquides', level: 2, claimIds: ['lq-rev-turp', 'lq-ma-turp-case'],
+          stem: 'Quel facteur de risque de syndrome de résorption présente-t-il déjà ?',
+          options: ['Une prostate de plus de 50 g', 'La rachianesthésie', 'L’hypertension artérielle', 'L’âge sous 80 ans'], answer: 0,
+          why: 'Revue de 2016 : risque surtout pour une prostate > 50 g et une intervention de plus d’une heure ; la rachianesthésie aide au contraire à repérer les signes tôt.',
+        },
+      },
+      {
+        reveal: 'À la 65ᵉ minute, il devient agité, nauséeux et dit voir des éclairs. PA 175/95 mmHg, FC 52/min.',
+        q: {
+          kind: 'qru', id: 'dp-lq-turp-2', topic: 'liquides', level: 2, vital: true, claimIds: ['lq-rev-turp'],
+          stem: 'Quelle est la première conduite ?',
+          options: ['Prévenir le chirurgien, arrêter la résection, natrémie en urgence', 'Sédater au midazolam pour finir la résection', 'Remonter la poche d’irrigation pour aller plus vite', 'Atropine seule et poursuivre'], answer: 0,
+          why: 'Revue de 2016 : syndrome de résorption ; dans les formes sévères, arrêter la chirurgie. Les troubles visuels, l’hypertension puis la bradycardie sont typiques.',
+        },
+      },
+      {
+        reveal: 'Natrémie 116 mmol/L (138 avant). Il convulse brièvement.',
+        q: {
+          kind: 'qroc', id: 'dp-lq-turp-3', topic: 'liquides', level: 2, vital: true, claimIds: ['lq-bsge16-tx'],
+          stem: 'Volume d’un bolus de NaCl 3 % selon le schéma BSGE/ESGE (en mL) ?', unit: 'mL', accept: ['100', '100 mL'],
+          why: 'BSGE/ESGE 2016 : 100 mL de NaCl 3 % en 10 min, jusqu’à trois fois ; la revue de 2016 propose 1,2 à 2,4 mL/kg/h, soit 84 à 168 mL/h pour 70 kg.',
+        },
+      },
+      {
+        reveal: 'Les convulsions cèdent. Natrémie 121 mmol/L deux heures plus tard.',
+        q: {
+          kind: 'qru', id: 'dp-lq-turp-4', topic: 'liquides', level: 3, claimIds: ['lq-rev-turp', 'lq-bsge16-tx'],
+          stem: 'Quelle limite de correction respecter sur 24 h (revue de 2016) ?',
+          options: ['Pas plus de 12 mmol/L', 'Pas plus de 25 mmol/L', 'Revenir à 138 dans les 6 h', 'Aucune limite après une convulsion'], answer: 0,
+          why: 'Revue de 2016 : jamais plus de 12 mmol/L en 24 h ; la BSGE/ESGE vise + 6 mmol/L en 24 h jusqu’à 130.',
+        },
+      },
+      {
+        q: {
+          kind: 'qru', id: 'dp-lq-turp-5', topic: 'liquides', level: 2, claimIds: ['lq-rev-turp', 'lq-ma-turp-case'],
+          stem: 'Pour sa prochaine résection, quelle prévention ?',
+          options: ['Résecteur bipolaire avec sérum salé, durée courte, poche basse', 'Anesthésie générale pour éviter l’agitation', 'Glycocolle avec poche à 150 cm', 'Furosémide systématique avant l’incision'], answer: 0,
+          why: 'Revue de 2016 et cas de Fès : bipolaire avec sérum physiologique, poche basse (100 cm au plus ; > 60 cm cité comme facteur de risque), intervention de moins d’une heure.',
         },
       },
     ],

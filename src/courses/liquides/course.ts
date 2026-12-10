@@ -1,26 +1,29 @@
 /**
- * Course « Liquides, électrolytes et équilibre acide-base », parts A and B (7 lessons, in French). Part A: solutés,
+ * Course « Liquides, électrolytes et équilibre acide-base », parts A, B and C (10 lessons, in French). Part A: solutés,
  * remplissage périopératoire de l’adulte, remplissage en réanimation, enfant. Part B: sodium, potassium, calcium-
- * magnésium-phosphore. ISPITS IAR03 (« Les solutés », si-tc3 here), IAR23 (apports liquidiens de l’enfant) and IAR24
+ * magnésium-phosphore. Part C: acidoses et alcaloses, anurie et insuffisance rénale aiguë, syndrome de résorption. ISPITS IAR03 (« Les solutés », si-tc3 here), IAR23 (apports liquidiens de l’enfant) and IAR24
  * (déséquilibres hydro-électrolytiques); résidanat FMPC 2021 biology items 9-13, urgences items 37, 40 and 41 and the
- * shock items; EDN item 267. Part C (acide-base, anurie, résorption, épreuves) follows. The ICU lessons « Gaz du
- * sang » and « Liquides et électrolytes » stay in the réanimation course.
+ * shock items, urgences items 36, 38 and 39 (part C); EDN item 267. The ICU lessons « Gaz du sang » and « Liquides et
+ * électrolytes » stay in the réanimation course; part C reuses their SRLF/SFMU 2019 claims.
  *
  * Every block cites claims with status « sourced » (src/standards/courseClaims/liquides.ts, plus shared claims of
  * the réanimation and terrain courses). Moroccan texts come first (AMMPS list, Ministry of Health guides 2016 and
  * 2018, SMMU/SMAAR 2023, AMAREN 2018, CNR/SMAAR 2024), then French texts (SFAR/SFMU 2021, SFAR 2024, SFAR/ADARPEF
  * 2023, HAS 2025, ANSM), then European, UK and international texts (ESICM 2024-2025, ERAS 2018, NICE NG29, WHO
  * plans, European hyponatraemia guideline 2014, Society for Endocrinology 2016, UK Kidney Association, Resuscitation
- * Council UK 2025). No French guideline exists for the electrolyte disorders of part B. Hypernatraemia (no
- * guideline anywhere) and the details of hypokalaemia replacement rest on open-access reviews, labelled as reviews.
+ * Council UK 2025), then part C: SFAR/SRLF 2015 (AKI), SRLF/SFAR 2015 (renal replacement), KDIGO 2012, CNGOF 2013 and
+ * BSGE/ESGE 2016 (hysteroscopy). No French guideline exists for the electrolyte disorders of part B. Hypernatraemia,
+ * metabolic alkalosis, respiratory acid–base disorders and TUR syndrome (no guideline that could be opened) and the
+ * details of hypokalaemia replacement rest on open-access reviews, a French urology course and a Moroccan case report,
+ * each labelled as such.
  * Where texts disagree, the lesson says so. Not yet reviewed by clinicians: the screen says so.
  */
 import type { Course } from '../types';
 
 export const LIQUIDES_COURSE: Course = {
   id: 'liquides',
-  title: 'Liquides, électrolytes et équilibre acide-base : solutés, remplissage et électrolytes',
-  summary: 'Savoir ce que contient chaque soluté et ce qui est vendu au Maroc, remplir un adulte au bloc opératoire selon son risque, remplir puis s’arrêter en réanimation, et réhydrater ou remplir un enfant, puis corriger le sodium, le potassium et le calcium : à partir des textes marocains (liste AMMPS, guides du ministère de la Santé, SMMU/SMAAR) et français (SFAR, SFMU, HAS, ANSM), comparés à l’ESICM, à la NICE et aux plans de l’OMS. Puis les troubles du sodium, du potassium, du calcium, du magnésium et du phosphore, avec les produits réellement vendus au Maroc ; l’équilibre acide-base suit dans la partie C ; le cours de réanimation garde ses leçons « Gaz du sang » et « Liquides et électrolytes ».',
+  title: 'Liquides, électrolytes et équilibre acide-base',
+  summary: 'Savoir ce que contient chaque soluté et ce qui est vendu au Maroc, remplir un adulte au bloc opératoire selon son risque, remplir puis s’arrêter en réanimation, et réhydrater ou remplir un enfant, puis corriger le sodium, le potassium et le calcium : à partir des textes marocains (liste AMMPS, guides du ministère de la Santé, SMMU/SMAAR) et français (SFAR, SFMU, HAS, ANSM), comparés à l’ESICM, à la NICE et aux plans de l’OMS. Puis les troubles du sodium, du potassium, du calcium, du magnésium et du phosphore, avec les produits réellement vendus au Maroc. Enfin les acidoses et alcaloses, l’anurie et l’insuffisance rénale aiguë (SFAR/SRLF, KDIGO, crush syndrome marocain) et le syndrome de résorption de l’hystéroscopie et de la résection de prostate ; le cours de réanimation garde ses leçons « Gaz du sang » et « Liquides et électrolytes ».',
   tracks: ['IAR', 'MAR'],
   ispits: ['si-tc3', 'iar23', 'iar24'],
   lessons: [
@@ -339,6 +342,141 @@ export const LIQUIDES_COURSE: Course = {
       exercises: ['lqMgSO4'],
       mastery: ['q-lq-ca-thyroid', 'q-lq-phos-refeed', 'q-lq-ca-cacl2', 'q-lq-ca-transfusion', 'q-lq-hyperca-urgent', 'q-lq-hyperca-furo', 'q-lq-hyperca-cause', 'q-lq-phos-g5', 'q-lq-phos-wean', 'q-lq-mg-hypoca'],
       reflect: ['Après une thyroïdectomie, qui surveille les signes d’hypocalcémie dans votre service, et à quelle heure est dosée la calcémie ?', 'Quels patients de votre réanimation remplissent les critères de risque de renutrition aujourd’hui ?'],
+    },
+    // ── 8 ───────────────────────────────────────────────────────────────
+    {
+      id: 'lq-acidebase',
+      title: 'Acidoses et alcaloses : lire le gaz du sang, traiter la cause',
+      objectives: [
+        'Définir l’acidose et l’alcalose métaboliques, et l’acidémie sévère',
+        'Vérifier la compensation (Winter, 0,6 dans l’alcalose, 0,1 et 0,4 dans les troubles respiratoires) pour repérer un trouble mixte',
+        'Classer une alcalose par le chlore urinaire et la traiter (sérum salé, potassium)',
+        'Savoir quand donner du bicarbonate et quand épurer',
+      ],
+      jalons: [2],
+      pretest: ['q-lq-ab-winter', 'q-lq-alk-ucl'],
+      levels: {
+        essentiel: [
+          { text: 'Acidose métabolique (SRLF/SFMU 2019) : bicarbonates plasmatiques < 20 mmol/L ; avec un pH abaissé, c’est une acidémie, dite sévère pour un pH ≤ 7,20. Préférer les bicarbonates au déficit de base pour repérer les patients à risque. La leçon « Gaz du sang » du cours de réanimation donne la lecture pas à pas ; celle-ci ajoute l’alcalose et les troubles respiratoires.', claimIds: ['lq-srlf19-def'] },
+          { text: 'Compensation de l’acidose métabolique : PaCO₂ attendue = 1,5 × HCO₃⁻ + 8 ± 2 mmHg (formule de Winter). Une PaCO₂ mesurée au-dessus signe une acidose respiratoire associée ; la compensation ne ramène jamais le pH au-delà de 7,40. Trou anionique à corriger par l’albumine : TA + (40 − albumine en g/L) × 0,25, pathologique au-delà de 12.', claimIds: ['rea-acid-abg-winter', 'rea-acid-ag', 'rea-acid-ag-anions'] },
+          { text: 'Alcalose métabolique (revue, pas de recommandation) : pH > 7,45 avec HCO₃⁻ artériels > 28 mmol/L, souvent avec hypokaliémie et hypochlorémie. PaCO₂ attendue = 40 + 0,6 × (HCO₃⁻ − 24), rarement au-dessus de 55 mmHg. Bien tolérée jusqu’à 40 mmol/L ; au-delà de 45 : tétanie, convulsions, troubles du rythme, hypoventilation.', claimIds: ['lq-rev-alk-def'] },
+          { text: 'Le chlore urinaire (échantillon simple) classe l’alcalose : < 20 mmol/L = contraction volémique, chlore-sensible (vomissements, aspiration gastrique, post-hypercapnie, diurétiques quand leur effet s’estompe) ; ≥ 20 = expansion volémique, chlore-résistante (hyperaldostéronisme, Cushing, réglisse). Chlore-sensible : sérum salé isotonique et chlorure de potassium, magnésium ; arrêter les diurétiques si possible.', claimIds: ['lq-rev-alk-causes', 'lq-rev-alk-tx'] },
+        ],
+        clinique: [
+          { text: 'Bicarbonate de sodium (SRLF/SFMU 2019) : probablement en réanimation si pH ≤ 7,20, PaCO₂ < 45 mmHg et IRA modérée à sévère (R3.6) ; pas dans l’acidocétose (R3.8) ; pas en routine dans l’arrêt cardiaque, sauf hyperkaliémie ou intoxication aux stabilisants de membrane (R3.7) ; pour une perte digestive ou rénale de bases mal tolérée (R3.5) ; dans l’intoxication aux salicylés quel que soit le pH (R3.9). Risques : hypokaliémie, hypernatrémie, hypocalcémie, alcalémie de rebond, surcharge.', claimIds: ['rea-acid-bicarb', 'lq-srlf19-bicarb-more'] },
+          { text: 'Épurer (SRLF/SFMU 2019) : choc et/ou IRA avec pH ≤ 7,15 malgré le traitement (R3.10) ; acidose lactique sous metformine (lactate > 5, pH < 7,35) avec défaillance d’organe ou sans amélioration en quelques heures (R3.11) ; méthanol ou éthylène glycol si TA > 20 ; salicylés si atteinte neurologique, salicylémie > 6,5 mmol/L ou pH ≤ 7,20. Patient ventilé : fréquence jusqu’à 35/min, Vt jusqu’à 8 mL/kg, cible pH ≥ 7,15.', claimIds: ['rea-acid-ventilation-rrt', 'lq-srlf19-toxics'] },
+          { text: 'Troubles respiratoires (revue) : acidose respiratoire aiguë, les HCO₃⁻ montent de 0,1 × la hausse de PaCO₂ ; chronique, de 0,4 × ; alcalose respiratoire aiguë, ils baissent de 0,2 × (pas sous 18), chronique de 0,4 × (pas sous 14). Au bloc et en salle de réveil : morphiniques, benzodiazépines, curares, obstruction des voies aériennes ; douleur, anxiété, embolie pulmonaire et sepsis font hyperventiler. Traiter la cause (naloxone, flumazénil), oxygène, ventilation.', claimIds: ['lq-rev-resp'] },
+          { text: 'Deux alcaloses du réanimateur (revue) : la post-hypercapnie, quand un BPCO mis sous ventilation corrige sa PaCO₂ mais garde ses bicarbonates ; le citrate des produits sanguins, métabolisé en bicarbonate après une transfusion massive. Formes sévères : épuration continue ; l’acétazolamide fait perdre beaucoup de potassium et n’a pas raccourci la ventilation dans l’essai DIABOLO.', claimIds: ['lq-rev-alk-causes', 'lq-rev-alk-def', 'lq-rev-alk-tx'] },
+        ],
+        preuves: [
+          { text: 'Pas de recommandation pour l’alcalose métabolique ni pour les troubles respiratoires : la leçon s’appuie sur deux revues en accès libre (2021 et 2025), signalées comme telles. La règle « 0,7 » de certains cours français n’est dans aucun des textes ouverts (les deux revues donnent 0,6) : elle n’est pas enseignée. Pour l’acidose métabolique, la leçon garde Winter (SRLF/SFMU 2019) ; la revue de 2025 utilise un facteur 1,25 qui donne des valeurs proches.', claimIds: ['lq-rev-alk-def', 'lq-rev-resp', 'rea-acid-abg-winter'] },
+          { text: 'Exemple : HCO₃⁻ 40 mmol/L donne une PaCO₂ attendue de 40 + 0,6 × 16 = 49,6 mmHg. Une acidose respiratoire chronique à PaCO₂ 70 mmHg donne des HCO₃⁻ attendus de 24 + 0,4 × 30 = 36 mmol/L : des bicarbonates élevés ne disent pas à eux seuls s’il y a une alcalose métabolique ; seul le gaz du sang tranche.', claimIds: ['lq-rev-alk-def', 'lq-rev-resp'], derived: true },
+          { text: 'Seuils différents selon les textes : acidose si HCO₃⁻ < 20 (SRLF/SFMU) ou < 24 (revue de 2025) ; alcalose si pH > 7,45 (revue de 2021) ou > 7,4 (revue de 2025). La SRLF/SFMU réserve le bicarbonate au pH ≤ 7,20 avec IRA ; la revue de 2025 note qu’au-dessous de 7,2 il ne fait pas consensus dans l’acidose respiratoire.', claimIds: ['lq-srlf19-def', 'lq-rev-alk-def', 'lq-rev-resp', 'rea-acid-bicarb'] },
+        ],
+      },
+      worked: {
+        title: 'Femme de 34 ans, vomissements depuis 4 jours : pH 7,51, HCO₃⁻ 36, PaCO₂ 47 mmHg, K⁺ 2,8, chlore urinaire 8 mmol/L',
+        steps: [
+          'pH > 7,45 avec bicarbonates hauts : alcalose métabolique.',
+          'Compensation : PaCO₂ attendue = 40 + 0,6 × (36 − 24) = 47,2 mmHg. Mesurée 47 : compensation adaptée, pas de trouble respiratoire associé.',
+          'Chlore urinaire 8 mmol/L (< 20) : contraction volémique, alcalose chlore-sensible, cohérente avec les vomissements.',
+          'Traitement : NaCl 0,9 % et chlorure de potassium (IV, sous ECG si K⁺ < 2,5), doser et corriger le magnésium, traiter les vomissements et en chercher la cause.',
+        ],
+        claimIds: ['lq-rev-alk-def', 'lq-rev-alk-causes', 'lq-rev-alk-tx', 'lq-rev-hypok'],
+      },
+      exercises: ['reaWinter', 'reaAnionGap', 'lqAlkComp', 'lqRespComp'],
+      mastery: ['q-lq-ab-winter', 'q-lq-alk-ucl', 'q-lq-ab-def', 'q-lq-ab-ag-alb', 'q-lq-ab-bicarb-aki', 'q-lq-ab-bicarb-dka', 'q-lq-ab-metformin', 'q-lq-ab-vent', 'q-lq-alk-tx', 'q-lq-alk-posthyper', 'q-lq-alk-severe', 'q-lq-alk-ffp', 'q-lq-resp-acute', 'q-lq-resp-chronic'],
+      reflect: ['Après une aspiration gastrique de plusieurs jours, qui dose le chlore urinaire dans votre service ?', 'Quand avez-vous vu pour la dernière fois un gaz du sang interprété sans calculer la compensation ?'],
+    },
+    // ── 9 ───────────────────────────────────────────────────────────────
+    {
+      id: 'lq-rein',
+      title: 'Anurie et insuffisance rénale aiguë',
+      objectives: [
+        'Définir l’IRA (KDIGO), ses stades, l’oligurie et l’anurie',
+        'Devant une anurie : éliminer un globe vésical, chercher un obstacle',
+        'Protéger le rein : pression, solutés, médicaments néphrotoxiques, produit de contraste',
+        'Reconnaître les indications d’épuration en urgence ; crush syndrome au Maroc',
+      ],
+      jalons: [2],
+      pretest: ['q-lq-ira-anurie', 'q-lq-ira-furo'],
+      levels: {
+        essentiel: [
+          { text: 'IRA (KDIGO, repris par la SFAR/SRLF 2015) : hausse de la créatinine ≥ 26,5 µmol/L en 48 h, ou ≥ 1,5 fois la base en 7 jours, ou diurèse < 0,5 mL/kg/h pendant 6 h. Stade 3 : créatinine 3 fois la base ou ≥ 354 µmol/L, épuration, < 0,3 mL/kg/h pendant 24 h ou anurie ≥ 12 h ; le pire des deux critères fixe le stade. Pas de formule de DFG en réanimation ni en postopératoire.', claimIds: ['lq-sfar15-def', 'lq-kdigo-def'] },
+          { text: 'Anurie (cours du Collège français des urologues) : diurèse < 100 mL/24 h ; oligo-anurie 100 à 500 mL/24 h. Premier geste : éliminer un globe vésical, diagnostic différentiel de l’anurie. Puis échographie rénovésicale : une dilatation signe l’obstacle, mais l’échographie peut être normale même si la cause est obstructive ; chez l’anurique, dériver au-dessus de l’obstacle.', claimIds: ['lq-uro-anurie'] },
+          { text: 'Protéger le rein (SFAR/SRLF 2015) : PAM d’au moins 60 à 70 mmHg, > 70 chez l’hypertendu chronique ; noradrénaline en première ligne ; cristalloïdes plutôt que colloïdes, balancés pour les grands volumes, pas d’HEA ; éviter la surcharge une fois stabilisé.', claimIds: ['lq-sfar15-haemo'] },
+          { text: 'Ce qui ne marche pas (SFAR/SRLF 2015, KDIGO 2012) : ni diurétique pour prévenir ou traiter l’IRA (seulement contre une surcharge), ni dopamine à faible dose, ni mannitol, ni bicarbonate. Épuration sans délai devant une situation menaçante : hyperkaliémie, acidose métabolique, lyse tumorale, œdème pulmonaire réfractaire.', claimIds: ['lq-sfar15-drugs', 'lq-kdigo-drugs', 'lq-srlf15-eer'] },
+        ],
+        clinique: [
+          { text: 'Néphrotoxiques (SFAR/SRLF 2015) : pas d’AINS, d’IEC ni d’ARA II chez le patient à risque ; aminosides en une dose par jour, 3 jours au plus si possible ; produit de contraste : hydratation aux cristalloïdes avant l’injection et 6 à 12 h après, sans N-acétylcystéine ni bicarbonate. Ne pas retarder pour autant un examen ou un traitement nécessaire.', claimIds: ['lq-sfar15-nephrotox', 'lq-sfar15-haemo'] },
+          { text: 'Épuration (SRLF/SFAR 2015) : hors urgence, on ne sait pas quel est le meilleur moment. Continue ou intermittente au choix, selon la machine et l’équipe ; continue chez le cérébrolésé à risque d’HTIC. Dose minimale : 20 à 25 mL/kg/h d’effluent en continu ; trois séances de 4 h par semaine en intermittent. Cathéter jugulaire interne échoguidé, pas de sous-clavière ; citrate régional en continu, héparine en intermittent.', claimIds: ['lq-srlf15-eer'] },
+          { text: 'Crush syndrome (SMMU/SMAAR 2023, séisme d’Al Haouz) : remplissage massif aux cristalloïdes, si possible avant la levée de la compression ; sonde vésicale impérative, diurèse visée 2 à 3 mL/kg/h ; pH urinaire > 6 par la seule expansion volémique, l’alcalinisation sanguine est inutile ; pas d’avantage prouvé du mannitol. Épuration si K⁺ ≥ 6,5 ou troubles du rythme ; hémofiltration continue 20 à 35 mL/kg/h.', claimIds: ['lq-ma-smmu-crush-aki', 'pa-smaar-crush'] },
+          { text: 'Après l’IRA : le patient est à haut risque d’insuffisance rénale chronique ; contrôler la fonction rénale à 6 mois (SFAR/SRLF 2015). Chercher la cause chaque fois que possible (KDIGO).', claimIds: ['lq-sfar15-drugs', 'lq-kdigo-def'] },
+        ],
+        preuves: [
+          { text: 'Attention : le texte SMMU/SMAAR 2023 écrit « ≥ 26,5 mmol/L en 48 h » ; KDIGO et la SFAR/SRLF disent 26,5 µmol/L (0,3 mg/dL). Il recommande aussi du chlorure de calcium, non vendu au Maroc (voir la leçon potassium).', claimIds: ['lq-ma-smmu-crush-aki', 'lq-kdigo-def', 'lq-ma-ammps-electrolytes'] },
+          { text: 'Les textes divergent : la KDIGO 2012 suggère la N-acétylcystéine orale contre le produit de contraste, la SFAR/SRLF 2015 ne la suggère pas. Dans le crush, SMMU/SMAAR propose d’alterner sérum salé et Ringer lactate ou bicarbonate 14 ‰, alors que la SFAR/SRLF écarte le bicarbonate dans l’IRA en général. Dose d’hémofiltration : 20 à 25 mL/kg/h (SRLF/SFAR) contre 20 à 35 (SMMU/SMAAR).', claimIds: ['lq-sfar15-nephrotox', 'lq-ma-smmu-crush-aki', 'lq-sfar15-drugs', 'lq-srlf15-eer'] },
+          { text: 'Ni la KDIGO ni la SFAR/SRLF ne donnent de seuil d’anurie en mL/24 h (seulement « anurie ≥ 12 h ») : les 100 mL/24 h viennent du cours des urologues. Une diurèse < 0,5 mL/kg/h fait 35 mL/h chez un patient de 70 kg, soit 210 mL en 6 h.', claimIds: ['lq-uro-anurie', 'lq-sfar15-def'], derived: true },
+        ],
+      },
+      worked: {
+        title: 'Homme de 76 ans, J1 d’une prothèse de hanche sous rachianesthésie : 40 mL d’urines en 12 h, créatinine 160 µmol/L (90 avant)',
+        steps: [
+          'Moins de 100 mL/24 h : anurie. Éliminer d’abord un globe vésical (sonder s’il y en a un).',
+          'Sondé, toujours sans urine : échographie rénovésicale à la recherche d’un obstacle (une échographie normale ne l’exclut pas).',
+          'Stade KDIGO : 160 ÷ 90 = 1,8 fois la base (stade 1), mais anurie ≥ 12 h : stade 3, retenu car c’est le pire critère.',
+          'PAM ≥ 70 mmHg s’il est hypertendu ; arrêter AINS et IEC ; pas de furosémide sans surcharge ; kaliémie, gaz du sang : épurer sans délai si hyperkaliémie, acidose ou OAP menaçants.',
+        ],
+        claimIds: ['lq-uro-anurie', 'lq-sfar15-def', 'lq-sfar15-haemo', 'lq-sfar15-drugs', 'lq-srlf15-eer'],
+      },
+      exercises: ['lqUrineRate', 'lqCvvhDose'],
+      mastery: ['q-lq-ira-anurie', 'q-lq-ira-furo', 'q-lq-ira-def', 'q-lq-ira-echo', 'q-lq-ira-stage3', 'q-lq-ira-dopa', 'q-lq-ira-map', 'q-lq-ira-contrast', 'q-lq-ira-ains', 'q-lq-ira-eer-urgent', 'q-lq-ira-eer-mode', 'q-lq-ira-crush-diurese', 'q-lq-ira-crush-unit', 'q-lq-ira-followup'],
+      reflect: ['Dans votre salle de réveil, qui pense au globe vésical après une rachianesthésie, et avec quel appareil le vérifie-t-on ?', 'Votre hôpital peut-il épurer un patient la nuit ? Sinon, où l’envoyez-vous, et en combien de temps ?'],
+    },
+    // ── 10 ──────────────────────────────────────────────────────────────
+    {
+      id: 'lq-resorption',
+      title: 'Syndrome de résorption : hystéroscopie et résection de prostate',
+      objectives: [
+        'Expliquer pourquoi le glycocolle donne une hyponatrémie et le sérum salé une surcharge',
+        'Surveiller le déficit et connaître les limites d’arrêt en hystéroscopie',
+        'Reconnaître tôt un TURP syndrome, en particulier sous rachianesthésie',
+        'Traiter l’hyponatrémie symptomatique sans corriger trop vite',
+      ],
+      jalons: [2],
+      pretest: ['q-lq-res-hypo-limit', 'q-lq-turp-spinal'],
+      levels: {
+        essentiel: [
+          { text: 'Le liquide d’irrigation passe dans le sang. Glycocolle 1,5 % ou sorbitol, sans électrolytes, hypotoniques : surcharge avec hyponatrémie. Sérum physiologique : pas d’hyponatrémie, mais surcharge, œdème pulmonaire, insuffisance cardiaque. D’où la règle BSGE/ESGE 2016 : sérum physiologique avec le bipolaire, glycocolle seulement avec le monopolaire.', claimIds: ['lq-bsge16-media'] },
+          { text: 'Hystéroscopie : pompe automatique, pression intra-utérine la plus basse possible, sous la PAM (et sous 120 mmHg pour le CNGOF), bilan entrées/sorties pendant toute l’intervention, au moins toutes les 10 min (BSGE/ESGE). Arrêt : glycocolle à 1 000 mL de déficit ; sérum physiologique à 2 500 mL (BSGE/ESGE) ou discuter l’arrêt au-delà de 2 L (CNGOF). Femme âgée ou fragile : 750 et 1 500 mL.', claimIds: ['lq-cngof13-hysteroscopy', 'lq-bsge16-limits'] },
+          { text: 'Résection de prostate au glycocolle (revue, pas de recommandation) : absorption typique de 20 mL/min, 1 à 1,5 L par intervention ; risque surtout au-delà d’une heure et pour une prostate > 50 g ; le syndrome peut débuter 15 min après le début de la résection. Signes : agitation, confusion, nausées, troubles visuels (éclairs), hypertension puis bradycardie et hypotension, convulsions, coma.', claimIds: ['lq-rev-turp'] },
+          { text: 'La rachianesthésie garde le patient éveillé : il signale les premiers signes ; sous anesthésie générale, on ne voit qu’une tachycardie et une hypotension tardives. Prévention : résecteur bipolaire avec irrigation au sérum salé, poche d’irrigation basse, intervention courte (cas marocain de Fès, revue de 2016).', claimIds: ['lq-rev-turp', 'lq-ma-turp-case'] },
+        ],
+        clinique: [
+          { text: 'Natrémie : symptômes en général sous 125 mmol/L (céphalées, nausées, vomissements) ; sous 120, confusion, convulsions, coma, bradycardie, arrêt respiratoire (BSGE/ESGE). Une baisse de 10 mmol/L correspond à environ 1 000 mL de glycocolle absorbés. Définition usuelle du TURP syndrome : Na ≤ 125 avec signes cardiovasculaires et neurologiques.', claimIds: ['lq-bsge16-tx', 'lq-bsge16-limits', 'lq-ishio-turp'] },
+          { text: 'Sans symptôme et Na ≥ 120 : restriction hydrique (< 1 L/j), avec ou sans furosémide 40 mg (BSGE/ESGE). Symptômes et/ou Na < 120 : arrêter la chirurgie et les perfusions, oxygène, sonde urinaire, soins intensifs ; NaCl 3 %, 100 mL en 10 min jusqu’à trois fois (BSGE/ESGE, cas de Fès), ou 1,2 à 2,4 mL/kg/h (revue de 2016).', claimIds: ['lq-bsge16-tx', 'lq-rev-turp', 'lq-ma-turp-case'] },
+          { text: 'Ne pas corriger trop vite : + 6 mmol/L en 24 h jusqu’à 130 (BSGE/ESGE) ; jamais plus de 12 mmol/L en 24 h (revue de 2016). Au Maroc, pas de NaCl 3 % prêt à l’emploi : le préparer selon le protocole écrit du service à partir des ampoules de NaCl 10 % (leçon sodium).', claimIds: ['lq-bsge16-tx', 'lq-rev-turp', 'lq-ma-ammps-solutes'] },
+          { text: 'Anesthésie : le CNGOF 2013 cite l’anesthésie locorégionale ou la simple sédation comme alternatives à l’anesthésie générale en hystéroscopie ; la BSGE/ESGE 2016 préfère l’anesthésie locale avec sédation quand c’est possible. Le seuil de déficit se convient avec l’anesthésiste avant l’intervention.', claimIds: ['lq-cngof13-hysteroscopy', 'lq-bsge16-media', 'lq-bsge16-limits'] },
+        ],
+        preuves: [
+          { text: 'Ne pas transposer les limites de l’hystéroscopie à la prostate : aucun texte ouvert ne donne de seuil de déficit pour la résection de prostate ; on y limite la durée (moins d’une heure), la hauteur de la poche (100 cm au plus pour la revue de 2016 ; 60 cm cité comme facteur de risque dans le cas de Fès) et l’on préfère le bipolaire. Aucune recommandation gratuite sur le TURP syndrome n’a pu être ouverte : la leçon s’appuie sur une revue avec série rétrospective et sur un cas clinique marocain, signalés comme tels.', claimIds: ['lq-rev-turp', 'lq-ma-turp-case', 'lq-bsge16-limits'] },
+          { text: 'Les textes diffèrent : osmolalité du glycocolle 1,5 % à 200 mOsm/L (BSGE/ESGE) ou 220 (revue de 2016) ; furosémide seulement en l’absence de symptômes (BSGE/ESGE) ou dès les formes légères (revue de 2016) ; remontée maximale de 6 mmol/L (BSGE/ESGE) ou 12 mmol/L en 24 h (revue). Le résumé du CNGOF ne traite pas l’hyponatrémie.', claimIds: ['lq-bsge16-media', 'lq-bsge16-tx', 'lq-rev-turp', 'lq-cngof13-hysteroscopy'] },
+          { text: 'À 20 mL/min, une résection de 75 min fait absorber environ 1,5 L de glycocolle, de quoi baisser la natrémie d’environ 15 mmol/L si l’on applique le repère de 10 mmol/L par litre de l’hystéroscopie ; c’est un ordre de grandeur, pas une règle validée pour la prostate.', claimIds: ['lq-rev-turp', 'lq-bsge16-limits'], derived: true },
+        ],
+      },
+      worked: {
+        title: 'Homme de 73 ans, 70 kg, résection de prostate monopolaire au glycocolle sous rachianesthésie, 70 min : il devient confus et voit des éclairs',
+        steps: [
+          'Penser au syndrome de résorption : prévenir le chirurgien, arrêter la résection dès que possible, arrêter les perfusions, oxygène.',
+          'Natrémie en urgence ; scope et pression artérielle (hypertension puis bradycardie possibles).',
+          'Natrémie 116 mmol/L avec signes neurologiques : NaCl 3 %, par exemple 100 mL en 10 min, à répéter selon la clinique et la natrémie, ou 1,2 à 2,4 mL/kg/h soit 84 à 168 mL/h pour 70 kg.',
+          'Natrémies répétées ; pas plus de 12 mmol/L en 24 h (revue de 2016), + 6 mmol/L visés par la BSGE/ESGE ; soins intensifs.',
+        ],
+        claimIds: ['lq-rev-turp', 'lq-bsge16-tx', 'lq-ma-turp-case'],
+      },
+      exercises: ['lqHysteroDeficit', 'lqTurpSaline'],
+      mastery: ['q-lq-res-hypo-limit', 'q-lq-turp-spinal', 'q-lq-res-iso-limit', 'q-lq-res-elderly', 'q-lq-res-bipolar', 'q-lq-res-na-drop', 'q-lq-res-pressure', 'q-lq-res-sx120', 'q-lq-res-asympt', 'q-lq-turp-visual', 'q-lq-turp-risk', 'q-lq-turp-rate', 'q-lq-turp-limit12', 'q-lq-turp-def'],
+      reflect: ['Dans votre bloc, qui tient le bilan entrées/sorties pendant une hystéroscopie, et à qui le dit-on ?', 'Votre service d’urologie utilise-t-il le monopolaire au glycocolle ou le bipolaire au sérum salé ?'],
     },
   ],
 };
